@@ -1,0 +1,18 @@
+in.video   (1, 48, 2, 4, 4) rms 1.0276 nan False
+in.audio   (1, 64, 8) rms 1.0477 nan False
+in.context (1, 16, 5120) rms 0.5015 nan False
+out.video  (1, 48, 2, 4, 4) rms 1.3108 nan False
+out.audio  (1, 64, 8) rms 1.1957 nan False
+layer  shape            in_rms    out_rms   |out-in|/|in|
+    0  (1, 56, 12288)      0.348    2.048   5.7896  nan=False
+    1  (1, 56, 12288)      2.048    2.964   0.8733  nan=False
+    2  (1, 56, 12288)      2.964    2.978   0.2982  nan=False
+    3  (1, 56, 12288)      2.978    3.043   0.3718  nan=False
+   10  (1, 56, 12288)      3.928    3.978   0.4247  nan=False
+   20  (1, 56, 12288)      4.045    4.219   0.6548  nan=False
+   30  (1, 56, 12288)      5.823    6.693   0.5151  nan=False
+   36  (1, 56, 12288)     12.254   12.896   0.2981  nan=False
+   37  (1, 56, 12288)     12.896   12.979   0.1947  nan=False
+   38  (1, 56, 12288)     12.979   13.397   0.3571  nan=False
+   39  (1, 56, 12288)     13.397   13.729   0.2696  nan=False
+per-layer relative update: mean 0.6384 min 0.1947 max 5.7896

@@ -1,0 +1,32 @@
+# generated data: clips, latents, server state, logs
+/runs/
+/server/
+/logs/
+/oracle/out/
+/calib/text/*.safetensors
+# third-party trees and environments (versions in SOURCES.md)
+/src/
+/venvs/
+# compiled tools: in these folders, files without an extension are binaries
+/engine/hip/**/*
+!/engine/hip/**/
+!/engine/hip/**/*.*
+/engine/rt/*
+!/engine/rt/*.*
+/engine/smoke/*
+!/engine/smoke/*.*
+/engine/server/magi2d
+# build products
+/engine/ref/build/
+*.hipi
+*.hipfb
+*.o
+*.s
+core
+# large raw dumps and cached papers (URLs and hashes stay in docs-cache/MANIFEST.tsv)
+/results/residuals/
+/results/pcsamp/
+/results/pcsamp_moe/
+*.f32
+/docs-cache/*.pdf
+__pycache__/

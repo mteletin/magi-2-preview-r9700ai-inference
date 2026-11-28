@@ -1,0 +1,53 @@
+layout T=2 H=4 W=4 audio=8 text=16 -> 56 tokens
+pre_adapter vs layer00.in          rel 7.166e-07  maxabs 3.030e-05  cos 1.000000000
+layer  0 teacher-forced (dense)    rel 5.323e-07  maxabs 1.144e-05  cos 1.000000000
+layer  1 teacher-forced (dense)    rel 3.946e-07  maxabs 1.168e-05  cos 1.000000000
+layer  2 teacher-forced (moe)      rel 1.790e-07  maxabs 5.722e-06  cos 1.000000000
+layer  3 teacher-forced (moe)      rel 1.691e-07  maxabs 5.722e-06  cos 1.000000000
+layer  4 teacher-forced (moe)      rel 2.253e-07  maxabs 7.331e-06  cos 1.000000000
+layer  5 teacher-forced (moe)      rel 4.495e-07  maxabs 1.752e-05  cos 1.000000000
+layer  6 teacher-forced (moe)      rel 3.936e-07  maxabs 2.432e-05  cos 1.000000000
+layer  7 teacher-forced (moe)      rel 1.920e-07  maxabs 1.144e-05  cos 1.000000000
+layer  8 teacher-forced (moe)      rel 2.028e-07  maxabs 1.526e-05  cos 1.000000000
+layer  9 teacher-forced (moe)      rel 1.884e-07  maxabs 1.144e-05  cos 1.000000000
+layer 10 teacher-forced (moe)      rel 2.448e-07  maxabs 1.335e-05  cos 1.000000000
+layer 11 teacher-forced (moe)      rel 2.675e-07  maxabs 1.502e-05  cos 1.000000000
+layer 12 teacher-forced (moe)      rel 4.300e-07  maxabs 2.742e-05  cos 1.000000000
+layer 13 teacher-forced (moe)      rel 2.173e-07  maxabs 9.537e-06  cos 1.000000000
+layer 14 teacher-forced (moe)      rel 2.831e-07  maxabs 1.597e-05  cos 1.000000000
+layer 15 teacher-forced (moe)      rel 2.443e-07  maxabs 1.585e-05  cos 1.000000000
+layer 16 teacher-forced (moe)      rel 2.086e-07  maxabs 7.629e-06  cos 1.000000000
+layer 17 teacher-forced (moe)      rel 2.328e-07  maxabs 9.537e-06  cos 1.000000000
+layer 18 teacher-forced (moe)      rel 2.245e-07  maxabs 9.537e-06  cos 1.000000000
+layer 19 teacher-forced (moe)      rel 4.823e-07  maxabs 2.456e-05  cos 1.000000000
+layer 20 teacher-forced (moe)      rel 3.754e-07  maxabs 2.301e-05  cos 1.000000000
+layer 21 teacher-forced (moe)      rel 2.779e-07  maxabs 1.180e-05  cos 1.000000000
+layer 22 teacher-forced (moe)      rel 3.844e-07  maxabs 2.623e-05  cos 1.000000000
+layer 23 teacher-forced (moe)      rel 3.073e-07  maxabs 1.335e-05  cos 1.000000000
+layer 24 teacher-forced (moe)      rel 3.723e-07  maxabs 1.669e-05  cos 1.000000000
+layer 25 teacher-forced (moe)      rel 3.496e-07  maxabs 1.764e-05  cos 1.000000000
+layer 26 teacher-forced (moe)      rel 3.614e-07  maxabs 2.003e-05  cos 1.000000000
+layer 27 teacher-forced (moe)      rel 5.082e-07  maxabs 7.057e-05  cos 1.000000000
+layer 28 teacher-forced (moe)      rel 3.531e-07  maxabs 3.481e-05  cos 1.000000000
+layer 29 teacher-forced (moe)      rel 4.467e-07  maxabs 5.293e-05  cos 1.000000000
+layer 30 teacher-forced (moe)      rel 2.533e-07  maxabs 1.717e-05  cos 1.000000000
+layer 31 teacher-forced (moe)      rel 3.029e-07  maxabs 2.480e-05  cos 1.000000000
+layer 32 teacher-forced (moe)      rel 2.129e-07  maxabs 3.052e-05  cos 1.000000000
+layer 33 teacher-forced (moe)      rel 1.796e-07  maxabs 2.289e-05  cos 1.000000000
+layer 34 teacher-forced (moe)      rel 1.538e-07  maxabs 2.289e-05  cos 1.000000000
+layer 35 teacher-forced (moe)      rel 1.567e-07  maxabs 2.289e-05  cos 1.000000000
+layer 36 teacher-forced (moe)      rel 1.723e-07  maxabs 3.052e-05  cos 1.000000000
+layer 37 teacher-forced (moe)      rel 1.764e-07  maxabs 2.956e-05  cos 1.000000000
+layer 38 teacher-forced (dense)    rel 1.942e-07  maxabs 3.052e-05  cos 1.000000000
+layer 39 teacher-forced (dense)    rel 1.231e-07  maxabs 1.221e-04  cos 1.000000000
+teacher-forced pass: 21.6s
+post_adapter video (teacher-forced) rel 1.775e-07  maxabs 1.192e-06  cos 1.000000000
+post_adapter audio (teacher-forced) rel 1.455e-07  maxabs 7.153e-07  cos 1.000000000
+free-running after layer  0        rel 6.101e-07  maxabs 1.323e-05  cos 1.000000000
+free-running after layer  9        rel 2.026e-06  maxabs 1.943e-04  cos 1.000000000
+free-running after layer 19        rel 3.465e-05  maxabs 3.942e-03  cos 0.999999999
+free-running after layer 29        rel 7.878e-05  maxabs 7.382e-03  cos 0.999999997
+free-running after layer 39        rel 6.948e-05  maxabs 1.299e-02  cos 0.999999998
+END-TO-END out.video               rel 3.768e-05  maxabs 2.234e-04  cos 0.999999999
+END-TO-END out.audio               rel 2.429e-04  maxabs 1.204e-03  cos 0.999999971
+free-running forward: 16.3s

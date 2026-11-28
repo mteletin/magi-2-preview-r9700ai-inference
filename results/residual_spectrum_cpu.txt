@@ -1,0 +1,9 @@
+dense_qkv_w4_1024x3072       top8   2.1%  top16   4.0%  top32   7.7%  top64  14.7%   | white-noise ref: top16   3.7% top32   7.2%
+dense_qkv_w6_1024x3072       top8   2.1%  top16   4.1%  top32   7.8%  top64  14.8%   | white-noise ref: top16   3.7% top32   7.2%
+dense_qkv_weight_1024x3072   top8   7.1%  top16  12.1%  top32  19.4%  top64  30.1%   | white-noise ref: top16   3.7% top32   7.2%
+exp_down_w4_256x1280         top8   6.2%  top16  11.9%  top32  22.5%  top64  40.8%   | white-noise ref: top16  11.9% top32  22.4%
+exp_down_w6_256x1280         top8   6.3%  top16  12.1%  top32  22.8%  top64  41.1%   | white-noise ref: top16  11.9% top32  22.4%
+exp_down_weight_256x1280     top8   9.8%  top16  17.8%  top32  31.2%  top64  51.8%   | white-noise ref: top16  11.9% top32  22.4%
+exp_gate_w4_1280x256         top8   8.0%  top16  15.2%  top32  27.7%  top64  47.9%   | white-noise ref: top16  11.9% top32  22.5%
+exp_gate_w6_1280x256         top8   8.0%  top16  15.1%  top32  27.6%  top64  47.7%   | white-noise ref: top16  11.9% top32  22.5%
+exp_gate_weight_1280x256     top8   9.9%  top16  17.8%  top32  31.2%  top64  51.7%   | white-noise ref: top16  11.9% top32  22.5%

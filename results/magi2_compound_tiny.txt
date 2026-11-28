@@ -1,0 +1,36 @@
+baseline forward 17.4s (float activations, INT8 weights; = oracle semantics)
+
+== input perturbation, relative 1e-06 (gain of the network itself)
+ layer:        0        1        2        5       10       15       20       25       30       35       37       38       39
+ rel  : 3.20e-07 3.24e-07 3.41e-07 3.86e-07 5.22e-07 7.52e-07 1.48e-06 2.28e-06 2.26e-06 1.95e-06 1.99e-06 2.09e-06 2.03e-06
+ flips:        0        0        0        0        0        0        0        0        0        0        0        0        0
+ routing changes total: 0 of 145152 selections (0.000%)
+ OUTPUT rel err: video 1.529e-06  audio 6.745e-06
+
+== input perturbation, relative 1e-03 (gain of the network itself)
+ layer:        0        1        2        5       10       15       20       25       30       35       37       38       39
+ rel  : 2.47e-04 2.22e-04 6.01e-04 1.07e-02 4.87e-02 5.25e-02 5.93e-02 1.17e-01 1.14e-01 7.77e-02 8.51e-02 9.28e-02 9.13e-02
+ flips:        0        0        2       63      402      322      364      756      966     1024      883        0        0
+ routing changes total: 19365 of 145152 selections (13.341%)
+ OUTPUT rel err: video 3.596e-01  audio 8.600e-02
+
+== W8A8: INT8 activations in every linear + expert (all layers)
+ layer:        0        1        2        5       10       15       20       25       30       35       37       38       39
+ rel  : 1.19e-02 1.09e-02 1.25e-02 2.28e-02 5.18e-02 5.67e-02 6.87e-02 1.28e-01 1.27e-01 9.38e-02 1.03e-01 1.11e-01 1.10e-01
+ flips:        0        0       55      166      403      355      411      842     1067     1077      923        0        0
+ routing changes total: 21510 of 145152 selections (14.819%)
+ OUTPUT rel err: video 3.585e-01  audio 1.302e-01
+
+== W8A8 only in layer 2 (first MoE layer)
+ layer:        0        1        2        5       10       15       20       25       30       35       37       38       39
+ rel  : 0.00e+00 0.00e+00 4.79e-03 1.71e-02 4.74e-02 4.99e-02 5.77e-02 1.17e-01 1.17e-01 8.10e-02 8.85e-02 9.56e-02 9.52e-02
+ flips:        0        0       49      114      404      305      330      760      976      982      855        0        0
+ routing changes total: 19379 of 145152 selections (13.351%)
+ OUTPUT rel err: video 3.455e-01  audio 1.026e-01
+
+== W8A8 only in layer 20
+ layer:        0        1        2        5       10       15       20       25       30       35       37       38       39
+ rel  : 0.00e+00 0.00e+00 0.00e+00 0.00e+00 0.00e+00 0.00e+00 1.08e-02 6.23e-02 8.22e-02 5.94e-02 6.74e-02 7.46e-02 7.41e-02
+ flips:        0        0        0        0        0        0       40      381      708      832      710        0        0
+ routing changes total: 9967 of 145152 selections (6.867%)
+ OUTPUT rel err: video 2.805e-01  audio 5.504e-02

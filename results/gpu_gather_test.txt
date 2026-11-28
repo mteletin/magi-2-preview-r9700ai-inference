@@ -1,0 +1,12 @@
+p2p  hipMemcpy DeviceToDevice (pull)       22 MB slices:   14.16 ms per all-gather (3 pulls per rank, all 4 ranks at once) =   4.9 GB/s into each rank
+peer hipMemcpyPeer (pull)                  22 MB slices:   14.15 ms per all-gather (3 pulls per rank, all 4 ranks at once) =   4.9 GB/s into each rank
+host pageable: D2H then 3x H2D             22 MB slices:    5.62 ms per all-gather (3 pulls per rank, all 4 ranks at once) =  12.3 GB/s into each rank
+host pinned:   D2H then 3x H2D             22 MB slices:    5.46 ms per all-gather (3 pulls per rank, all 4 ranks at once) =  12.7 GB/s into each rank
+p2p  hipMemcpy DeviceToDevice (pull)       44 MB slices:   28.03 ms per all-gather (3 pulls per rank, all 4 ranks at once) =   4.9 GB/s into each rank
+peer hipMemcpyPeer (pull)                  44 MB slices:   27.88 ms per all-gather (3 pulls per rank, all 4 ranks at once) =   5.0 GB/s into each rank
+host pageable: D2H then 3x H2D             44 MB slices:   11.13 ms per all-gather (3 pulls per rank, all 4 ranks at once) =  12.4 GB/s into each rank
+host pinned:   D2H then 3x H2D             44 MB slices:   10.84 ms per all-gather (3 pulls per rank, all 4 ranks at once) =  12.8 GB/s into each rank
+p2p  hipMemcpy DeviceToDevice (pull)       88 MB slices:   55.88 ms per all-gather (3 pulls per rank, all 4 ranks at once) =   5.0 GB/s into each rank
+peer hipMemcpyPeer (pull)                  88 MB slices:   54.32 ms per all-gather (3 pulls per rank, all 4 ranks at once) =   5.1 GB/s into each rank
+host pageable: D2H then 3x H2D             88 MB slices:   22.14 ms per all-gather (3 pulls per rank, all 4 ranks at once) =  12.5 GB/s into each rank
+host pinned:   D2H then 3x H2D             88 MB slices:   21.56 ms per all-gather (3 pulls per rank, all 4 ranks at once) =  12.8 GB/s into each rank

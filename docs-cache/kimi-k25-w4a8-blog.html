@@ -1,0 +1,2149 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Clement Lin, Menghsuan Yang, Chunhung Wang, Bowen Bao, Bobo Fang, Eveline Chen" name="author" />
+<meta content="Quantize Kimi-K2.5 to W4A8 and W8A8 using AMD Quark and serve on MI325X with FlyDSL and AITER for further inference acceleration." lang="en" name="description" xml:lang="en" />
+<meta content="Kimi-K2.5, Quark, W4A8, W8A8, INT8, FP8, quantization, FlyDSL, sglang, MI325X, AITER" name="keywords" />
+<meta content="AI" name="vertical" />
+<meta content="Developer Resources" name="amd_category" />
+<meta content="Blog" name="amd_asset_type" />
+<meta content="Applications and Models" name="amd_technical_blog_type" />
+<meta content="Instinct GPUs" name="amd_blog_hardware_platforms" />
+<meta content="ROCm Software" name="amd_blog_development_tools" />
+<meta content="AI Inference" name="amd_blog_applications" />
+<meta content="Enterprise &amp; Data Center Trends" name="amd_blog_topic_categories" />
+<meta content="Clement Lin; Menghsuan Yang; Chunhung Wang; Bowen Bao; Bobo Fang; Eveline Chen" name="amd_blog_authors" />
+<meta content="2026/5/14" name="amd_release_date" />
+<meta content="Further Accelerating Kimi-K2.5 on AMD Instinct™ MI325X: W4A8 &amp; W8A8 Quantization with AMD Quark" property="og:title" />
+<meta content="Quantize Kimi-K2.5 to W4A8 and W8A8 using AMD Quark and serve on MI325X with FlyDSL and AITER for further inference acceleration." property="og:description" />
+<meta content="article" property="og:type" />
+<meta content="https://rocm.blogs.amd.com/artificial-intelligence/kimi-k2.5-w4a8/README.html" property="og:url" />
+<meta content="ROCm Blogs" property="og:site_name" />
+<meta content="en_US" property="og:locale" />
+<meta content="https://rocm.blogs.amd.com/_images/artificial-intelligence-kimi-k2.5-w4a8-kimi-k2.5-w4a8.webp" property="og:image" />
+<meta content="2026/5/14" property="article:published_time" />
+<meta content="Clement Lin; Menghsuan Yang; Chunhung Wang; Bowen Bao; Bobo Fang; Eveline Chen" property="article:author" />
+<meta content="Kimi-K2.5, Quark, W4A8, W8A8, INT8, FP8, quantization, FlyDSL, sglang, MI325X, AITER" property="article:tag" />
+
+    <title>Further Accelerating Kimi-K2.5 on AMD Instinct™ MI325X: W4A8 &amp; W8A8 Quantization with AMD Quark &#8212; ROCm Blogs</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=8d27b9dea8ad943066ae" rel="stylesheet" />
+<link href="../../_static/styles/bootstrap.css?digest=8d27b9dea8ad943066ae" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=8d27b9dea8ad943066ae" rel="stylesheet" />
+
+  
+  <link href="../../_static/vendor/fontawesome/6.5.1/css/all.min.css?digest=8d27b9dea8ad943066ae" rel="stylesheet" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="../../_static/vendor/fontawesome/6.5.1/webfonts/fa-solid-900.woff2" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../../_static/vendor/fontawesome/6.5.1/webfonts/fa-brands-400.woff2" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../../_static/vendor/fontawesome/6.5.1/webfonts/fa-regular-400.woff2" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=a746c00c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/sphinx-book-theme.css?v=384b581d" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=348873c9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=643846e8" />
+    <link rel="stylesheet" type="text/css" href="../../_static/rocm_header.css?v=9557e3d1" />
+    <link rel="stylesheet" type="text/css" href="../../_static/rocm_footer.css?v=7095035a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/fonts.css?v=fcff5274" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=87e54e7c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=348873c9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/css/asciinema-player.css?v=24f66a74" />
+  
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=8d27b9dea8ad943066ae" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=8d27b9dea8ad943066ae" />
+  <script src="../../_static/vendor/fontawesome/6.5.1/js/all.min.js?digest=8d27b9dea8ad943066ae"></script>
+
+    <script src="../../_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="../../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../_static/js/performance.js"></script>
+    <script src="../../_static/js/image-loading.js"></script>
+    <script async="async" src="../../_static/code_word_breaks.js?v=327952c4"></script>
+    <script async="async" src="../../_static/renameVersionLinks.js?v=929fe5e4"></script>
+    <script async="async" src="../../_static/rdcMisc.js?v=01f88d96"></script>
+    <script async="async" src="../../_static/theme_mode_captions.js?v=15f4ec5d"></script>
+    <script src="../../_static/scripts/sphinx-book-theme.js?v=efea14e4"></script>
+    <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'artificial-intelligence/kimi-k2.5-w4a8/README';</script>
+    <script src="../../_static/js/asciinema-player.min.js?v=91942f35"></script>
+    <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+    <script src="../../_static/js/vision-timeline-plotly-minimal.js?v=d30f1b8a"></script>
+    <script src="../../_static/js/giscus_theme.js?v=5a84b2f4"></script>
+    <script async="async" src="https://download.amd.com/js/analytics/analyticsinit.js"></script>
+    <link rel="canonical" href="https://rocm.blogs.amd.com/artificial-intelligence/kimi-k2.5-w4a8/README.html" />
+    <link rel="icon" href="https://www.amd.com/content/dam/code/images/favicon/favicon.ico"/>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+    <meta name="google-site-verification" content="vo35SZt_GASsTHAEmdww7AYKPCvZyzLvOXBl8guBME4" />
+ 
+<link
+  rel="alternate"
+  type="application/atom+xml"
+  href="../../blog/atom.xml"
+  title="AMD ROCm Blogs"
+/>
+  
+  <script async type="text/javascript" src="/_/static/javascript/readthedocs-addons.js"></script><meta name="readthedocs-project-slug" content="advanced-micro-devices-rocm-blogs" /><meta name="readthedocs-version-slug" content="latest" /><meta name="readthedocs-resolver-filename" content="/artificial-intelligence/kimi-k2.5-w4a8/README.html" /><meta name="readthedocs-http-status" content="200" /></head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <a id="pst-skip-link" class="skip-link" href="#main-content">Skip to main content</a>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>
+    Back to top
+  </button>
+
+  
+  <input type="checkbox"
+          class="sidebar-toggle"
+          name="__primary"
+          id="__primary"/>
+  <label class="overlay overlay-primary" for="__primary"></label>
+  
+  <input type="checkbox"
+          class="sidebar-toggle"
+          name="__secondary"
+          id="__secondary"/>
+  <label class="overlay overlay-secondary" for="__secondary"></label>
+  
+  <div class="search-button__wrapper">
+    <div class="search-button__overlay"></div>
+    <div class="search-button__search-container">
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         id="search-input"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form></div>
+  </div>
+  
+
+<header class="common-header" >
+    <nav class="navbar navbar-expand-xl">
+        <div class="container-fluid main-nav rocm-header">
+            
+            <button class="navbar-toggler collapsed" id="nav-icon" data-tracking-information="mainMenuToggle" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            
+            <div class="header-logo">
+                <a class="navbar-brand" href="https://www.amd.com/">
+                    <img src="../../_static/images/amd-header-logo.svg" alt="AMD Logo" title="AMD Logo" width="90" class="d-inline-block align-text-top hover-opacity"/>
+                </a>
+                <div class="vr vr mx-40 my-25"></div>
+                <a class="klavika-font hover-opacity" href="https://rocm.blogs.amd.com/">ROCm&#8482; Blogs</a>
+                
+            </div>
+            <div class="icon-nav text-center d-flex ms-auto">
+            </div>
+        </div>
+    </nav>
+    
+    <nav class="navbar navbar-expand-xl second-level-nav">
+        <div class="container-fluid main-nav">
+            <div class="navbar-nav-container collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav nav-mega me-auto mb-2 mb-lg-0 col-xl-10">
+                    
+                        <li class="nav-item">
+                            <a class="nav-link top-level header-menu-links" href="https://rocm.blogs.amd.com/index.html" id="navhome" role="button" aria-expanded="false" >
+                                Home
+                            </a>
+                        </li>
+                    
+                        <li class="nav-item">
+                            <a class="nav-link top-level header-menu-links" href="https://rocm.blogs.amd.com/ai.html" id="navai" role="button" aria-expanded="false" >
+                                AI
+                            </a>
+                        </li>
+                    
+                        <li class="nav-item">
+                            <a class="nav-link top-level header-menu-links" href="https://rocm.blogs.amd.com/hpc.html" id="navhpc" role="button" aria-expanded="false" >
+                                HPC
+                            </a>
+                        </li>
+                    
+                        <li class="nav-item">
+                            <a class="nav-link top-level header-menu-links" href="https://rocm.blogs.amd.com/data-science.html" id="navdata-science" role="button" aria-expanded="false" >
+                                Data Science
+                            </a>
+                        </li>
+                    
+                        <li class="nav-item">
+                            <a class="nav-link top-level header-menu-links" href="https://rocm.blogs.amd.com/systems.html" id="navsystems" role="button" aria-expanded="false" >
+                                Systems
+                            </a>
+                        </li>
+                    
+                        <li class="nav-item">
+                            <a class="nav-link top-level header-menu-links" href="https://rocm.blogs.amd.com/developers.html" id="navdevelopers" role="button" aria-expanded="false" >
+                                Developers
+                            </a>
+                        </li>
+                    
+                        <li class="nav-item">
+                            <a class="nav-link top-level header-menu-links" href="https://rocm.blogs.amd.com/robotics.html" id="navrobotics" role="button" aria-expanded="false" >
+                                Robotics
+                            </a>
+                        </li>
+                    
+                </ul>
+            </div>
+        </div>
+    </nav>
+    
+</header>
+
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <div class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          <div class="navbar-item">
+
+<a class="navbar-brand logo" href="https://rocm.blogs.amd.com/">
+    <p>ROCm blogs</p>
+</a></div>
+        
+      </div>
+    
+    
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+
+  <div id="ethical-ad-placement"
+       class="flat"
+       data-ea-publisher="readthedocs"
+       data-ea-type="readthedocs-sidebar"
+       data-ea-manual="true">
+  </div>
+</div>
+  </div>
+  
+  <div id="rtd-footer-container"></div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><label class="sidebar-toggle primary-toggle btn btn-sm" for="__primary" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-angle-right"></span>
+  </label></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+<script>
+document.write(`
+  <button class="btn btn-sm navbar-btn theme-switch-button" title="light/dark" aria-label="light/dark" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="theme-switch nav-link" data-mode="light"><i class="fa-solid fa-sun fa-lg"></i></span>
+    <span class="theme-switch nav-link" data-mode="dark"><i class="fa-solid fa-moon fa-lg"></i></span>
+    <span class="theme-switch nav-link" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg"></i></span>
+  </button>
+`);
+</script>
+
+
+<script>
+document.write(`
+  <button class="btn btn-sm navbar-btn search-button search-button__button" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+  </button>
+`);
+</script>
+<label class="sidebar-toggle secondary-toggle btn btn-sm" for="__secondary"title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</label>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>Further Accelerating Kimi-K2.5 on AMD Instinct™ MI325X: W4A8 & W8A8 Quantization with AMD Quark</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-w4a8">Why W4A8?</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-opportunity-2-compute-throughput">The Opportunity: 2× Compute Throughput</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#from-w4a16-to-w4a8">From W4A16 to W4A8</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#why-int8-over-fp8">Why INT8 over FP8?</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-trade-off-accuracy">The Trade-Off: Accuracy</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#choosing-the-right-scale-granularity">Choosing the Right Scale Granularity</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quantizing-kimi-k2-5-to-w4a8-with-amd-quark">Quantizing Kimi-K2.5 to W4A8 with AMD Quark</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#how-it-works-two-stage-quantization">How It Works: Two-Stage Quantization</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#quarks-quantization-architecture">Quark’s Quantization Architecture</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#step-1-define-the-exclude-layers">Step 1: Define the Exclude Layers</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#step-2-define-the-w4a8-scheme-progressivespec">Step 2: Define the W4A8 Scheme (ProgressiveSpec)</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#understanding-the-specs">Understanding the Specs</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#why-per-channel-how-w4a8-differs-from-w4a16">Why Per-Channel? How W4A8 Differs from W4A16</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#when-is-the-scale-applied-the-key-difference">When Is the Scale Applied? The Key Difference</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#summary-what-quark-actually-does-for-w4a8">Summary: What Quark Actually Does for W4A8</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#step-3-run-the-quantization">Step 3: Run the Quantization</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#step-4-verify-config-json">Step 4: Verify <code class="docutils literal notranslate"><span class="pre">config.json</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#complete-quantization-script">Complete Quantization Script</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tensor-format-before-vs-after">Tensor Format: Before vs. After</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#runtime-pipeline-from-bf16-activations-to-int8-mfma">Runtime Pipeline: From BF16 Activations to INT8 MFMA</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#stage-a-dynamic-per-token-activation-quantization-aiter">Stage A: Dynamic Per-Token Activation Quantization (AITER)</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#stage-b-flydsl-fused-moe-kernel">Stage B: FlyDSL Fused MoE Kernel</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#end-to-end-performance-results">End-to-End Performance Results</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#test-environment">Test Environment</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#launching-the-server">Launching the Server</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#benchmark-commands">Benchmark Commands</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#performance-comparison-w4a16-vs-w4a8">Performance Comparison: W4A16 vs. W4A8</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#accuracy-validation">Accuracy Validation</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#what-about-w8a8">What About W8A8?</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#w8a8-benchmark-results">W8A8 Benchmark Results</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#summary">Summary</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#disclaimers">Disclaimers</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                   <!---
+Copyright (c) 2026 Advanced Micro Devices, Inc. (AMD)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+--->
+<section class="tex2jax_ignore mathjax_ignore" id="further-accelerating-kimi-k2-5-on-amd-instinct-mi325x-w4a8-w8a8-quantization-with-amd-quark">
+<h1>Further Accelerating Kimi-K2.5 on AMD Instinct™ MI325X: W4A8 &amp; W8A8 Quantization with AMD Quark<a class="headerlink" href="#further-accelerating-kimi-k2-5-on-amd-instinct-mi325x-w4a8-w8a8-quantization-with-amd-quark" title="Link to this heading">#</a></h1>
+<style>
+.author_string {
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 22.5px;
+    text-transform: none;
+    margin-bottom: 8px;
+    font-family: var(--pst-font-family-base);
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.bd-main .bd-content .bd-article-container {
+    max-width: 1750px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+}
+
+@media (min-width: 1200px) {
+    .bd-main .bd-content .bd-article-container .bd-article {
+        padding-left: 2rem;
+    }
+}
+
+.bd-container {
+    max-width: 1750px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+}
+
+.author_string {
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 22.5px;
+    text-transform: none;
+    margin-bottom: 8px;
+    font-family: var(--pst-font-family-base);
+    display: inline-block;
+    vertical-align: middle;
+
+}
+
+.author_string_right {
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 22.5px;
+    text-transform: none;
+    margin-bottom: 8px;
+    font-family: var(--pst-font-family-base);
+    display: inline-block;
+    vertical-align: middle;
+    flex-direction: row-reverse;
+}
+
+.author_string:last-child {
+    margin-bottom: 0px;
+}
+
+.author_string svg {
+    margin-right: 5px;
+}
+
+.bd-sidebar-primary {
+    display: none;
+}
+
+.sidebar-toggle {
+    display: none;
+}
+
+label.sidebar-toggle.primary-toggle.btn.btn-sm {
+    display: none;
+}
+
+.author_row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start; 
+    width: 100%;
+    margin-bottom: 3px;
+    padding: 2px;
+}
+
+.author_row_right {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start; 
+    width: 100%;
+    margin-bottom: 3px;
+    padding: 2px;
+    flex-direction: row-reverse;
+}
+
+.author_right {
+    display: flex;
+    flex-direction: column-reverse; 
+    max-width: 50%;
+    word-wrap: break-word;
+    align-items: right;
+}
+
+.author_left {
+    display: flex;
+    flex-direction: column-reverse; 
+    max-width: 50%;
+    word-wrap: break-word;
+    align-items: left;
+}
+
+</style>
+<style>
+.image-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+}
+
+.responsive-image {
+    width: 100%;
+    height: 480px;
+    object-fit: cover;
+    border: 5px solid #333;
+    box-shadow: 0 0 10px rgba(0,0,0,0.5);
+}
+
+@media (max-width: 768px) {
+    .responsive-image {
+        max-height: 400px;
+    }
+}
+
+</style>
+<div class="image-container">
+    <!-- Direct image loading for immediate display -->
+    <img 
+        src="../../_images/artificial-intelligence-kimi-k2.5-w4a8-kimi-k2.5-w4a8.webp" 
+        alt="Further Accelerating Kimi-K2.5 on AMD Instinct™ MI325X: W4A8 & W8A8 Quantization with AMD Quark" 
+        class="responsive-image loaded" 
+        title="Further Accelerating Kimi-K2.5 on AMD Instinct™ MI325X: W4A8 & W8A8 Quantization with AMD Quark"
+    >
+</div>
+<div class="author_row">
+    <div class="author_left">
+        <div class="author_string">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-calendar" viewBox="0 0 16 16">
+              <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z"/>
+            </svg>
+            <span> May 14, 2026 by <a href="https://rocm.blogs.amd.com/authors/clement-lin.html">Clement Lin</a>, <a href="https://rocm.blogs.amd.com/authors/menghsuan-yang.html">Menghsuan Yang</a>, <a href="https://rocm.blogs.amd.com/authors/chunhung-wang.html">Chunhung Wang</a>, <a href="https://rocm.blogs.amd.com/authors/bowen-bao.html">Bowen Bao</a>, <a href="https://rocm.blogs.amd.com/authors/bobo-fang.html">Bobo Fang</a>, <a href="https://rocm.blogs.amd.com/authors/eveline-chen.html">Eveline Chen</a>.</span>
+        </div>
+        <div class="author_string">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-book" viewBox="0 0 16 16">
+                <path d="M1 2.828c.885-.37 2.154-.769 3.388-.893 1.33-.134 2.458.063 3.112.752v9.746c-.935-.53-2.12-.603-3.213-.493-1.18.12-2.37.461-3.287.811zm7.5-.141c.654-.689 1.782-.886 3.112-.752 1.234.124 2.503.523 3.388.893v9.923c-.918-.35-2.107-.692-3.287-.81-1.094-.111-2.278-.039-3.213.492zM8 1.783C7.015.936 5.587.81 4.287.94c-1.514.153-3.042.672-3.994 1.105A.5.5 0 0 0 0 2.5v11a.5.5 0 0 0 .707.455c.882-.4 2.303-.881 3.68-1.02 1.409-.142 2.59.087 3.223.877a.5.5 0 0 0 .78 0c.633-.79 1.814-1.019 3.222-.877 1.378.139 2.8.62 3.681 1.02A.5.5 0 0 0 16 13.5v-11a.5.5 0 0 0-.293-.455c-.952-.433-2.48-.952-3.994-1.105C10.413.809 8.985.936 8 1.783"/>
+            </svg>
+            <span>25 min read. | 6112 total words.</span>
+        </div>
+    </div>
+    <div class="author_right">
+        <div class="author_string_right">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-folder2-open" viewBox="0 0 16 16">
+              <path d="M1 3.5A1.5 1.5 0 0 1 2.5 2h2.764c.958 0 1.76.56 2.311 1.184C7.985 3.648 8.48 4 9 4h4.5A1.5 1.5 0 0 1 15 5.5v.64c.57.265.94.876.856 1.546l-.64 5.124A2.5 2.5 0 0 1 12.733 15H3.266a2.5 2.5 0 0 1-2.481-2.19l-.64-5.124A1.5 1.5 0 0 1 1 6.14zM2 6h12v-.5a.5.5 0 0 0-.5-.5H9c-.964 0-1.71-.629-2.174-1.154C6.374 3.334 5.82 3 5.264 3H2.5a.5.5 0 0 0-.5.5zm-.367 1a.5.5 0 0 0-.496.562l.64 5.124A1.5 1.5 0 0 0 3.266 14h9.468a1.5 1.5 0 0 0 1.489-1.314l.64-5.124A.5.5 0 0 0 14.367 7z"/>
+            </svg>
+            <span><a href="https://rocm.blogs.amd.com/blog/category/applications-models.html">Applications & models</a></span>
+        </div>
+        <div class="author_string_right">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-tags" viewBox="0 0 16 16">
+              <path d="M3 2v4.586l7 7L14.586 9l-7-7zM2 2a1 1 0 0 1 1-1h4.586a1 1 0 0 1 .707.293l7 7a1 1 0 0 1 0 1.414l-4.586 4.586a1 1 0 0 1-1.414 0l-7-7A1 1 0 0 1 2 6.586z"/>
+              <path d="M5.5 5a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1m0 1a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M1 7.086a1 1 0 0 0 .293.707L8.75 15.25l-.043.043a1 1 0 0 1-1.414 0l-7-7A1 1 0 0 1 0 7.586V3a1 1 0 0 1 1-1z"/>
+            </svg>
+            <span><a href="https://rocm.blogs.amd.com/blog/tag/aiml.html">AI/ML</a></span>
+        </div>
+        <div class="author_string_right">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-shop-window" viewBox="0 0 16 16">
+                <path d="M2.97 1.35A1 1 0 0 1 3.73 1h8.54a1 1 0 0 1 .76.35l2.609 3.044A1.5 1.5 0 0 1 16 5.37v.255a2.375 2.375 0 0 1-4.25 1.458A2.37 2.37 0 0 1 9.875 8 2.37 2.37 0 0 1 8 7.083 2.37 2.37 0 0 1 6.125 8a2.37 2.37 0 0 1-1.875-.917A2.375 2.375 0 0 1 0 5.625V5.37a1.5 1.5 0 0 1 .361-.976zm1.78 4.275a1.375 1.375 0 0 0 2.75 0 .5.5 0 0 1 1 0 1.375 1.375 0 0 0 2.75 0 .5.5 0 0 1 1 0 1.375 1.375 0 1 0 2.75 0V5.37a.5.5 0 0 0-.12-.325L12.27 2H3.73L1.12 5.045A.5.5 0 0 0 1 5.37v.255a1.375 1.375 0 0 0 2.75 0 .5.5 0 0 1 1 0M1.5 8.5A.5.5 0 0 1 2 9v6h12V9a.5.5 0 0 1 1 0v6h.5a.5.5 0 0 1 0 1H.5a.5.5 0 0 1 0-1H1V9a.5.5 0 0 1 .5-.5m2 .5a.5.5 0 0 1 .5.5V13h8V9.5a.5.5 0 0 1 1 0V13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5a.5.5 0 0 1 .5-.5"/>
+            </svg>
+            <span><a href="https://rocm.blogs.amd.com/ai.html">AI</a></span>
+        </div>
+    </div>
+</div>  
+<!---
+<div class="author_string">
+    <svg class="svg-inline--fa fa-user fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="user" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" data-fa-i2svg="">
+        <path fill="currentColor" d="M224 256A128 128 0 1 0 224 0a128 128 0 1 0 0 256zm-45.7 48C79.8 304 0 383.8 0 482.3C0 498.7 13.3 512 29.7 512H418.3c16.4 0 29.7-13.3 29.7-29.7C448 383.8 368.2 304 269.7 304H178.3z">
+        </path>
+    </svg>
+    <span><a href="https://rocm.blogs.amd.com/authors/clement-lin.html">Clement Lin</a>, <a href="https://rocm.blogs.amd.com/authors/menghsuan-yang.html">Menghsuan Yang</a>, <a href="https://rocm.blogs.amd.com/authors/chunhung-wang.html">Chunhung Wang</a>, <a href="https://rocm.blogs.amd.com/authors/bowen-bao.html">Bowen Bao</a>, <a href="https://rocm.blogs.amd.com/authors/bobo-fang.html">Bobo Fang</a>, <a href="https://rocm.blogs.amd.com/authors/eveline-chen.html">Eveline Chen</a></span>
+</div>
+
+<div class="author_string">
+    <svg class="svg-inline--fa fa-language fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="language" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512" data-fa-i2svg="">
+        <path fill="currentColor" d="M0 128C0 92.7 28.7 64 64 64H256h48 16H576c35.3 0 64 28.7 64 64V384c0 35.3-28.7 64-64 64H320 304 256 64c-35.3 0-64-28.7-64-64V128zm320 0V384H576V128H320zM178.3 175.9c-3.2-7.2-10.4-11.9-18.3-11.9s-15.1 4.7-18.3 11.9l-64 144c-4.5 10.1 .1 21.9 10.2 26.4s21.9-.1 26.4-10.2l8.9-20.1h73.6l8.9 20.1c4.5 10.1 16.3 14.6 26.4 10.2s14.6-16.3 10.2-26.4l-64-144zM160 233.2L179 276H141l19-42.8zM448 164c11 0 20 9 20 20v4h44 16c11 0 20 9 20 20s-9 20-20 20h-2l-1.6 4.5c-8.9 24.4-22.4 46.6-39.6 65.4c.9 .6 1.8 1.1 2.7 1.6l18.9 11.3c9.5 5.7 12.5 18 6.9 27.4s-18 12.5-27.4 6.9l-18.9-11.3c-4.5-2.7-8.8-5.5-13.1-8.5c-10.6 7.5-21.9 14-34 19.4l-3.6 1.6c-10.1 4.5-21.9-.1-26.4-10.2s.1-21.9 10.2-26.4l3.6-1.6c6.4-2.9 12.6-6.1 18.5-9.8l-12.2-12.2c-7.8-7.8-7.8-20.5 0-28.3s20.5-7.8 28.3 0l14.6 14.6 .5 .5c12.4-13.1 22.5-28.3 29.8-45H448 376c-11 0-20-9-20-20s9-20 20-20h52v-4c0-11 9-20 20-20z">
+        </path>
+    </svg>
+    English
+</div>
+-->
+<style>
+.icon-bar.fixed,
+.icon-bar.horizontal {
+    display: none;
+}
+
+@media screen and (min-width: 1520px) {
+    .icon-bar.fixed {
+        display: flex;
+        position: fixed;
+        top: 50%;
+        right: 0;
+        transform: translateY(-50%);
+        flex-direction: column;
+        z-index: 1000;
+    }
+    .icon-bar.fixed a {
+        display: block;
+        text-align: center;
+        padding: 16px;
+        font-size: 20px;
+        color: white;
+        transition: background-color 0.3s, color 0.3s;
+        background-size: 25px 25px;
+    }
+    .icon-bar.fixed a svg {
+        width: 25px;
+        height: 25px;
+    }
+    .icon-bar.fixed a:hover {
+        background-color: #000;
+    }
+}
+
+@media screen and (max-width: 1520px) {
+    .icon-bar.horizontal {
+        display: flex;
+        flex-direction: row;
+        justify-content: flex-start;
+        margin: 20px 0;
+    }
+    .icon-bar.horizontal a {
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        color: white;
+        margin-left: 8px;
+        transition: background-color 0.3s, color 0.3s;
+        background-size: 30px 30px;
+        padding: 4px;
+    }
+    .icon-bar.horizontal a svg {
+        width: 20px;
+        height: 20px;
+    }
+    .icon-bar.horizontal a:first-child {
+        margin-left: 0;
+    }
+    .icon-bar.horizontal a:hover {
+        background-color: #000;
+    }
+}
+
+.facebook {
+    background: #3B5998;  
+}
+.twitter {
+    background: #55ACEE;
+}
+.reddit {
+    background: #dd4b39;
+}
+.linkedin {
+    background: #007bb5;
+}
+.google {
+    background: #bb0000;
+}
+
+</style>
+<div class="icon-bar fixed">
+    <a href="https://www.linkedin.com/feed/?linkOrigin=LI_BADGE&shareActive=true&shareUrl=http://rocm.blogs.amd.com/artificial-intelligence/kimi-k2.5-w4a8/README.html" class="linkedin">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-linkedin" viewBox="0 0 16 16">
+        <path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z"/>
+        </svg>
+    </a>
+    <a href="https://twitter.com/intent/tweet?url=http://rocm.blogs.amd.com/artificial-intelligence/kimi-k2.5-w4a8/README.html&amp;text=Quantize Kimi-K2.5 to W4A8 and W8A8 using AMD Quark and serve on MI325X with FlyDSL and AITER for further inference acceleration." class="twitter">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-twitter-x" viewBox="0 0 16 16">
+        <path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z"/>
+        </svg>
+    </a>
+    <a href="https://www.reddit.com/submit?url=http://rocm.blogs.amd.com/artificial-intelligence/kimi-k2.5-w4a8/README.html&amp;title=Further Accelerating Kimi-K2.5 on AMD Instinct™ MI325X: W4A8 & W8A8 Quantization with AMD Quark | ROCm Blogs" class="reddit">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-reddit" viewBox="0 0 16 16">
+        <path d="M6.167 8a.83.83 0 0 0-.83.83c0 .459.372.84.83.831a.831.831 0 0 0 0-1.661m1.843 3.647c.315 0 1.403-.038 1.976-.611a.23.23 0 0 0 0-.306.213.213 0 0 0-.306 0c-.353.363-1.126.487-1.67.487-.545 0-1.308-.124-1.671-.487a.213.213 0 0 0-.306 0 .213.213 0 0 0 0 .306c.564.563 1.652.61 1.977.61zm.992-2.807c0 .458.373.83.831.83s.83-.381.83-.83a.831.831 0 0 0-1.66 0z"/>
+        <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.828-1.165c-.315 0-.602.124-.812.325-.801-.573-1.9-.945-3.121-.993l.534-2.501 1.738.372a.83.83 0 1 0 .83-.869.83.83 0 0 0-.744.468l-1.938-.41a.2.2 0 0 0-.153.028.2.2 0 0 0-.086.134l-.592 2.788c-1.24.038-2.358.41-3.17.992-.21-.2-.496-.324-.81-.324a1.163 1.163 0 0 0-.478 2.224q-.03.17-.029.353c0 1.795 2.091 3.256 4.669 3.256s4.668-1.451 4.668-3.256c0-.114-.01-.238-.029-.353.401-.181.688-.592.688-1.069 0-.65-.525-1.165-1.165-1.165"/>
+        </svg>
+    </a>
+    <a href="https://www.facebook.com/sharer/sharer.php?u=http://rocm.blogs.amd.com/artificial-intelligence/kimi-k2.5-w4a8/README.html&quote=Quantize Kimi-K2.5 to W4A8 and W8A8 using AMD Quark and serve on MI325X with FlyDSL and AITER for further inference acceleration." class="facebook">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-facebook" viewBox="0 0 16 16">
+        <path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951"/>
+        </svg>
+    </a>
+    <a href="mailto:?subject=http://rocm.blogs.amd.com/artificial-intelligence/kimi-k2.5-w4a8/README.html&body=Quantize Kimi-K2.5 to W4A8 and W8A8 using AMD Quark and serve on MI325X with FlyDSL and AITER for further inference acceleration." class="google">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-envelope-arrow-up" viewBox="0 0 16 16">
+        <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4.5a.5.5 0 0 1-1 0V5.383l-7 4.2-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h5.5a.5.5 0 0 1 0 1H2a2 2 0 0 1-2-1.99zm1 7.105 4.708-2.897L1 5.383zM1 4v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1"/>
+        <path d="M12.5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7m.354-5.354 1.25 1.25a.5.5 0 0 1-.708.708L13 12.207V14a.5.5 0 0 1-1 0v-1.717l-.28.305a.5.5 0 0 1-.737-.676l1.149-1.25a.5.5 0 0 1 .722-.016"/>
+        </svg>
+    </a>
+</div>
+<div class="icon-bar horizontal">
+    <a href="https://www.linkedin.com/feed/?linkOrigin=LI_BADGE&shareActive=true&shareUrl=http://rocm.blogs.amd.com/artificial-intelligence/kimi-k2.5-w4a8/README.html" class="linkedin">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-linkedin" viewBox="0 0 16 16">
+        <path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z"/>
+        </svg>
+    </a>
+    <a href="https://twitter.com/intent/tweet?url=http://rocm.blogs.amd.com/artificial-intelligence/kimi-k2.5-w4a8/README.html&amp;text=Quantize Kimi-K2.5 to W4A8 and W8A8 using AMD Quark and serve on MI325X with FlyDSL and AITER for further inference acceleration." class="twitter">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-twitter-x" viewBox="0 0 16 16">
+        <path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z"/>
+        </svg>
+    </a>
+    <a href="https://www.reddit.com/submit?url=http://rocm.blogs.amd.com/artificial-intelligence/kimi-k2.5-w4a8/README.html&amp;title=Further Accelerating Kimi-K2.5 on AMD Instinct™ MI325X: W4A8 & W8A8 Quantization with AMD Quark | ROCm Blogs" class="reddit">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-reddit" viewBox="0 0 16 16">
+        <path d="M6.167 8a.83.83 0 0 0-.83.83c0 .459.372.84.83.831a.831.831 0 0 0 0-1.661m1.843 3.647c.315 0 1.403-.038 1.976-.611a.23.23 0 0 0 0-.306.213.213 0 0 0-.306 0c-.353.363-1.126.487-1.67.487-.545 0-1.308-.124-1.671-.487a.213.213 0 0 0-.306 0 .213.213 0 0 0 0 .306c.564.563 1.652.61 1.977.61zm.992-2.807c0 .458.373.83.831.83s.83-.381.83-.83a.831.831 0 0 0-1.66 0z"/>
+        <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.828-1.165c-.315 0-.602.124-.812.325-.801-.573-1.9-.945-3.121-.993l.534-2.501 1.738.372a.83.83 0 1 0 .83-.869.83.83 0 0 0-.744.468l-1.938-.41a.2.2 0 0 0-.153.028.2.2 0 0 0-.086.134l-.592 2.788c-1.24.038-2.358.41-3.17.992-.21-.2-.496-.324-.81-.324a1.163 1.163 0 0 0-.478 2.224q-.03.17-.029.353c0 1.795 2.091 3.256 4.669 3.256s4.668-1.451 4.668-3.256c0-.114-.01-.238-.029-.353.401-.181.688-.592.688-1.069 0-.65-.525-1.165-1.165-1.165"/>
+        </svg>
+    </a>
+    <a href="https://www.facebook.com/sharer/sharer.php?u=http://rocm.blogs.amd.com/artificial-intelligence/kimi-k2.5-w4a8/README.html&quote=Quantize Kimi-K2.5 to W4A8 and W8A8 using AMD Quark and serve on MI325X with FlyDSL and AITER for further inference acceleration." class="facebook">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-facebook" viewBox="0 0 16 16">
+        <path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951"/>
+        </svg>
+    </a>
+    <a href="mailto:?subject=http://rocm.blogs.amd.com/artificial-intelligence/kimi-k2.5-w4a8/README.html&body=Quantize Kimi-K2.5 to W4A8 and W8A8 using AMD Quark and serve on MI325X with FlyDSL and AITER for further inference acceleration." class="google">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-envelope-arrow-up" viewBox="0 0 16 16">
+        <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4.5a.5.5 0 0 1-1 0V5.383l-7 4.2-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h5.5a.5.5 0 0 1 0 1H2a2 2 0 0 1-2-1.99zm1 7.105 4.708-2.897L1 5.383zM1 4v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1"/>
+        <path d="M12.5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7m.354-5.354 1.25 1.25a.5.5 0 0 1-.708.708L13 12.207V14a.5.5 0 0 1-1 0v-1.717l-.28.305a.5.5 0 0 1-.737-.676l1.149-1.25a.5.5 0 0 1 .722-.016"/>
+        </svg>
+    </a>
+</div>
+<!-- Further Accelerating Kimi-K2.5 on AMD Instinct™ MI325X: W4A8 & W8A8 Quantization with AMD Quark | ROCm Blogs -->
+<!-- Quantize Kimi-K2.5 to W4A8 and W8A8 using AMD Quark and serve on MI325X with FlyDSL and AITER for further inference acceleration. -->
+<p>In our <a class="reference internal" href="../kimi-k2.5-optimize/README.html"><span class="std std-doc">previous blog</span></a> <a class="reference internal" href="#references">[7]</a>, we demonstrated how to accelerate Kimi-K2.5 <a class="reference internal" href="#references">[1]</a> inference on AMD Instinct™ GPUs by profiling the model, identifying <code class="docutils literal notranslate"><span class="pre">fused_moe</span></code> as the dominant bottleneck (consuming 88–90% of GPU time), and replacing the default Triton-based kernel with a <a class="reference external" href="https://github.com/ROCm/FlyDSL">FlyDSL</a> <a class="reference internal" href="#references">[2]</a>-powered mixed-precision (BF16 + W4A16) fused MoE implementation.</p>
+<p>In this blog, we apply the same optimized W4A16 serving stack on AMD Instinct™ MI325X GPUs as our baseline, and ask: <em>Can we push performance even further?</em> In the W4A16 configuration, MoE expert weights are compressed to INT4, but activations still flow through the compute pipeline in BF16 (16-bit). The GEMM core uses BF16 MFMA (Matrix Fused Multiply-Add) instructions, leaving half of the hardware’s potential peak throughput on the table.</p>
+<p>Building on that previous post’s FlyDSL MoE optimization, the two paragraphs that follow spell out two distinct ways to reclaim that MFMA headroom—each aimed at a different deployment priority, not two versions of the same story. The first keeps INT4 weights (roughly the same weight-memory profile as W4A16) and pairs them with 8-bit activations plus INT8 MFMA in an extended FlyDSL kernel—appropriate when you want to stay VRAM-efficient while attacking the BF16 activation ceiling. The second shifts both weights and activations to FP8 so inference can use AITER’s highly tuned FP8 MFMA and CK/ASM paths without custom MoE code—appropriate when you prioritize pipeline simplicity and latency and can accept roughly double the model bytes on GPU.</p>
+<p><strong>First path — W4A8 (goal: maximum reuse of the prior FlyDSL MoE work with the smallest weight footprint).</strong> To close the BF16-activation gap while staying closest to the W4A16 memory story, we take two steps. First, we use <a class="reference external" href="https://github.com/amd/quark">AMD Quark</a> <a class="reference internal" href="#references">[3]</a> to re-quantize Kimi-K2.5 from its native W4A16 format to W4A8: Quark’s <code class="docutils literal notranslate"><span class="pre">ProgressiveSpec</span></code> two-stage quantization (FP8 outlier clipping → INT4 per-channel) re-quantizes the weights with per-channel scales, while activations are reduced to 8-bit dynamically at runtime. Second, we extend the FlyDSL fused MoE kernel to exploit 8-bit MFMA instructions. The resulting W4A8 model is publicly available as <a class="reference external" href="https://huggingface.co/amd/Kimi-K2.5-W4A8"><code class="docutils literal notranslate"><span class="pre">amd/Kimi-K2.5-W4A8</span></code></a> on HuggingFace.</p>
+<p><strong>Second path — W8A8 (goal: lean on off-the-shelf FP8 tensor cores when per-GPU memory budget allows).</strong> We also explore W8A8 (FP8 weights + FP8 activations) as an alternative quantization strategy. W8A8 eliminates dequantization overhead entirely — FP8 weights can be fed directly into 8-bit MFMA compute — and routes through AITER’s highly-tuned CK/ASM kernels without requiring custom FlyDSL kernels. The trade-off is 2× memory per GPU (~124 GB vs ~62 GB for W4A8). A pre-quantized W8A8 checkpoint is available at <a class="reference external" href="https://huggingface.co/ginsongsong/Kimi-K2.5-W8A8"><code class="docutils literal notranslate"><span class="pre">ginsongsong/Kimi-K2.5-W8A8</span></code></a> on HuggingFace.</p>
+<p>Compared to the W4A16 baseline on the same MI325X system, W4A8 delivers up to 16% lower TPOT and 18% higher throughput at low concurrency (10% and 9% respectively at high concurrency), while W8A8 achieves the best per-token latency at low concurrency (16% faster than W4A8). Both formats maintain accuracy on GSM8K. The best choice depends on the deployment scenario — this blog walks through both strategies in detail.</p>
+<hr class="docutils" />
+<section id="why-w4a8">
+<h2>Why W4A8?<a class="headerlink" href="#why-w4a8" title="Link to this heading">#</a></h2>
+<section id="the-opportunity-2-compute-throughput">
+<h3>The Opportunity: 2× Compute Throughput<a class="headerlink" href="#the-opportunity-2-compute-throughput" title="Link to this heading">#</a></h3>
+<p>AMD Instinct™ MI325X GPUs (gfx942 architecture, shared with MI300X) support multiple MFMA instruction variants with different throughput characteristics:</p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Instruction</p></th>
+<th class="head text-center"><p>Data Type</p></th>
+<th class="head text-center"><p>Theoretical Peak (per GPU)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">mfma_f32_16x16x16_bf16</span></code></p></td>
+<td class="text-center"><p>BF16</p></td>
+<td class="text-center"><p>1,307.4 TFLOPS</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">mfma_i32_16x16x32_i8</span></code></p></td>
+<td class="text-center"><p>INT8</p></td>
+<td class="text-center"><p>2,614.9 TOPS</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">mfma_f32_16x16x32_fp8</span></code></p></td>
+<td class="text-center"><p>FP8</p></td>
+<td class="text-center"><p>2,614.9 TFLOPS</p></td>
+</tr>
+</tbody>
+</table>
+<p>Both INT8 and FP8 MFMA instructions offer 2× the theoretical throughput compared to BF16 on MI325X. In the W4A16 configuration, the INT4 weights are dequantized to BF16, and the GEMM is performed with BF16 MFMA — utilizing only half the available compute.</p>
+</section>
+<section id="from-w4a16-to-w4a8">
+<h3>From W4A16 to W4A8<a class="headerlink" href="#from-w4a16-to-w4a8" title="Link to this heading">#</a></h3>
+<p>Moving to W4A8 means:</p>
+<ul class="simple">
+<li><p><strong>Weights</strong> remain in INT4 — same storage footprint, same memory bandwidth for weight loading</p></li>
+<li><p><strong>Activations</strong> are quantized from BF16 to 8-bit (dynamically, per token, at runtime)</p></li>
+<li><p><strong>Compute</strong> switches to 8-bit MFMA instructions, unlocking the 2× throughput ceiling</p></li>
+</ul>
+<p>Our profiling in the previous blog showed that <code class="docutils literal notranslate"><span class="pre">fused_moe</span></code> dominates GPU execution — accounting for 88–90% of total GPU time across both low and high concurrency settings. By Amdahl’s law, even a moderate speedup of MoE translates to significant end-to-end improvement. However, the MoE kernel is not purely compute-bound: INT4 weight loading and dequantization remain memory-bandwidth-limited, regardless of MFMA throughput. So while the 2× MFMA advantage provides a meaningful speedup on the compute-bound portion of the kernel, the overall end-to-end gain is tempered by these memory-bound components — as our benchmark results later confirm (9–18% throughput improvement rather than a theoretical 2× ceiling).</p>
+</section>
+<section id="why-int8-over-fp8">
+<h3>Why INT8 over FP8?<a class="headerlink" href="#why-int8-over-fp8" title="Link to this heading">#</a></h3>
+<p>Both INT8 and FP8 MFMA instructions deliver the same 2× throughput on MI325X, so why choose INT8 for the activation data path?</p>
+<ul class="simple">
+<li><p><strong>Natural integer pipeline</strong>: The weights are already in INT4 (integer). Dequantizing INT4 to INT8 is a simple bit extension within the same integer domain — no format conversion overhead. An FP8 path would require an additional INT4-to-FP8 type conversion before the MFMA instruction.</p></li>
+<li><p><strong>Lossless inner loop</strong>: INT8 MFMA accumulates into INT32, which is exact for the multiply-add operations in the GEMM inner loop. Precision loss is confined to the epilogue stage, where per-channel weight scales and per-token activation scales are applied and the result is converted back to BF16. This gives tighter control over where quantization error is introduced.</p></li>
+<li><p><strong>Simpler scale arithmetic</strong>: With symmetric INT8 quantization, activation scales are simple scalar multipliers per token. Combined with per-channel weight scales, the dequantization math in the epilogue reduces to a single scale-per-output-element multiply — avoiding the more complex exponent handling that FP8 scale factors would require.</p></li>
+</ul>
+<p>The first point deserves a closer look. Figure 1 traces the exact ALU operations the FlyDSL kernel must execute to unpack INT4 weights into a format consumable by MFMA:</p>
+<a class="reference internal image-reference" href="../../_images/int4-unpack-int8-vs-fp8.svg"><img alt="INT4 weight unpacking: INT8 vs FP8 path comparison" src="../../_images/int4-unpack-int8-vs-fp8.svg" width="80%" /></a>
+<p><strong>Figure 1.</strong> INT4 weight unpacking: FP8 path (left, default) vs INT8 path (right, enabled by <code class="docutils literal notranslate"><span class="pre">AITER_W4A8_USE_INT8=1</span></code>). The default FP8 path requires 27 total ALU ops (7 shared + 20 conversion), while the INT8 path needs only the 7 shared ops.</p>
+<p>On the INT8 path (right), INT4 values are sign-extended to INT8 with just 7 ALU ops (bitwise AND, shift, OR) — the result is directly fed into <code class="docutils literal notranslate"><span class="pre">mfma_i32_16x16x32_i8</span></code>. On the FP8 path (left), the same 7 ops produce INT8 values, but an additional 20 ALU ops are needed to convert each byte to F32 (<code class="docutils literal notranslate"><span class="pre">shl</span></code> → <code class="docutils literal notranslate"><span class="pre">shr_arith</span></code> → <code class="docutils literal notranslate"><span class="pre">sitofp</span></code>) and then pack pairs back into FP8 (<code class="docutils literal notranslate"><span class="pre">cvt_pk_fp8_f32</span></code>) before feeding <code class="docutils literal notranslate"><span class="pre">mfma_f32_16x16x32_fp8_fp8</span></code>. That is a ~74% ALU overhead per weight element — directly reducing the effective throughput of the MoE kernel, which is the dominant bottleneck in Kimi-K2.5 inference.</p>
+</section>
+<section id="the-trade-off-accuracy">
+<h3>The Trade-Off: Accuracy<a class="headerlink" href="#the-trade-off-accuracy" title="Link to this heading">#</a></h3>
+<p>Moving from W4A16 to W4A8 introduces quantization error from two sources that W4A16 does not have:</p>
+<ol class="arabic simple">
+<li><p><strong>Coarser weight scales</strong> — W4A16 uses per-group quantization (group_size=32), giving each group of 32 weights its own scale factor to closely track local value distributions. W4A8 uses per-channel quantization — one scale for all K values in a row (e.g. 7,168 weights per scale). This coarser granularity means the INT4 representation is less precise, as outlier values in a row inflate the scale and compress the effective range for the majority of weights.</p></li>
+<li><p><strong>Activation quantization noise</strong> — W4A16 keeps activations in BF16 (zero activation quantization error). W4A8 dynamically converts BF16 activations to INT8 at runtime, introducing per-token rounding error. Although dynamic quantization adapts to each token’s value range, 8-bit resolution inevitably loses fine-grained distinctions that 16-bit preserves.</p></li>
+</ol>
+<p>In short, W4A16 is expected to have higher end-to-end accuracy than W4A8. The question is whether the accuracy gap is acceptable given the performance gains. Three design choices work in our favor to keep the gap small:</p>
+<ol class="arabic simple">
+<li><p><strong>Dynamic per-token activation quantization</strong> — Activation scales are computed fresh for each token at runtime, adapting to the actual value distribution. This avoids the stale-scale problem of static quantization and is far more robust to distribution shifts across inputs.</p></li>
+<li><p><strong>Selective quantization</strong> — Only MoE expert layers (gate_proj, up_proj, down_proj) are quantized. Precision-sensitive components — attention layers, normalization, router gates, shared experts, embeddings, and the language model head — remain in BF16. This limits quantization noise to the compute-heavy but error-tolerant expert projections.</p></li>
+<li><p><strong>INT32 accumulation</strong> — The INT8 MFMA inner loop accumulates into INT32 (lossless for 8-bit multiply-adds), confining precision loss to the scale-application epilogue rather than compounding it across the dot product.</p></li>
+</ol>
+</section>
+<section id="choosing-the-right-scale-granularity">
+<h3>Choosing the Right Scale Granularity<a class="headerlink" href="#choosing-the-right-scale-granularity" title="Link to this heading">#</a></h3>
+<p>The choice between per-group, per-channel, and per-token quantization is not arbitrary — it is driven by where in the GEMM kernel the scale factor can be applied, which in turn depends on the target MFMA instruction:</p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Granularity</p></th>
+<th class="head text-left"><p>Applies to</p></th>
+<th class="head text-left"><p>When to use</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>Per-group</strong> (e.g., group_size=32)</p></td>
+<td class="text-left"><p>Weights</p></td>
+<td class="text-left"><p>When using BF16 MFMA (W4A16). The group scale must be applied <em>inside</em> the GEMM inner loop (dequant each group to BF16 before the multiply), which is only feasible in a floating-point pipeline. Offers the finest accuracy because each group of 32 weights gets its own scale.</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>Per-channel</strong> (one scale per output row)</p></td>
+<td class="text-left"><p>Weights</p></td>
+<td class="text-left"><p>When using INT8 MFMA (W4A8). The integer inner loop (<code class="docutils literal notranslate"><span class="pre">INT8</span> <span class="pre">×</span> <span class="pre">INT8</span> <span class="pre">→</span> <span class="pre">INT32</span></code>) cannot apply per-group scales mid-computation. Instead, the single per-channel weight scale is applied in the epilogue after accumulation. Coarser than per-group, but enables 2× compute throughput.</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Per-token</strong> (one scale per token, dynamic)</p></td>
+<td class="text-left"><p>Activations</p></td>
+<td class="text-left"><p>Always, when quantizing activations at runtime. Activation distributions vary with every input, so scales must be computed dynamically. Per-token strikes the right balance: fine enough to track per-input variation (unlike per-tensor, where one outlier token would skew the scale for all tokens), yet cheap to compute at runtime (unlike per-channel on activations, which would require scanning every channel dimension).</p></td>
+</tr>
+</tbody>
+</table>
+<p>In summary: the target MFMA instruction dictates weight scale granularity (per-group for BF16, per-channel for INT8), while activation scales are always per-token dynamic. The accuracy–performance trade-off is ultimately a choice between per-group + BF16 MFMA (higher accuracy, lower throughput) and per-channel + INT8 MFMA (slightly lower accuracy, 2× compute throughput).</p>
+<p>This is where <a class="reference external" href="https://github.com/amd/quark">AMD Quark</a> comes in: it provides a structured, config-based approach to specify exactly which layers to quantize and how.</p>
+</section>
+</section>
+<hr class="docutils" />
+<section id="quantizing-kimi-k2-5-to-w4a8-with-amd-quark">
+<h2>Quantizing Kimi-K2.5 to W4A8 with AMD Quark<a class="headerlink" href="#quantizing-kimi-k2-5-to-w4a8-with-amd-quark" title="Link to this heading">#</a></h2>
+<p>AMD provides a pre-quantized W4A8 checkpoint ready for direct use:</p>
+<blockquote>
+<div><p><strong><a class="reference external" href="https://huggingface.co/amd/Kimi-K2.5-W4A8"><code class="docutils literal notranslate"><span class="pre">amd/Kimi-K2.5-W4A8</span></code></a></strong> <a class="reference internal" href="#references">[9]</a> on HuggingFace — download and serve directly with the launch command in <a class="reference internal" href="#end-to-end-performance-results">End-to-End Performance Results</a>. No quantization step required.</p>
+</div></blockquote>
+<p>The remainder of this section explains <em>how</em> this model was produced using AMD Quark’s <code class="docutils literal notranslate"><span class="pre">ProgressiveSpec</span></code> methodology. Readers who want to understand the quantization process, customize it for other models, or reproduce the results can follow along; otherwise, skip ahead to the <a class="reference internal" href="#runtime-pipeline-from-bf16-activations-to-int8-mfma">Runtime Pipeline</a> or <a class="reference internal" href="#end-to-end-performance-results">End-to-End Performance Results</a> section.</p>
+<section id="how-it-works-two-stage-quantization">
+<h3>How It Works: Two-Stage Quantization<a class="headerlink" href="#how-it-works-two-stage-quantization" title="Link to this heading">#</a></h3>
+<p>W4A8 quantization involves two distinct stages that happen at different times:</p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p></p></th>
+<th class="head text-left"><p>Weight (W4)</p></th>
+<th class="head text-left"><p>Activation (A8)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>What</strong></p></td>
+<td class="text-left"><p>INT4 per-group → FP8 → INT4 per-channel (<code class="docutils literal notranslate"><span class="pre">ProgressiveSpec</span></code>)</p></td>
+<td class="text-left"><p>BF16 → INT8 per-token</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>When</strong></p></td>
+<td class="text-left"><p>Offline, once (saved to checkpoint)</p></td>
+<td class="text-left"><p>Online, every inference step</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Who</strong></p></td>
+<td class="text-left"><p><strong>Quark</strong> (<code class="docutils literal notranslate"><span class="pre">direct_quantize_checkpoint</span></code>)</p></td>
+<td class="text-left"><p><strong>AITER</strong> (<code class="docutils literal notranslate"><span class="pre">dynamic_per_token_scaled_quant</span></code> kernel, at runtime)</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>How</strong></p></td>
+<td class="text-left"><p>Static — two-stage scales computed from weight values</p></td>
+<td class="text-left"><p>Dynamic — scales computed from live activation values</p></td>
+</tr>
+</tbody>
+</table>
+<p>The official <code class="docutils literal notranslate"><span class="pre">moonshotai/Kimi-K2.5</span></code> model on HuggingFace is already natively INT4 quantized (W4A16) using per-group scales (group_size=32) in <a class="reference external" href="https://quark.docs.amd.com/latest/pytorch/file2file_quantization.html#supported-input-formats"><code class="docutils literal notranslate"><span class="pre">compressed-tensors</span></code></a> format. Quark’s File-to-File Quantization natively supports this input format — it automatically decompresses the packed weights before re-quantization (requires the <code class="docutils literal notranslate"><span class="pre">compressed-tensors</span></code> Python package). The two-stage process called <code class="docutils literal notranslate"><span class="pre">ProgressiveSpec</span></code> first decompresses the existing INT4 per-group weights back to floating point, then applies a first-stage FP8 quantization that clips outliers to the representable range (±448). The clipped values are then further quantized to INT4 with per-channel scales in the second stage. This two-stage approach provides implicit outlier handling — the FP8 clipping stage smooths extreme weight values before they are compressed to INT4.</p>
+<p>The output checkpoint contains two weight scale tensors per quantized layer: <code class="docutils literal notranslate"><span class="pre">weight_scale</span></code> (from the FP8 stage) and <code class="docutils literal notranslate"><span class="pre">weight_scale_2</span></code> (from the INT4 per-channel stage). The activation config (<code class="docutils literal notranslate"><span class="pre">FP8E4M3PerTensorSpec</span></code> with <code class="docutils literal notranslate"><span class="pre">is_dynamic=True</span></code>) is metadata only — it is embedded into the checkpoint’s <code class="docutils literal notranslate"><span class="pre">quantization_config</span></code> to tell the serving framework that activations should be dynamically quantized at runtime. Although the metadata records FP8, the kimi SGLang branch’s <code class="docutils literal notranslate"><span class="pre">QuarkW4A8Int4Fp8MoE</span></code> scheme overrides this at runtime, hard-coding <code class="docutils literal notranslate"><span class="pre">QuantType.per_Token</span></code> to trigger INT8 dynamic quantization via AITER. Quark itself does not quantize activations. At runtime, AITER’s <code class="docutils literal notranslate"><span class="pre">dynamic_per_token_scaled_quant</span></code> HIP kernel performs the actual BF16 → INT8 conversion before passing the quantized activations to the FlyDSL MoE kernel for INT8 MFMA computation (see the <a class="reference internal" href="#runtime-pipeline-from-bf16-activations-to-int8-mfma">Runtime Pipeline</a> section for details).</p>
+<p><a class="reference external" href="https://github.com/amd/quark">AMD Quark</a> is a comprehensive quantization toolkit that supports a wide range of quantization strategies for deep learning models. For large MoE models like Kimi-K2.5 (671B parameters, 384 experts), Quark provides a particularly valuable capability: <a class="reference external" href="https://quark.docs.amd.com/latest/pytorch/file2file_quantization.html">File-to-File Quantization</a> <a class="reference internal" href="#references">[10]</a> via <code class="docutils literal notranslate"><span class="pre">direct_quantize_checkpoint()</span></code>. This mode reads each <code class="docutils literal notranslate"><span class="pre">.safetensors</span></code> file, quantizes the weights it contains, and writes the result directly to a new file — without ever loading the full model into memory.</p>
+</section>
+<section id="quarks-quantization-architecture">
+<h3>Quark’s Quantization Architecture<a class="headerlink" href="#quarks-quantization-architecture" title="Link to this heading">#</a></h3>
+<p>Quark organizes quantization through composable configuration layers:</p>
+<ol class="arabic simple">
+<li><p><strong>Scheme</strong> (<code class="docutils literal notranslate"><span class="pre">QLayerConfig</span></code>) — Defines the precision: data types and granularity for weights and activations.</p></li>
+<li><p><strong>Exclude list</strong> — Specifies which layers to skip. All unlisted linear layers are quantized.</p></li>
+<li><p><strong>Algorithm</strong> — (Optional) Defines calibration-based optimization strategies such as GPTQ, AWQ, SmoothQuant, or Rotation. These algorithms require loading the full model into GPU memory and running inference on calibration data to observe weight/activation distributions, then adjusting quantization parameters to minimize precision loss. For a 671B-parameter model like Kimi-K2.5, this is impractical — the model cannot fit on a single GPU for inference. Instead, we use <code class="docutils literal notranslate"><span class="pre">direct_quantize_checkpoint</span></code> (<a class="reference external" href="https://quark.docs.amd.com/latest/pytorch/file2file_quantization.html">File-to-File Quantization</a>), which processes weights one file at a time with simple math (compute scale, round to INT4) and requires no calibration data or model inference.</p></li>
+</ol>
+<p>These are combined into a single <code class="docutils literal notranslate"><span class="pre">QConfig</span></code> object and passed to <code class="docutils literal notranslate"><span class="pre">ModelQuantizer</span></code>.</p>
+</section>
+<section id="step-1-define-the-exclude-layers">
+<h3>Step 1: Define the Exclude Layers<a class="headerlink" href="#step-1-define-the-exclude-layers" title="Link to this heading">#</a></h3>
+<p>We define which layers to exclude from quantization. Only the MoE expert weight projections (gate, up, down within <code class="docutils literal notranslate"><span class="pre">experts.*</span></code>) will be quantized; all other components remain in BF16:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">exclude_layers</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">&quot;*self_attn*&quot;</span><span class="p">,</span>       <span class="c1"># All attention layers</span>
+    <span class="s2">&quot;*mlp.gate&quot;</span><span class="p">,</span>         <span class="c1"># MoE router gate</span>
+    <span class="s2">&quot;*lm_head&quot;</span><span class="p">,</span>          <span class="c1"># Language model head</span>
+    <span class="s2">&quot;*mlp.gate_proj&quot;</span><span class="p">,</span>    <span class="c1"># Dense (non-expert) MLP gate</span>
+    <span class="s2">&quot;*mlp.up_proj&quot;</span><span class="p">,</span>      <span class="c1"># Dense (non-expert) MLP up</span>
+    <span class="s2">&quot;*mlp.down_proj&quot;</span><span class="p">,</span>    <span class="c1"># Dense (non-expert) MLP down</span>
+    <span class="s2">&quot;*shared_experts*&quot;</span><span class="p">,</span>  <span class="c1"># Shared experts in MoE</span>
+    <span class="s2">&quot;*mm_projector*&quot;</span><span class="p">,</span>    <span class="c1"># Vision-language projector</span>
+    <span class="s2">&quot;*vision_tower*&quot;</span><span class="p">,</span>    <span class="c1"># Vision encoder</span>
+<span class="p">]</span>
+</pre></div>
+</div>
+<p>The exclude patterns use <code class="docutils literal notranslate"><span class="pre">fnmatch</span></code>-style wildcards. Patterns like <code class="docutils literal notranslate"><span class="pre">*mlp.up_proj</span></code> match the dense MLP layers (e.g., <code class="docutils literal notranslate"><span class="pre">model.layers.0.mlp.up_proj</span></code>) but do <em>not</em> match expert layers (e.g., <code class="docutils literal notranslate"><span class="pre">model.layers.1.mlp.experts.42.up_proj</span></code>), because the <code class="docutils literal notranslate"><span class="pre">experts.42.</span></code> segment breaks the literal <code class="docutils literal notranslate"><span class="pre">mlp.up_proj</span></code> match. This ensures that only the MoE expert projections — the compute-heavy layers — are quantized.</p>
+</section>
+<section id="step-2-define-the-w4a8-scheme-progressivespec">
+<h3>Step 2: Define the W4A8 Scheme (ProgressiveSpec)<a class="headerlink" href="#step-2-define-the-w4a8-scheme-progressivespec" title="Link to this heading">#</a></h3>
+<p>We define the quantization scheme using Quark’s <code class="docutils literal notranslate"><span class="pre">ProgressiveSpec</span></code> — a two-stage weight quantization that first clips outliers via FP8, then compresses to INT4 per-channel:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">quark.torch.quantization.config.config</span> <span class="kn">import</span> <span class="p">(</span>
+    <span class="n">FP8E4M3PerTensorSpec</span><span class="p">,</span> <span class="n">Int4PerChannelSpec</span><span class="p">,</span> <span class="n">ProgressiveSpec</span><span class="p">,</span> <span class="n">QLayerConfig</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">input_spec</span> <span class="o">=</span> <span class="n">FP8E4M3PerTensorSpec</span><span class="p">(</span>
+    <span class="n">observer_method</span><span class="o">=</span><span class="s2">&quot;min_max&quot;</span><span class="p">,</span> <span class="n">scale_type</span><span class="o">=</span><span class="s2">&quot;float32&quot;</span><span class="p">,</span> <span class="n">is_dynamic</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span><span class="o">.</span><span class="n">to_quantization_spec</span><span class="p">()</span>
+
+<span class="n">weight_spec</span> <span class="o">=</span> <span class="n">ProgressiveSpec</span><span class="p">(</span>
+    <span class="n">first_stage</span><span class="o">=</span><span class="n">FP8E4M3PerTensorSpec</span><span class="p">(</span>
+        <span class="n">observer_method</span><span class="o">=</span><span class="s2">&quot;min_max&quot;</span><span class="p">,</span> <span class="n">scale_type</span><span class="o">=</span><span class="s2">&quot;float32&quot;</span><span class="p">,</span> <span class="n">is_dynamic</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="n">second_stage</span><span class="o">=</span><span class="n">Int4PerChannelSpec</span><span class="p">(</span>
+        <span class="n">symmetric</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">scale_type</span><span class="o">=</span><span class="s2">&quot;float32&quot;</span><span class="p">,</span>
+        <span class="n">round_method</span><span class="o">=</span><span class="s2">&quot;half_even&quot;</span><span class="p">,</span> <span class="n">is_dynamic</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">ch_axis</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+    <span class="p">),</span>
+<span class="p">)</span><span class="o">.</span><span class="n">to_quantization_spec</span><span class="p">()</span>
+
+<span class="n">global_quant_config</span> <span class="o">=</span> <span class="n">QLayerConfig</span><span class="p">(</span><span class="n">input_tensors</span><span class="o">=</span><span class="n">input_spec</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="n">weight_spec</span><span class="p">)</span>
+</pre></div>
+</div>
+<section id="understanding-the-specs">
+<h4>Understanding the Specs<a class="headerlink" href="#understanding-the-specs" title="Link to this heading">#</a></h4>
+<ul>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">weight_spec</span></code></strong> (<code class="docutils literal notranslate"><span class="pre">ProgressiveSpec</span></code>): This is the key innovation. Quark performs a two-stage quantization offline:</p>
+<ul class="simple">
+<li><p><strong>Stage 1</strong> (<code class="docutils literal notranslate"><span class="pre">FP8E4M3PerTensorSpec</span></code>): Compute a per-tensor FP8 scale, then quantize the floating-point weights to FP8. This clips outliers to the FP8 representable range (±448), acting as implicit outlier handling. The FP8 scale is saved as <code class="docutils literal notranslate"><span class="pre">weight_scale</span></code>.</p></li>
+<li><p><strong>Stage 2</strong> (<code class="docutils literal notranslate"><span class="pre">Int4PerChannelSpec</span></code>): Take the FP8-quantized values and further quantize them to INT4 with per-channel scales (<code class="docutils literal notranslate"><span class="pre">ch_axis=0</span></code>). Each output channel gets a single float32 scale factor, and all K weights in that channel are symmetrically quantized to signed 4-bit integers. The per-channel scale is saved as <code class="docutils literal notranslate"><span class="pre">weight_scale_2</span></code>.</p></li>
+</ul>
+<p>When the input is a W4A16 checkpoint (already INT4 per-group), Quark decompresses the existing INT4 per-group weights back to floating point before applying the two-stage process. Per-channel granularity is required for efficient INT8 MFMA computation (see the detailed explanation below).</p>
+</li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">input_spec</span></code></strong> (<code class="docutils literal notranslate"><span class="pre">FP8E4M3PerTensorSpec</span></code>, <code class="docutils literal notranslate"><span class="pre">is_dynamic=True</span></code>): Quark does <em>not</em> quantize activations. This spec is metadata only — it is embedded into the checkpoint’s <code class="docutils literal notranslate"><span class="pre">quantization_config</span></code> to tell the serving framework (SGLang) that activations should be dynamically quantized at runtime. Although the metadata records FP8, the actual runtime behavior is controlled by the SGLang scheme: the kimi branch’s <code class="docutils literal notranslate"><span class="pre">QuarkW4A8Int4Fp8MoE</span></code> scheme hard-codes <code class="docutils literal notranslate"><span class="pre">QuantType.per_Token</span></code>, which triggers INT8 dynamic quantization via AITER’s kernel (see the dispatch chain below). No calibration data is needed, which is critical for a 671B MoE model where running calibration forward passes would be prohibitively expensive.</p></li>
+</ul>
+</section>
+<section id="why-per-channel-how-w4a8-differs-from-w4a16">
+<h4>Why Per-Channel? How W4A8 Differs from W4A16<a class="headerlink" href="#why-per-channel-how-w4a8-differs-from-w4a16" title="Link to this heading">#</a></h4>
+<p>A natural question arises: both W4A16 and W4A8 store expert weights as INT4, so what exactly is different?</p>
+<p>The answer lies in scale granularity. The W4A16 checkpoint produced by GPTQ <a class="reference internal" href="#references">[8]</a> uses per-group quantization with <code class="docutils literal notranslate"><span class="pre">group_size=32</span></code>, while the W4A8 checkpoint produced by Quark uses per-channel quantization. These are fundamentally different quantization schemes that produce different INT4 values, different scale tensors, and require different kernel implementations.</p>
+<p>Consider a single expert linear layer with weight matrix shape [N, K] (N output channels, K input features). For Kimi-K2.5’s <code class="docutils literal notranslate"><span class="pre">gate_proj</span></code> / <code class="docutils literal notranslate"><span class="pre">up_proj</span></code> layers, a representative shape after tensor-parallel sharding is approximately [2048, 7168]:</p>
+<p><strong>W4A16 — per-group (group_size=32):</strong></p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Weight matrix [N, K]:   each row is split into K/32 groups of 32 weights
+                         each group has its own scale factor
+
+Row 0:  [w0..w31] [w32..w63] [w64..w95] ... [w7136..w7167]
+         scale_0    scale_1    scale_2   ...   scale_223
+
+Total scales per layer: N × (K / 32) = 2048 × 224 = 458,752 scale values
+</pre></div>
+</div>
+<p>Every 32 consecutive weights share one scale. This fine-grained grouping captures local value distributions within a row, minimizing quantization error. At runtime, the W4A16 kernel dequantizes each INT4 value to BF16 by multiplying with its group scale, then performs BF16 MFMA with BF16 activations.</p>
+<p><strong>W4A8 — per-channel:</strong></p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Weight matrix [N, K]:   each entire row shares a single scale factor
+
+Row 0:  [w0 ................................................... w7167]
+         scale_0   (one scale for all 7168 weights in this row)
+
+Total scales per layer: N = 2,048 scale values
+</pre></div>
+</div>
+<p>Each output channel has exactly one scale. This is much coarser — all K=7168 weights in a row are quantized relative to a single value. Why accept this loss in granularity? Because the INT8 compute path fundamentally requires it. The reason becomes clear when we compare <em>when</em> the weight scale is applied in each path.</p>
+</section>
+<section id="when-is-the-scale-applied-the-key-difference">
+<h4>When Is the Scale Applied? The Key Difference<a class="headerlink" href="#when-is-the-scale-applied-the-key-difference" title="Link to this heading">#</a></h4>
+<p><strong>W4A16 — scale is consumed before MFMA:</strong></p>
+<p>In the W4A16 path, INT4 weights are dequantized to BF16 before entering the MFMA instruction. The group scale is multiplied into each weight element during this dequant step:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>For each weight element:
+    w_bf16 = int4_to_bf16(w_int4) × group_scale[n, k//32]     ← scale absorbed here
+                                                                  (element-wise float multiply)
+Then MFMA sees:
+    output[n] = Σ_k  w_bf16[n,k] × act_bf16[k]               ← pure BF16 × BF16, no scales
+</pre></div>
+</div>
+<p>After dequant, the scale information is “baked into” the BF16 value — it vanishes. The MFMA instruction sees pure BF16 operands and has no idea whether the original weight had 1 scale or 224 scales. Per-group adds only a small cost to the dequant stage (one extra scale lookup per 32 elements) and zero cost to the MFMA inner loop.</p>
+<p><strong>W4A8 — scale cannot be applied before MFMA:</strong></p>
+<p>In the W4A8 path, INT4 weights are sign-extended to INT8 (not dequantized to float). This is a pure bit operation — no scale is applied, because multiplying an INT8 value by a floating-point scale would produce a float, and then it could no longer be fed into an INT8 MFMA instruction:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>For each weight element:
+    w_int8 = sign_extend(w_int4)       ← pure bit ops (7 ALU ops), NO scale applied
+                                          (multiplying by float scale would exit integer domain)
+Then MFMA sees:
+    int32_sum = Σ_k  w_int8[n,k] × act_int8[k]    ← INT8 × INT8, accumulates to INT32
+</pre></div>
+</div>
+<p>The scale must be deferred to the epilogue, applied after the entire dot product is complete:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>output[n] = wt_scale[n] × act_scale × int32_sum    ← scales applied here, once
+</pre></div>
+</div>
+<p>This only works cleanly if there is a single weight scale per row (i.e., per-channel). If weight scales varied every 32 elements (as in per-group), the kernel could not accumulate the full dot product and apply one scale at the end. Instead, it would need to:</p>
+<ol class="arabic simple">
+<li><p>Run MFMA for 32 elements → extract partial INT32 sum</p></li>
+<li><p>Convert to float, multiply by <code class="docutils literal notranslate"><span class="pre">group_scale[g]</span></code></p></li>
+<li><p>Repeat for next group of 32 → extract partial INT32 sum</p></li>
+<li><p>Convert to float, multiply by <code class="docutils literal notranslate"><span class="pre">group_scale[g+1]</span></code></p></li>
+<li><p>… repeat K/32 = 224 times, accumulating float partial sums</p></li>
+</ol>
+<p>This turns one contiguous MFMA operation into 224 small, scale-interrupted chunks — destroying the throughput advantage of INT8 MFMA.</p>
+<p><strong>In summary:</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p></p></th>
+<th class="head text-left"><p>W4A16 (BF16 MFMA)</p></th>
+<th class="head text-left"><p>W4A8 (INT8 MFMA)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>Scale applied</strong></p></td>
+<td class="text-left"><p>Before MFMA (during dequant)</p></td>
+<td class="text-left"><p>After MFMA (in epilogue)</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>Why</strong></p></td>
+<td class="text-left"><p>Dequant output is BF16 — scale “bakes in”</p></td>
+<td class="text-left"><p>Sign-extend output is INT8 — can’t absorb a float scale</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Per-group cost</strong></p></td>
+<td class="text-left"><p>Negligible (one extra lookup per 32 elements)</p></td>
+<td class="text-left"><p>Prohibitive (breaks inner loop into 224 chunks)</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>Per-channel cost</strong></p></td>
+<td class="text-left"><p>Could work but wastes accuracy</p></td>
+<td class="text-left"><p>Required for efficient INT8 MFMA</p></td>
+</tr>
+</tbody>
+</table>
+<p>Per-channel is not a preference — it is a constraint imposed by the integer MFMA compute model. This is why Quark must re-quantize the W4A16 checkpoint: it dequantizes the existing INT4 per-group weights back to floating point, then re-quantizes them with per-channel scales. The per-group scale layout from W4A16 is structurally incompatible with the W4A8 INT8 MFMA kernel.</p>
+</section>
+<section id="summary-what-quark-actually-does-for-w4a8">
+<h4>Summary: What Quark Actually Does for W4A8<a class="headerlink" href="#summary-what-quark-actually-does-for-w4a8" title="Link to this heading">#</a></h4>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p></p></th>
+<th class="head text-left"><p>W4A16 (previous blog)</p></th>
+<th class="head text-left"><p>W4A8 (this blog)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>Source</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">moonshotai/Kimi-K2.5</span></code> (native INT4 per-group, by Moonshot AI)</p></td>
+<td class="text-left"><p>Re-quantized from <code class="docutils literal notranslate"><span class="pre">moonshotai/Kimi-K2.5</span></code> by Quark, or download pre-built <a class="reference external" href="https://huggingface.co/amd/Kimi-K2.5-W4A8"><code class="docutils literal notranslate"><span class="pre">amd/Kimi-K2.5-W4A8</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>Quantizer</strong></p></td>
+<td class="text-left"><p>GPTQ</p></td>
+<td class="text-left"><p>AMD Quark (<code class="docutils literal notranslate"><span class="pre">ProgressiveSpec</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Weight precision</strong></p></td>
+<td class="text-left"><p>INT4</p></td>
+<td class="text-left"><p>INT4</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>Quantization stages</strong></p></td>
+<td class="text-left"><p>Single-stage (BF16 → INT4 per-group)</p></td>
+<td class="text-left"><p>Two-stage (BF16 → FP8 → INT4 per-channel)</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Scale granularity</strong></p></td>
+<td class="text-left"><p>Per-group (group_size=32)</p></td>
+<td class="text-left"><p>Per-channel</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>Scale tensors</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">weight_scale</span></code> only</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">weight_scale</span></code> (FP8) + <code class="docutils literal notranslate"><span class="pre">weight_scale_2</span></code> (INT4)</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Scales per layer</strong></p></td>
+<td class="text-left"><p>N × K/32 (e.g. 458,752)</p></td>
+<td class="text-left"><p>N (e.g. 2,048) per-channel + 1 per-tensor FP8</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>INT4 values</strong></p></td>
+<td class="text-left"><p>Optimized for group-local accuracy</p></td>
+<td class="text-left"><p>Optimized for whole-channel accuracy (with FP8 outlier clipping)</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Activation at runtime</strong></p></td>
+<td class="text-left"><p>Stays BF16</p></td>
+<td class="text-left"><p>BF16 → INT8 (dynamic, by kernel)</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>MFMA instruction</strong></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">mfma_f32_16x16x16_bf16</span></code></p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">mfma_i32_16x16x32_i8</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>Although both store INT4 weights, the INT4 values are different because per-group and per-channel quantization compute different optimal scale factors, and <code class="docutils literal notranslate"><span class="pre">ProgressiveSpec</span></code> additionally applies FP8 outlier clipping before the INT4 stage. Quark takes the existing W4A16 checkpoint (<code class="docutils literal notranslate"><span class="pre">moonshotai/Kimi-K2.5</span></code>, which is natively INT4 per-group quantized), dequantizes the expert weights back to floating point, clips outliers via the FP8 stage, and re-quantizes them with per-channel scales to produce a layout compatible with the INT8 MFMA fast path.</p>
+</section>
+</section>
+<section id="step-3-run-the-quantization">
+<h3>Step 3: Run the Quantization<a class="headerlink" href="#step-3-run-the-quantization" title="Link to this heading">#</a></h3>
+<p>With the scheme and exclude list defined, we combine them into a <code class="docutils literal notranslate"><span class="pre">QConfig</span></code> and run:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">quark.torch.quantization.config.config</span> <span class="kn">import</span> <span class="n">QConfig</span>
+<span class="kn">from</span> <span class="nn">quark.torch.quantization.api</span> <span class="kn">import</span> <span class="n">ModelQuantizer</span>
+
+<span class="n">quant_config</span> <span class="o">=</span> <span class="n">QConfig</span><span class="p">(</span><span class="n">global_quant_config</span><span class="o">=</span><span class="n">global_quant_config</span><span class="p">,</span> <span class="n">exclude</span><span class="o">=</span><span class="n">exclude_layers</span><span class="p">)</span>
+<span class="n">quantizer</span> <span class="o">=</span> <span class="n">ModelQuantizer</span><span class="p">(</span><span class="n">quant_config</span><span class="p">)</span>
+
+<span class="n">quantizer</span><span class="o">.</span><span class="n">direct_quantize_checkpoint</span><span class="p">(</span>
+    <span class="n">pretrained_model_path</span><span class="o">=</span><span class="s2">&quot;/path/to/moonshotai/Kimi-K2.5&quot;</span><span class="p">,</span>  <span class="c1"># W4A16 checkpoint (INT4 per-group)</span>
+    <span class="n">save_path</span><span class="o">=</span><span class="s2">&quot;/path/to/Kimi-K2.5-W4A8&quot;</span><span class="p">,</span>                    <span class="c1"># output: INT4 per-channel + W4A8 metadata</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">direct_quantize_checkpoint</span></code> uses Quark’s <a class="reference external" href="https://quark.docs.amd.com/latest/pytorch/file2file_quantization.html">File-to-File Quantization</a> mode, which processes each <code class="docutils literal notranslate"><span class="pre">.safetensors</span></code> file independently:</p>
+<ol class="arabic simple">
+<li><p>Load one <code class="docutils literal notranslate"><span class="pre">.safetensors</span></code> file into GPU memory</p></li>
+<li><p>For <code class="docutils literal notranslate"><span class="pre">compressed-tensors</span></code> inputs (like our W4A16 source model): automatically decompress the packed INT4 per-group weights back to floating-point</p></li>
+<li><p>For expert weight tensors: apply the two-stage <code class="docutils literal notranslate"><span class="pre">ProgressiveSpec</span></code> quantization (FP8 clip → INT4 per-channel), saving both <code class="docutils literal notranslate"><span class="pre">weight_scale</span></code> and <code class="docutils literal notranslate"><span class="pre">weight_scale_2</span></code></p></li>
+<li><p>Write the re-quantized file and move to the next</p></li>
+</ol>
+<p>As the <a class="reference external" href="https://quark.docs.amd.com/latest/pytorch/file2file_quantization.html">Quark documentation</a> notes, peak GPU memory is driven by the largest single file (typically ~5–10 GB), not by the total model size — making it practical to re-quantize Kimi-K2.5’s 671B parameters on a single GPU without OOM.</p>
+</section>
+<section id="step-4-verify-config-json">
+<h3>Step 4: Verify <code class="docutils literal notranslate"><span class="pre">config.json</span></code><a class="headerlink" href="#step-4-verify-config-json" title="Link to this heading">#</a></h3>
+<p>When Quark writes the quantized checkpoint, it automatically generates a <code class="docutils literal notranslate"><span class="pre">quantization_config</span></code> in <code class="docutils literal notranslate"><span class="pre">config.json</span></code>. Because we used <code class="docutils literal notranslate"><span class="pre">ProgressiveSpec</span></code> (two-stage: FP8 then INT4), Quark records both stages in the <code class="docutils literal notranslate"><span class="pre">weight</span></code> field as a list:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;quant_method&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;quark&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;global_quant_config&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;weight&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">      </span><span class="p">{</span><span class="nt">&quot;dtype&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;fp8_e4m3&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;qscheme&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;per_tensor&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;is_dynamic&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">},</span>
+<span class="w">      </span><span class="p">{</span><span class="nt">&quot;dtype&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;int4&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;qscheme&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;per_channel&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;ch_axis&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;is_dynamic&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">}</span>
+<span class="w">    </span><span class="p">],</span>
+<span class="w">    </span><span class="nt">&quot;input_tensors&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;dtype&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;fp8_e4m3&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;qscheme&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;per_tensor&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;is_dynamic&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">&quot;export&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;pack_method&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;reorder&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;weight_format&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;real_quantized&quot;</span><span class="p">}</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>This two-entry <code class="docutils literal notranslate"><span class="pre">weight</span></code> list is critical for SGLang dispatch. The <code class="docutils literal notranslate"><span class="pre">weight</span></code> list is not a declaration of multiple storage formats — the actual stored weights are INT4 per-channel only — but rather a record of the two-stage quantization pipeline. SGLang’s <code class="docutils literal notranslate"><span class="pre">get_moe_scheme()</span></code> inspects this list, finds both an <code class="docutils literal notranslate"><span class="pre">&quot;fp8_e4m3&quot;</span></code> entry and an <code class="docutils literal notranslate"><span class="pre">&quot;int4&quot;</span></code> entry (<code class="docutils literal notranslate"><span class="pre">has_int4</span> <span class="pre">and</span> <span class="pre">has_fp8</span></code>), and uses their presence as a dispatch signal to activate the <code class="docutils literal notranslate"><span class="pre">QuarkW4A8Int4Fp8MoE</span></code> scheme. If a single-stage spec (like <code class="docutils literal notranslate"><span class="pre">Int4PerChannelSpec</span></code> alone) were used, <code class="docutils literal notranslate"><span class="pre">weight</span></code> would be a plain dict instead of a list, the dispatch condition would never be satisfied, and the W4A8 kernel path would be silently skipped.</p>
+<p>This metadata drives the entire runtime dispatch chain — from model loading to kernel selection. Here is how <code class="docutils literal notranslate"><span class="pre">config.json</span></code> connects to the INT8 MFMA kernel:</p>
+<p><strong>Step 1: SGLang reads <code class="docutils literal notranslate"><span class="pre">config.json</span></code> at model load time.</strong> It sees <code class="docutils literal notranslate"><span class="pre">&quot;quant_method&quot;:</span> <span class="pre">&quot;quark&quot;</span></code> and delegates to the Quark quantization handler (<code class="docutils literal notranslate"><span class="pre">QuarkConfig.from_config()</span></code>), which parses the weight and activation specs from <code class="docutils literal notranslate"><span class="pre">global_quant_config</span></code>.</p>
+<p><strong>Step 2: SGLang selects the quantization scheme.</strong> When initializing MoE layers, <code class="docutils literal notranslate"><span class="pre">QuarkConfig.get_moe_scheme()</span></code> inspects the <code class="docutils literal notranslate"><span class="pre">weight</span></code> list. It finds both an <code class="docutils literal notranslate"><span class="pre">&quot;int4&quot;</span></code> entry and an <code class="docutils literal notranslate"><span class="pre">&quot;fp8_e4m3&quot;</span></code> entry — these are the two stages recorded by <code class="docutils literal notranslate"><span class="pre">ProgressiveSpec</span></code> — and selects the <code class="docutils literal notranslate"><span class="pre">QuarkW4A8Int4Fp8MoE</span></code> scheme class:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># In sglang/.../quark/quark.py — scheme selection logic</span>
+<span class="k">if</span> <span class="n">has_int4</span> <span class="ow">and</span> <span class="n">has_fp8</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">QuarkW4A8Int4Fp8MoE</span><span class="p">(</span><span class="n">weight_config</span><span class="p">,</span> <span class="n">input_config</span><span class="p">)</span>
+</pre></div>
+</div>
+<blockquote>
+<div><p><strong>Branch note:</strong> <code class="docutils literal notranslate"><span class="pre">QuarkW4A8Int4Fp8MoE</span></code> and the associated scheme selection logic in <code class="docutils literal notranslate"><span class="pre">get_moe_scheme()</span></code> are additions in the <a class="reference external" href="https://github.com/AFDEAPAC/sglang/tree/kimi-K2.5-W8A8-dev-rebased">kimi-K2.5-W8A8-dev-rebased</a> SGLang branch. They are not yet part of upstream SGLang.</p>
+</div></blockquote>
+<p><strong>Step 3: The scheme tells AITER which quantization path to use.</strong> During inference, <code class="docutils literal notranslate"><span class="pre">QuarkW4A8Int4Fp8MoE.forward_cuda()</span></code> calls AITER’s <code class="docutils literal notranslate"><span class="pre">fused_moe</span></code> with <code class="docutils literal notranslate"><span class="pre">QuantType.per_Token</span></code> hard-coded:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># In sglang/.../quark/schemes/quark_w4a8_int4fp8_moe.py</span>
+<span class="n">fused_moe</span><span class="p">(</span>
+    <span class="n">hidden_states</span><span class="p">,</span> <span class="n">w1</span><span class="p">,</span> <span class="n">w2</span><span class="p">,</span>
+    <span class="n">topk_weights</span><span class="p">,</span> <span class="n">topk_ids</span><span class="p">,</span>
+    <span class="n">quant_type</span><span class="o">=</span><span class="n">QuantType</span><span class="o">.</span><span class="n">per_Token</span><span class="p">,</span>    <span class="c1"># ← activations will be dynamically quantized</span>
+    <span class="n">w1_scale</span><span class="o">=</span><span class="n">layer</span><span class="o">.</span><span class="n">w13_int4_scale</span><span class="p">,</span>     <span class="c1"># ← per-channel weight scales from checkpoint</span>
+    <span class="n">w2_scale</span><span class="o">=</span><span class="n">layer</span><span class="o">.</span><span class="n">w2_int4_scale</span><span class="p">,</span>
+    <span class="o">...</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>Step 4: AITER dispatches to the INT8 path.</strong> Inside <code class="docutils literal notranslate"><span class="pre">aiter/fused_moe.py</span></code>, when <code class="docutils literal notranslate"><span class="pre">quant_type</span> <span class="pre">==</span> <span class="pre">QuantType.per_Token</span></code>, AITER calls <code class="docutils literal notranslate"><span class="pre">dynamic_per_token_scaled_quant</span></code> (BF16 → INT8) followed by the FlyDSL MoE kernel — as described in the <a class="reference internal" href="#runtime-pipeline-from-bf16-activations-to-int8-mfma">Runtime Pipeline</a> section below.</p>
+<p>In summary, the <code class="docutils literal notranslate"><span class="pre">quantization_config</span></code> in <code class="docutils literal notranslate"><span class="pre">config.json</span></code> is the single source of truth that propagates through the entire stack:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>config.json                          SGLang (QuarkConfig)
+  &quot;quant_method&quot;: &quot;quark&quot;      →     QuarkConfig.from_config()
+  &quot;weight&quot;: [fp8_e4m3, int4]   →     get_moe_scheme(): has_int4 ∧ has_fp8  (ProgressiveSpec stages)
+                                         │
+                                         ▼
+                                     QuarkW4A8Int4Fp8MoE scheme
+                                       quant_type = QuantType.per_Token
+                                         │
+                                         ▼
+                                     AITER fused_moe()
+                                         │
+                                         ▼
+                                     ① aiter.dynamic_per_token_scaled_quant
+                                        BF16 → INT8 activations
+                                         │
+                                         ▼
+                                     ② aiter.fmoe_g1u1_tkw1 (FlyDSL kernel)
+                                        INT8 × INT4 → INT32 MFMA
+</pre></div>
+</div>
+<p>With the kimi branches installed, no additional code changes are needed to serve a W4A8 model — the checkpoint’s metadata alone triggers the correct kernel path through the dispatch chain above.</p>
+</section>
+<section id="complete-quantization-script">
+<h3>Complete Quantization Script<a class="headerlink" href="#complete-quantization-script" title="Link to this heading">#</a></h3>
+<p>The following script combines Steps 1–3 into a single file, showing the exact configuration used to produce <a class="reference external" href="https://huggingface.co/amd/Kimi-K2.5-W4A8"><code class="docutils literal notranslate"><span class="pre">amd/Kimi-K2.5-W4A8</span></code></a>. Save as <code class="docutils literal notranslate"><span class="pre">quantize_kimi_k25.py</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;Kimi-K2.5 W4A8 re-quantization via AMD Quark (File-to-File Quantization).&quot;&quot;&quot;</span>
+
+<span class="kn">import</span> <span class="nn">argparse</span>
+<span class="kn">import</span> <span class="nn">os</span>
+<span class="kn">from</span> <span class="nn">quark.torch.quantization.config.config</span> <span class="kn">import</span> <span class="p">(</span>
+    <span class="n">FP8E4M3PerTensorSpec</span><span class="p">,</span> <span class="n">Int4PerChannelSpec</span><span class="p">,</span> <span class="n">ProgressiveSpec</span><span class="p">,</span>
+    <span class="n">QConfig</span><span class="p">,</span> <span class="n">QLayerConfig</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span> <span class="nn">quark.torch.quantization.api</span> <span class="kn">import</span> <span class="n">ModelQuantizer</span>
+
+
+<span class="k">def</span> <span class="nf">get_config</span><span class="p">():</span>
+    <span class="n">exclude_layers</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="s2">&quot;*self_attn*&quot;</span><span class="p">,</span> <span class="s2">&quot;*mlp.gate&quot;</span><span class="p">,</span> <span class="s2">&quot;*lm_head&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;*mlp.gate_proj&quot;</span><span class="p">,</span> <span class="s2">&quot;*mlp.up_proj&quot;</span><span class="p">,</span> <span class="s2">&quot;*mlp.down_proj&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;*shared_experts*&quot;</span><span class="p">,</span> <span class="s2">&quot;*mm_projector*&quot;</span><span class="p">,</span> <span class="s2">&quot;*vision_tower*&quot;</span><span class="p">,</span>
+    <span class="p">]</span>
+
+    <span class="n">input_spec</span> <span class="o">=</span> <span class="n">FP8E4M3PerTensorSpec</span><span class="p">(</span>
+        <span class="n">observer_method</span><span class="o">=</span><span class="s2">&quot;min_max&quot;</span><span class="p">,</span> <span class="n">scale_type</span><span class="o">=</span><span class="s2">&quot;float32&quot;</span><span class="p">,</span> <span class="n">is_dynamic</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">to_quantization_spec</span><span class="p">()</span>
+
+    <span class="n">weight_spec</span> <span class="o">=</span> <span class="n">ProgressiveSpec</span><span class="p">(</span>
+        <span class="n">first_stage</span><span class="o">=</span><span class="n">FP8E4M3PerTensorSpec</span><span class="p">(</span>
+            <span class="n">observer_method</span><span class="o">=</span><span class="s2">&quot;min_max&quot;</span><span class="p">,</span> <span class="n">scale_type</span><span class="o">=</span><span class="s2">&quot;float32&quot;</span><span class="p">,</span> <span class="n">is_dynamic</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+        <span class="p">),</span>
+        <span class="n">second_stage</span><span class="o">=</span><span class="n">Int4PerChannelSpec</span><span class="p">(</span>
+            <span class="n">symmetric</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">scale_type</span><span class="o">=</span><span class="s2">&quot;float32&quot;</span><span class="p">,</span>
+            <span class="n">round_method</span><span class="o">=</span><span class="s2">&quot;half_even&quot;</span><span class="p">,</span> <span class="n">is_dynamic</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">ch_axis</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+        <span class="p">),</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">to_quantization_spec</span><span class="p">()</span>
+
+    <span class="k">return</span> <span class="n">QConfig</span><span class="p">(</span>
+        <span class="n">global_quant_config</span><span class="o">=</span><span class="n">QLayerConfig</span><span class="p">(</span><span class="n">input_tensors</span><span class="o">=</span><span class="n">input_spec</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="n">weight_spec</span><span class="p">),</span>
+        <span class="n">exclude</span><span class="o">=</span><span class="n">exclude_layers</span><span class="p">,</span>
+    <span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">()</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--model-path&quot;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">str</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Path to moonshotai/Kimi-K2.5 checkpoint&quot;</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--export-path&quot;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">str</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Path to save quantized output&quot;</span><span class="p">)</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
+
+    <span class="n">quantizer</span> <span class="o">=</span> <span class="n">ModelQuantizer</span><span class="p">(</span><span class="n">get_config</span><span class="p">())</span>
+    <span class="n">quantizer</span><span class="o">.</span><span class="n">direct_quantize_checkpoint</span><span class="p">(</span>
+        <span class="n">pretrained_model_path</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">model_path</span><span class="p">,</span>
+        <span class="n">save_path</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">export_path</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[INFO] Quantization completed&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Run on a single GPU:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>quantize_kimi_k25.py<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--model-path<span class="w"> </span>/path/to/moonshotai/Kimi-K2.5<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--export-path<span class="w"> </span>/path/to/Kimi-K2.5-W4A8
+</pre></div>
+</div>
+<blockquote>
+<div><p><strong>Quark setup</strong>: The pre-built Docker image (<code class="docutils literal notranslate"><span class="pre">clementlincf/amdafde:v0.5.10rc0-rocm720-mi30x-kimi-k2.5-opt-20260409</span></code>) includes Quark with <code class="docutils literal notranslate"><span class="pre">ProgressiveSpec</span></code> support pre-installed and ready to use. Alternatively, install the latest Quark from source:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/amd/quark.git<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>quark
+git<span class="w"> </span>submodule<span class="w"> </span>sync<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>git<span class="w"> </span>submodule<span class="w"> </span>update<span class="w"> </span>--init<span class="w"> </span>--recursive
+pip<span class="w"> </span>install<span class="w"> </span>.
+</pre></div>
+</div>
+<p>For reference, the quantization produces approximately 497 GB of safetensors data (64 shards × ~8.4 GB each), and takes roughly 3.5 hours on a single MI300X/MI325X GPU. While Quark’s file-to-file mode processes <a class="reference external" href="https://quark.docs.amd.com/latest/pytorch/file2file_quantization.html">one file at a time</a> (keeping peak memory proportional to the largest single shard), decompressing the <code class="docutils literal notranslate"><span class="pre">compressed-tensors</span></code> input from INT4 packed format to floating-point for re-quantization temporarily expands the data, resulting in a peak GPU memory of approximately 40 GB. Alternatively, download the pre-quantized <a class="reference external" href="https://huggingface.co/amd/Kimi-K2.5-W4A8"><code class="docutils literal notranslate"><span class="pre">amd/Kimi-K2.5-W4A8</span></code></a> checkpoint directly.</p>
+</div></blockquote>
+</section>
+<section id="tensor-format-before-vs-after">
+<h3>Tensor Format: Before vs. After<a class="headerlink" href="#tensor-format-before-vs-after" title="Link to this heading">#</a></h3>
+<p>For each quantized expert weight tensor (e.g., <code class="docutils literal notranslate"><span class="pre">experts.0.down_proj</span></code>, original shape [7168, 2048]):</p>
+<p><strong>Source</strong> (INT4 groupwise, <code class="docutils literal notranslate"><span class="pre">compressed_tensors</span></code>):</p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Tensor</p></th>
+<th class="head text-left"><p>Shape</p></th>
+<th class="head text-left"><p>dtype</p></th>
+<th class="head text-left"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">weight_packed</span></code></p></td>
+<td class="text-left"><p>[7168, 256]</p></td>
+<td class="text-left"><p>int32</p></td>
+<td class="text-left"><p>INT4 packed (256 × 8 nibbles = 2048 values/row)</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">weight_scale</span></code></p></td>
+<td class="text-left"><p>[7168, 64]</p></td>
+<td class="text-left"><p>bfloat16</p></td>
+<td class="text-left"><p>Per-group scale (group_size=32, K/32 = 64 groups per row)</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">weight_shape</span></code></p></td>
+<td class="text-left"><p>[2]</p></td>
+<td class="text-left"><p>int32</p></td>
+<td class="text-left"><p>Original shape metadata</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Quark output</strong> (INT4 per-channel, <code class="docutils literal notranslate"><span class="pre">ProgressiveSpec</span></code>):</p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Tensor</p></th>
+<th class="head text-left"><p>Shape</p></th>
+<th class="head text-left"><p>dtype</p></th>
+<th class="head text-left"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">weight</span></code></p></td>
+<td class="text-left"><p>[7168, 256]</p></td>
+<td class="text-left"><p>int32</p></td>
+<td class="text-left"><p>INT4 packed (same packing density)</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">weight_scale</span></code></p></td>
+<td class="text-left"><p>[1] (per-tensor)</p></td>
+<td class="text-left"><p>float32</p></td>
+<td class="text-left"><p>Stage 1 FP8 per-tensor scale</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">weight_scale_2</span></code></p></td>
+<td class="text-left"><p>[7168]</p></td>
+<td class="text-left"><p>float32</p></td>
+<td class="text-left"><p>Stage 2 INT4 per-channel scale</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<hr class="docutils" />
+<section id="runtime-pipeline-from-bf16-activations-to-int8-mfma">
+<h2>Runtime Pipeline: From BF16 Activations to INT8 MFMA<a class="headerlink" href="#runtime-pipeline-from-bf16-activations-to-int8-mfma" title="Link to this heading">#</a></h2>
+<p>To fully exploit the W4A8 quantized model, the runtime pipeline involves two stages that work together: AITER’s dynamic quantization kernel converts BF16 activations to INT8, then the FlyDSL fused MoE kernel performs the matrix multiply using INT8 MFMA instructions. Understanding how these stages connect is essential.</p>
+<section id="stage-a-dynamic-per-token-activation-quantization-aiter">
+<h3>Stage A: Dynamic Per-Token Activation Quantization (AITER)<a class="headerlink" href="#stage-a-dynamic-per-token-activation-quantization-aiter" title="Link to this heading">#</a></h3>
+<p>Before the MoE GEMM kernel runs, AITER’s <code class="docutils literal notranslate"><span class="pre">dynamic_per_token_scaled_quant</span></code> kernel converts the BF16 activations to INT8. This is a standard upstream AITER utility (not specific to the Kimi branch) that supports both FP8 and INT8 output:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># In aiter/fused_moe.py — called before FlyDSL kernel dispatch</span>
+<span class="n">a8</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="n">M</span><span class="p">,</span> <span class="n">model_dim</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">int8</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
+<span class="n">a8_scale</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">M</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
+<span class="nb">aiter</span><span class="o">.</span><span class="n">dynamic_per_token_scaled_quant</span><span class="p">(</span><span class="n">a8</span><span class="p">,</span> <span class="n">hidden_states</span><span class="p">,</span> <span class="n">a8_scale</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The underlying HIP kernel (<code class="docutils literal notranslate"><span class="pre">csrc/kernels/quant_kernels.cu</span></code>) processes one token per thread block:</p>
+<ol class="arabic simple">
+<li><p><strong>Scan</strong> the row of K BF16 values to find <code class="docutils literal notranslate"><span class="pre">absmax</span> <span class="pre">=</span> <span class="pre">max(|values|)</span></code></p></li>
+<li><p><strong>Compute</strong> the scale: <code class="docutils literal notranslate"><span class="pre">scale</span> <span class="pre">=</span> <span class="pre">absmax</span> <span class="pre">/</span> <span class="pre">127</span></code> (mapping the value range to INT8’s [-128, 127])</p></li>
+<li><p><strong>Store</strong> <code class="docutils literal notranslate"><span class="pre">a8_scale[token]</span> <span class="pre">=</span> <span class="pre">scale</span></code></p></li>
+<li><p><strong>Quantize</strong> each element: <code class="docutils literal notranslate"><span class="pre">a8[token,</span> <span class="pre">k]</span> <span class="pre">=</span> <span class="pre">round(hidden_states[token,</span> <span class="pre">k]</span> <span class="pre">/</span> <span class="pre">scale)</span></code></p></li>
+</ol>
+<p>The output is an INT8 activation tensor <code class="docutils literal notranslate"><span class="pre">a8</span></code> with shape [M, K] and a float32 scale vector <code class="docutils literal notranslate"><span class="pre">a8_scale</span></code> with shape [M] — one scale per token.</p>
+</section>
+<section id="stage-b-flydsl-fused-moe-kernel">
+<h3>Stage B: FlyDSL Fused MoE Kernel<a class="headerlink" href="#stage-b-flydsl-fused-moe-kernel" title="Link to this heading">#</a></h3>
+<blockquote>
+<div><p><strong>Branch note:</strong> The FlyDSL integration in AITER’s <code class="docutils literal notranslate"><span class="pre">fused_moe.py</span></code> (including the <code class="docutils literal notranslate"><span class="pre">AITER_W4A8_USE_INT8</span></code> environment variable and FlyDSL kernel dispatch) is part of the <a class="reference external" href="https://github.com/ROCm/aiter/tree/kimi-K2.5-W4A8-rebased">kimi-K2.5-W4A8-rebased</a> AITER branch. The W4A8 MoE kernel itself is part of the <a class="reference external" href="https://github.com/ROCm/FlyDSL/tree/feature/w4a8-moe-port-rebased">feature/w4a8-moe-port-rebased</a> FlyDSL branch. Neither is part of upstream main at the time of writing.</p>
+</div></blockquote>
+<p>The FlyDSL kernel receives the pre-quantized INT8 activations and their scales, along with the INT4 weights and per-channel scales from the Quark-produced checkpoint:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">aiter</span><span class="o">.</span><span class="n">fmoe_g1u1_tkw1</span><span class="p">(</span>
+    <span class="n">moe_buf</span><span class="p">,</span>
+    <span class="n">a8</span><span class="p">,</span>           <span class="c1"># INT8 activations (from Stage A)</span>
+    <span class="n">w1</span><span class="p">,</span> <span class="n">w2</span><span class="p">,</span>       <span class="c1"># INT4 weights (from checkpoint)</span>
+    <span class="n">sorted_ids</span><span class="p">,</span> <span class="n">sorted_weights</span><span class="p">,</span> <span class="n">sorted_expert_ids</span><span class="p">,</span>
+    <span class="n">num_valid_ids</span><span class="p">,</span> <span class="n">topk</span><span class="p">,</span>
+    <span class="n">a8_scale</span><span class="p">,</span>     <span class="c1"># per-token activation scales (from Stage A)</span>
+    <span class="n">w1_scale</span><span class="p">,</span>     <span class="c1"># per-channel weight scales (from checkpoint)</span>
+    <span class="n">w2_scale</span><span class="p">,</span>     <span class="c1"># per-channel weight scales (from checkpoint)</span>
+    <span class="o">...</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>Inside the kernel, the compute pipeline for each expert GEMM is:</p>
+<ol class="arabic simple">
+<li><p><strong>INT4 → INT8</strong>: Sign-extend packed INT4 weights to INT8 (7 ALU ops, as shown in Figure 1)</p></li>
+<li><p><strong>INT8 MFMA</strong>: <code class="docutils literal notranslate"><span class="pre">mfma_i32_16x16x32_i8</span></code> — multiply INT8 activations × INT8 weights, accumulate into INT32</p></li>
+<li><p><strong>Epilogue</strong>: <code class="docutils literal notranslate"><span class="pre">output_bf16</span> <span class="pre">=</span> <span class="pre">int32_sum</span> <span class="pre">×</span> <span class="pre">a8_scale[token]</span> <span class="pre">×</span> <span class="pre">wt_scale[channel]</span></code> — apply both scales and convert to BF16</p></li>
+</ol>
+<p>Key extensions to the FlyDSL kernel for W4A8:</p>
+<ul class="simple">
+<li><p><strong>INT8 MFMA instructions</strong>: The GEMM core uses <code class="docutils literal notranslate"><span class="pre">mfma_i32_16x16x32_i8</span></code> for 2× throughput compared to the BF16 path on MI325X</p></li>
+<li><p><strong>INT4 weight dequantization to INT8</strong>: Weights are sign-extended from INT4 to INT8, keeping the entire compute pipeline in 8-bit precision</p></li>
+<li><p><strong>Dual-scale epilogue</strong>: The kernel applies both per-channel weight scales and per-token activation scales during the GEMM epilogue, accumulating in INT32 before converting the final output back to BF16</p></li>
+</ul>
+<p>This follows the same 2-stage MoE design from our previous blog (Stage 1: gate/up projection, Stage 2: down projection) and is integrated through <a class="reference external" href="https://github.com/ROCm/aiter">AITER</a> <a class="reference internal" href="#references">[5]</a> (AI Tensor Engine for ROCm), which serves as the bridge between SGLang <a class="reference internal" href="#references">[4]</a> model execution and the FlyDSL kernel dispatch.</p>
+</section>
+</section>
+<hr class="docutils" />
+<section id="end-to-end-performance-results">
+<h2>End-to-End Performance Results<a class="headerlink" href="#end-to-end-performance-results" title="Link to this heading">#</a></h2>
+<section id="test-environment">
+<h3>Test Environment<a class="headerlink" href="#test-environment" title="Link to this heading">#</a></h3>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Component</p></th>
+<th class="head text-left"><p>Version</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>Hardware</p></td>
+<td class="text-left"><p>8× AMD Instinct™ MI325X (gfx942)</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>Base Docker image</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">rocm/sgl-dev:v0.5.10rc0-rocm720-mi30x</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>Pre-built image</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">clementlincf/amdafde:v0.5.10rc0-rocm720-mi30x-kimi-k2.5-opt-20260409</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>ROCm</p></td>
+<td class="text-left"><p>7.2.0</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>SGLang</p></td>
+<td class="text-left"><p><a class="reference external" href="https://github.com/AFDEAPAC/sglang/tree/kimi-K2.5-W8A8-dev-rebased"><code class="docutils literal notranslate"><span class="pre">kimi-K2.5-W8A8-dev-rebased</span></code></a> — adds <code class="docutils literal notranslate"><span class="pre">QuarkW4A8Int4Fp8MoE</span></code> scheme and dispatch</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>AITER</p></td>
+<td class="text-left"><p><a class="reference external" href="https://github.com/ROCm/aiter/tree/kimi-K2.5-W4A8-rebased"><code class="docutils literal notranslate"><span class="pre">kimi-K2.5-W4A8-rebased</span></code></a> — adds FlyDSL integration and <code class="docutils literal notranslate"><span class="pre">AITER_W4A8_USE_INT8</span></code> path in <code class="docutils literal notranslate"><span class="pre">fused_moe</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>FlyDSL</p></td>
+<td class="text-left"><p><a class="reference external" href="https://github.com/ROCm/FlyDSL/tree/feature/w4a8-moe-port-rebased"><code class="docutils literal notranslate"><span class="pre">feature/w4a8-moe-port-rebased</span></code></a> — adds W4A8 INT8 MFMA MoE kernel</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>Quark</p></td>
+<td class="text-left"><p>Pre-release with <code class="docutils literal notranslate"><span class="pre">ProgressiveSpec</span></code> support (included in pre-built image)</p></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<div><p><strong>Pre-built image:</strong> To reproduce all results in this blog — including serving, benchmarks, and Quark quantization — pull the pre-built Docker image listed above. It contains all required branches (SGLang, AITER, FlyDSL) and a Quark build with <code class="docutils literal notranslate"><span class="pre">ProgressiveSpec</span></code> support pre-installed. No manual branch cloning or patching is needed.</p>
+<p>If any of the branch links above become unavailable, it means the changes have been merged into their upstream main branches and can be used directly from there.</p>
+</div></blockquote>
+</section>
+<section id="launching-the-server">
+<h3>Launching the Server<a class="headerlink" href="#launching-the-server" title="Link to this heading">#</a></h3>
+<p>Both W4A16 baseline and W4A8 runs use the same <code class="docutils literal notranslate"><span class="pre">amd/Kimi-K2.5-W4A8</span></code> model — the only difference is the MoE kernel compute path, controlled by environment variables. This ensures an apples-to-apples comparison that isolates the kernel-level improvement.</p>
+<p><strong>W4A16 baseline (BF16 MFMA kernel):</strong></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">TRITON_MAX_CACHE_SIZE</span><span class="o">=</span><span class="m">2147483648</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">AITER_FLYDSL_MOE_COMPARE_STAGE2</span><span class="o">=</span><span class="m">0</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">AITER_FLYDSL_MOE_COMPARE</span><span class="o">=</span><span class="m">0</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">AITER_FLYDSL_DEBUG</span><span class="o">=</span><span class="m">0</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">AITER_ENFORCE_DSL</span><span class="o">=</span><span class="m">1</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">DSL2_ROOT</span><span class="o">=</span>/opt/FlyDSL
+<span class="nb">export</span><span class="w"> </span><span class="nv">AITER_USE_FLYDSL_MOE</span><span class="o">=</span><span class="m">1</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">AITER_USE_FLYDSL_MOE_STAGE1</span><span class="o">=</span><span class="m">1</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">AITER_USE_FLYDSL_MOE_STAGE2</span><span class="o">=</span><span class="m">1</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">MLIR_PATH</span><span class="o">=</span>/opt/mlir_install
+<span class="nb">export</span><span class="w"> </span><span class="nv">CK_TILE_FLOAT_TO_BFLOAT16_DEFAULT</span><span class="o">=</span><span class="m">3</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">FLYDSL_W4A16_HYBRID</span><span class="o">=</span><span class="s2">&quot;w2_bf16&quot;</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">SGLANG_DISABLE_CUDNN_CHECK</span><span class="o">=</span><span class="m">1</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">SGLANG_USE_AITER</span><span class="o">=</span><span class="m">1</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">SGLANG_NUMA_BIND_V2</span><span class="o">=</span><span class="m">1</span>
+
+python<span class="w"> </span>-m<span class="w"> </span>sglang.launch_server<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--model<span class="w"> </span>amd/Kimi-K2.5-W4A8<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--tp<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--attention-backend<span class="w"> </span>aiter<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--host<span class="w"> </span><span class="m">0</span>.0.0.0<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--port<span class="w"> </span><span class="m">9527</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--mem-fraction-static<span class="w"> </span><span class="m">0</span>.9<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--trust-remote-code<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--disable-radix-cache<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--enable-torch-compile<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--numa-node<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">1</span>
+</pre></div>
+</div>
+<p><strong>W4A8 (INT8 MFMA kernel):</strong></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">TRITON_MAX_CACHE_SIZE</span><span class="o">=</span><span class="m">2147483648</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">AITER_FLYDSL_MOE_COMPARE_STAGE2</span><span class="o">=</span><span class="m">0</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">AITER_FLYDSL_MOE_COMPARE</span><span class="o">=</span><span class="m">0</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">AITER_FLYDSL_DEBUG</span><span class="o">=</span><span class="m">0</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">AITER_ENFORCE_DSL</span><span class="o">=</span><span class="m">1</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">DSL2_ROOT</span><span class="o">=</span>/opt/FlyDSL
+<span class="nb">export</span><span class="w"> </span><span class="nv">AITER_USE_FLYDSL_MOE</span><span class="o">=</span><span class="m">1</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">AITER_USE_FLYDSL_MOE_STAGE1</span><span class="o">=</span><span class="m">1</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">AITER_USE_FLYDSL_MOE_STAGE2</span><span class="o">=</span><span class="m">1</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">MLIR_PATH</span><span class="o">=</span>/opt/mlir_install
+<span class="nb">export</span><span class="w"> </span><span class="nv">CK_TILE_FLOAT_TO_BFLOAT16_DEFAULT</span><span class="o">=</span><span class="m">3</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">AITER_W4A8_USE_INT8</span><span class="o">=</span><span class="m">1</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">SGLANG_DISABLE_CUDNN_CHECK</span><span class="o">=</span><span class="m">1</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">SGLANG_USE_AITER</span><span class="o">=</span><span class="m">1</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">SGLANG_NUMA_BIND_V2</span><span class="o">=</span><span class="m">1</span>
+
+python<span class="w"> </span>-m<span class="w"> </span>sglang.launch_server<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--model<span class="w"> </span>amd/Kimi-K2.5-W4A8<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--tp<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--attention-backend<span class="w"> </span>aiter<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--host<span class="w"> </span><span class="m">0</span>.0.0.0<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--port<span class="w"> </span><span class="m">9527</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--mem-fraction-static<span class="w"> </span><span class="m">0</span>.9<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--trust-remote-code<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--disable-radix-cache<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--enable-torch-compile<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--numa-node<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">1</span>
+</pre></div>
+</div>
+<blockquote>
+<div><p><strong>Key difference:</strong> The W4A16 baseline sets <code class="docutils literal notranslate"><span class="pre">FLYDSL_W4A16_HYBRID=&quot;w2_bf16&quot;</span></code>, which forces the FlyDSL MoE kernel to use BF16 MFMA instructions (<code class="docutils literal notranslate"><span class="pre">mfma_f32_16x16x16_bf16</span></code>). The W4A8 configuration replaces this with <code class="docutils literal notranslate"><span class="pre">AITER_W4A8_USE_INT8=1</span></code>, which enables the INT8 MFMA compute path (<code class="docutils literal notranslate"><span class="pre">mfma_i32_16x16x32_i8</span></code>) — the core optimization described in this blog.</p>
+</div></blockquote>
+</section>
+<section id="benchmark-commands">
+<h3>Benchmark Commands<a class="headerlink" href="#benchmark-commands" title="Link to this heading">#</a></h3>
+<p>We use the same input/output settings as the previous blog (10,240 input tokens, 512 output tokens) for direct comparison.</p>
+<p><strong>Prefill-dominated (max concurrency = 2):</strong></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>-m<span class="w"> </span>sglang.bench_serving<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--model<span class="w"> </span>amd/Kimi-K2.5-W4A8<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--dataset-name<span class="w"> </span>random<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--random-input<span class="w"> </span><span class="m">10240</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--random-output<span class="w"> </span><span class="m">512</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--num-prompts<span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--max-concurrency<span class="w"> </span><span class="m">2</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--request-rate<span class="w"> </span>inf<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--port<span class="w"> </span><span class="m">9527</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--random-range-ratio<span class="w"> </span><span class="m">1</span>.0
+</pre></div>
+</div>
+<p><strong>Decode-dominated (max concurrency = 40):</strong></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>-m<span class="w"> </span>sglang.bench_serving<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--model<span class="w"> </span>amd/Kimi-K2.5-W4A8<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--dataset-name<span class="w"> </span>random<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--random-input<span class="w"> </span><span class="m">10240</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--random-output<span class="w"> </span><span class="m">512</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--num-prompts<span class="w"> </span><span class="m">160</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--max-concurrency<span class="w"> </span><span class="m">40</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--request-rate<span class="w"> </span>inf<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--port<span class="w"> </span><span class="m">9527</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--random-range-ratio<span class="w"> </span><span class="m">1</span>.0
+</pre></div>
+</div>
+</section>
+<section id="performance-comparison-w4a16-vs-w4a8">
+<h3>Performance Comparison: W4A16 vs. W4A8<a class="headerlink" href="#performance-comparison-w4a16-vs-w4a8" title="Link to this heading">#</a></h3>
+<p>Both configurations use the same <code class="docutils literal notranslate"><span class="pre">amd/Kimi-K2.5-W4A8</span></code> model on the same 8× MI325X system with identical framework settings (NUMA binding, torch compile, radix cache disabled). The only variable is the MoE kernel compute path: BF16 MFMA (W4A16 baseline) vs. INT8 MFMA (W4A8).</p>
+<p><strong>Concurrency = 2 (prefill-dominated):</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Metric</p></th>
+<th class="head text-center"><p>Statistic</p></th>
+<th class="head text-center"><p>W4A16 Baseline</p></th>
+<th class="head text-center"><p>W4A8</p></th>
+<th class="head text-center"><p>Improvement</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>TTFT (ms)</strong> ↓</p></td>
+<td class="text-center"><p>Mean</p></td>
+<td class="text-center"><p>723.96</p></td>
+<td class="text-center"><p>695.30</p></td>
+<td class="text-center"><p>-4.0%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p></p></td>
+<td class="text-center"><p>Median</p></td>
+<td class="text-center"><p>718.51</p></td>
+<td class="text-center"><p>686.80</p></td>
+<td class="text-center"><p>-4.4%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p></p></td>
+<td class="text-center"><p>P99</p></td>
+<td class="text-center"><p>948.93</p></td>
+<td class="text-center"><p>910.56</p></td>
+<td class="text-center"><p>-4.0%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>TPOT (ms/token)</strong> ↓</p></td>
+<td class="text-center"><p>Mean</p></td>
+<td class="text-center"><p>20.17</p></td>
+<td class="text-center"><p>16.95</p></td>
+<td class="text-center"><p>-16.0%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p></p></td>
+<td class="text-center"><p>Median</p></td>
+<td class="text-center"><p>20.17</p></td>
+<td class="text-center"><p>16.95</p></td>
+<td class="text-center"><p>-16.0%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p></p></td>
+<td class="text-center"><p>P99</p></td>
+<td class="text-center"><p>20.62</p></td>
+<td class="text-center"><p>17.38</p></td>
+<td class="text-center"><p>-15.7%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Output Throughput (tok/s)</strong> ↑</p></td>
+<td class="text-center"><p></p></td>
+<td class="text-center"><p>92.78</p></td>
+<td class="text-center"><p>109.35</p></td>
+<td class="text-center"><p>+17.9%</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Concurrency = 40 (decode-dominated):</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Metric</p></th>
+<th class="head text-center"><p>Statistic</p></th>
+<th class="head text-center"><p>W4A16 Baseline</p></th>
+<th class="head text-center"><p>W4A8</p></th>
+<th class="head text-center"><p>Improvement</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>TTFT (ms)</strong> ↓</p></td>
+<td class="text-center"><p>Mean</p></td>
+<td class="text-center"><p>10,183.74</p></td>
+<td class="text-center"><p>9,801.37</p></td>
+<td class="text-center"><p>-3.8%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p></p></td>
+<td class="text-center"><p>Median</p></td>
+<td class="text-center"><p>10,104.66</p></td>
+<td class="text-center"><p>9,715.62</p></td>
+<td class="text-center"><p>-3.8%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p></p></td>
+<td class="text-center"><p>P99</p></td>
+<td class="text-center"><p>19,081.89</p></td>
+<td class="text-center"><p>18,335.41</p></td>
+<td class="text-center"><p>-3.9%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>TPOT (ms/token)</strong> ↓</p></td>
+<td class="text-center"><p>Mean</p></td>
+<td class="text-center"><p>51.99</p></td>
+<td class="text-center"><p>46.78</p></td>
+<td class="text-center"><p>-10.0%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p></p></td>
+<td class="text-center"><p>Median</p></td>
+<td class="text-center"><p>51.89</p></td>
+<td class="text-center"><p>46.67</p></td>
+<td class="text-center"><p>-10.1%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p></p></td>
+<td class="text-center"><p>P99</p></td>
+<td class="text-center"><p>54.35</p></td>
+<td class="text-center"><p>50.04</p></td>
+<td class="text-center"><p>-7.9%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Output Throughput (tok/s)</strong> ↑</p></td>
+<td class="text-center"><p></p></td>
+<td class="text-center"><p>556.94</p></td>
+<td class="text-center"><p>607.24</p></td>
+<td class="text-center"><p>+9.0%</p></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<div><p>↓ = indicates lower is better, ↑ = indicates higher is better</p>
+</div></blockquote>
+<p>The W4A8 INT8 MFMA kernel delivers consistent improvements across all metrics. At low concurrency (prefill-dominated), TPOT decreases by 16% (20.17 → 16.95 ms) and output throughput increases by 18%. At high concurrency (decode-dominated), TPOT decreases by 10% (51.99 → 46.78 ms) and output throughput increases by 9% (556.94 → 607.24 tok/s). The improvement is most pronounced in TPOT at low concurrency, where the MoE GEMM kernel represents a larger fraction of total per-token compute time. At high concurrency, the benefits are partially diluted by other bottlenecks (attention, all-reduce, scheduling overhead) that are unaffected by the kernel change.</p>
+</section>
+<section id="accuracy-validation">
+<h3>Accuracy Validation<a class="headerlink" href="#accuracy-validation" title="Link to this heading">#</a></h3>
+<p>To measure the accuracy impact of W4A8, we evaluate on the GSM8K benchmark using <a class="reference external" href="https://github.com/EleutherAI/lm-evaluation-harness">lm-eval-harness</a> <a class="reference internal" href="#references">[6]</a> with 10-shot prompting:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>lm_eval<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--model<span class="w"> </span>local-completions<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--model_args<span class="w"> </span><span class="nv">model</span><span class="o">=</span>amd/Kimi-K2.5-W4A8,base_url<span class="o">=</span>http://localhost:9527/v1/completions,num_concurrent<span class="o">=</span><span class="m">256</span>,tokenized_requests<span class="o">=</span>False,trust_remote_code<span class="o">=</span>True<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--tasks<span class="w"> </span>gsm8k<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--num_fewshot<span class="w"> </span><span class="m">10</span>
+</pre></div>
+</div>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Benchmark</p></th>
+<th class="head text-center"><p>Metric</p></th>
+<th class="head text-center"><p>W4A16 (BF16 kernel)</p></th>
+<th class="head text-center"><p>W4A8 (INT8 kernel)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>GSM8K</strong> (10-shot)</p></td>
+<td class="text-center"><p>exact_match (flexible)</p></td>
+<td class="text-center"><p>0.9318 ± 0.0069</p></td>
+<td class="text-center"><p>0.9363 ± 0.0067</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p></p></td>
+<td class="text-center"><p>exact_match (strict)</p></td>
+<td class="text-center"><p>0.9318 ± 0.0069</p></td>
+<td class="text-center"><p>0.9363 ± 0.0067</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p></p></td>
+<td class="text-center"><p>Evaluation samples</p></td>
+<td class="text-center"><p>1,319 (full test set)</p></td>
+<td class="text-center"><p>1,319 (full test set)</p></td>
+</tr>
+</tbody>
+</table>
+<p>Both evaluations use the same <code class="docutils literal notranslate"><span class="pre">amd/Kimi-K2.5-W4A8</span></code> model weights — the only difference is the compute kernel path (BF16 vs. INT8 MFMA). As expected, accuracy is effectively identical: 93.18% vs. 93.63%, well within the ±0.7% confidence interval. The INT8 MFMA kernel does not introduce any measurable accuracy degradation compared to the BF16 kernel, because the kernel-level computation difference does not change the model’s weight values or quantization scheme.</p>
+<p>The accuracy–performance summary:</p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p></p></th>
+<th class="head text-center"><p>W4A16 (BF16 kernel)</p></th>
+<th class="head text-center"><p>W4A8 (INT8 kernel)</p></th>
+<th class="head text-center"><p>Change</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>GSM8K accuracy</p></td>
+<td class="text-center"><p>93.18%</p></td>
+<td class="text-center"><p>93.63%</p></td>
+<td class="text-center"><p>+0.45 pp (within noise)</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>Output throughput (con=40)</p></td>
+<td class="text-center"><p>556.94 tok/s</p></td>
+<td class="text-center"><p>607.24 tok/s</p></td>
+<td class="text-center"><p>+9%</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>TPOT (con=40)</p></td>
+<td class="text-center"><p>51.99 ms</p></td>
+<td class="text-center"><p>46.78 ms</p></td>
+<td class="text-center"><p>-10%</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>TPOT (con=2)</p></td>
+<td class="text-center"><p>20.17 ms</p></td>
+<td class="text-center"><p>16.95 ms</p></td>
+<td class="text-center"><p>-16%</p></td>
+</tr>
+</tbody>
+</table>
+<p>The W4A8 INT8 kernel delivers 9–18% higher throughput and 10–16% lower latency with no accuracy loss — making it a strictly better configuration when the W4A8 model and INT8 MFMA kernel support are available.</p>
+</section>
+<hr class="docutils" />
+<section id="what-about-w8a8">
+<h3>What About W8A8?<a class="headerlink" href="#what-about-w8a8" title="Link to this heading">#</a></h3>
+<p>With the W4A8 pipeline in place, a natural follow-up question is whether <strong>W8A8</strong> (FP8 weights + FP8 activations) could yield even better results in certain scenarios. There are several reasons to consider it:</p>
+<ul class="simple">
+<li><p><strong>Zero dequantization overhead</strong>: W8A8 keeps weights in FP8, which can be fed directly into FP8 MFMA — no INT4-to-INT8 unpacking ALU ops needed. During prefill (large batch, compute-bound), this eliminates the VALU dequant overhead that W4A8 carries, potentially improving TTFT.</p></li>
+<li><p><strong>Mature kernel path</strong>: W8A8’s MoE runtime routes through AITER’s <code class="docutils literal notranslate"><span class="pre">fused_moe</span></code> with <code class="docutils literal notranslate"><span class="pre">QuantType.per_Token</span></code>, which dispatches to highly-tuned CK/ASM kernels automatically (ASM 1-stage for small M, CK 2-stage for larger M). No custom FlyDSL kernel is required.</p></li>
+<li><p><strong>Higher accuracy</strong>: FP8 weights (8-bit) retain more precision than INT4 (4-bit), reducing quantization error — particularly valuable for accuracy-sensitive deployments.</p></li>
+</ul>
+<p>The trade-off is memory: W8A8 checkpoints are roughly ~1 TB (2× the ~500 GB of W4A8), requiring more HBM capacity. Whether W8A8 outperforms W4A8 depends on the workload regime — the results below reveal a nuanced picture.</p>
+<p>To produce a W8A8 checkpoint, use the same Quark file-to-file workflow with a single-stage <code class="docutils literal notranslate"><span class="pre">FP8E4M3PerChannelSpec</span></code> instead of <code class="docutils literal notranslate"><span class="pre">ProgressiveSpec</span></code>. Save the following as <code class="docutils literal notranslate"><span class="pre">quantize_kimi_k25_w8a8.py</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/usr/bin/env python3</span>
+<span class="sd">&quot;&quot;&quot;Kimi-K2.5 W8A8 FP8 re-quantization via AMD Quark (File-to-File Quantization).&quot;&quot;&quot;</span>
+
+<span class="kn">import</span> <span class="nn">argparse</span>
+<span class="kn">from</span> <span class="nn">quark.torch.quantization.config.config</span> <span class="kn">import</span> <span class="p">(</span>
+    <span class="n">FP8E4M3PerTensorSpec</span><span class="p">,</span> <span class="n">FP8E4M3PerChannelSpec</span><span class="p">,</span>
+    <span class="n">QConfig</span><span class="p">,</span> <span class="n">QLayerConfig</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="kn">from</span> <span class="nn">quark.torch.quantization.api</span> <span class="kn">import</span> <span class="n">ModelQuantizer</span>
+
+
+<span class="k">def</span> <span class="nf">get_config</span><span class="p">():</span>
+    <span class="n">exclude_layers</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="s2">&quot;*self_attn*&quot;</span><span class="p">,</span> <span class="s2">&quot;*mlp.gate&quot;</span><span class="p">,</span> <span class="s2">&quot;*lm_head&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;*mlp.gate_proj&quot;</span><span class="p">,</span> <span class="s2">&quot;*mlp.up_proj&quot;</span><span class="p">,</span> <span class="s2">&quot;*mlp.down_proj&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;*shared_experts*&quot;</span><span class="p">,</span> <span class="s2">&quot;*mm_projector*&quot;</span><span class="p">,</span> <span class="s2">&quot;*vision_tower*&quot;</span><span class="p">,</span>
+    <span class="p">]</span>
+
+    <span class="n">input_spec</span> <span class="o">=</span> <span class="n">FP8E4M3PerTensorSpec</span><span class="p">(</span>
+        <span class="n">observer_method</span><span class="o">=</span><span class="s2">&quot;min_max&quot;</span><span class="p">,</span> <span class="n">scale_type</span><span class="o">=</span><span class="s2">&quot;float32&quot;</span><span class="p">,</span> <span class="n">is_dynamic</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">to_quantization_spec</span><span class="p">()</span>
+
+    <span class="n">weight_spec</span> <span class="o">=</span> <span class="n">FP8E4M3PerChannelSpec</span><span class="p">(</span>
+        <span class="n">ch_axis</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">scale_type</span><span class="o">=</span><span class="s2">&quot;float32&quot;</span><span class="p">,</span> <span class="n">is_dynamic</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="p">)</span><span class="o">.</span><span class="n">to_quantization_spec</span><span class="p">()</span>
+
+    <span class="k">return</span> <span class="n">QConfig</span><span class="p">(</span>
+        <span class="n">global_quant_config</span><span class="o">=</span><span class="n">QLayerConfig</span><span class="p">(</span><span class="n">input_tensors</span><span class="o">=</span><span class="n">input_spec</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="n">weight_spec</span><span class="p">),</span>
+        <span class="n">exclude</span><span class="o">=</span><span class="n">exclude_layers</span><span class="p">,</span>
+    <span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">()</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--model-path&quot;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">str</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Path to moonshotai/Kimi-K2.5 checkpoint&quot;</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">&quot;--export-path&quot;</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">str</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                        <span class="n">help</span><span class="o">=</span><span class="s2">&quot;Path to save quantized output&quot;</span><span class="p">)</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
+
+    <span class="n">quantizer</span> <span class="o">=</span> <span class="n">ModelQuantizer</span><span class="p">(</span><span class="n">get_config</span><span class="p">())</span>
+    <span class="n">quantizer</span><span class="o">.</span><span class="n">direct_quantize_checkpoint</span><span class="p">(</span>
+        <span class="n">pretrained_model_path</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">model_path</span><span class="p">,</span>
+        <span class="n">save_path</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">export_path</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;[INFO] W8A8 quantization completed&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The key difference from the W4A8 script: <code class="docutils literal notranslate"><span class="pre">weight_spec</span></code> uses <code class="docutils literal notranslate"><span class="pre">FP8E4M3PerChannelSpec</span></code> directly (single-stage BF16 → FP8) instead of <code class="docutils literal notranslate"><span class="pre">ProgressiveSpec</span></code> (two-stage BF16 → FP8 → INT4). The same exclude list ensures only routed expert weights are quantized.</p>
+<blockquote>
+<div><p><strong>Note:</strong> W8A8 output is approximately <strong>~1 TB</strong> (64 shards × ~16 GB each), roughly 2× the W4A8 output. Ensure sufficient disk space before running. Alternatively, download the pre-quantized <a class="reference external" href="https://huggingface.co/ginsongsong/Kimi-K2.5-W8A8"><code class="docutils literal notranslate"><span class="pre">ginsongsong/Kimi-K2.5-W8A8</span></code></a> <a class="reference internal" href="#references">[11]</a>.</p>
+</div></blockquote>
+<p><strong>Serving W8A8</strong> uses the same SGLang launch command. While W8A8’s MoE experts route through AITER’s CK/ASM FP8 kernels (not FlyDSL), the FlyDSL environment variables are still required for server initialization:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">export</span><span class="w"> </span><span class="nv">TRITON_MAX_CACHE_SIZE</span><span class="o">=</span><span class="m">2147483648</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">AITER_FLYDSL_MOE_COMPARE_STAGE2</span><span class="o">=</span><span class="m">0</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">AITER_FLYDSL_MOE_COMPARE</span><span class="o">=</span><span class="m">0</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">AITER_FLYDSL_DEBUG</span><span class="o">=</span><span class="m">0</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">AITER_ENFORCE_DSL</span><span class="o">=</span><span class="m">1</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">DSL2_ROOT</span><span class="o">=</span>/opt/FlyDSL
+<span class="nb">export</span><span class="w"> </span><span class="nv">AITER_USE_FLYDSL_MOE</span><span class="o">=</span><span class="m">1</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">AITER_USE_FLYDSL_MOE_STAGE1</span><span class="o">=</span><span class="m">1</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">AITER_USE_FLYDSL_MOE_STAGE2</span><span class="o">=</span><span class="m">1</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">MLIR_PATH</span><span class="o">=</span>/opt/mlir_install
+<span class="nb">export</span><span class="w"> </span><span class="nv">CK_TILE_FLOAT_TO_BFLOAT16_DEFAULT</span><span class="o">=</span><span class="m">3</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">SGLANG_DISABLE_CUDNN_CHECK</span><span class="o">=</span><span class="m">1</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">SGLANG_USE_AITER</span><span class="o">=</span><span class="m">1</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">SGLANG_NUMA_BIND_V2</span><span class="o">=</span><span class="m">1</span>
+
+python<span class="w"> </span>-m<span class="w"> </span>sglang.launch_server<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--model<span class="w"> </span>/path/to/Kimi-K2.5-W8A8<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--tp<span class="w"> </span><span class="m">8</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--attention-backend<span class="w"> </span>aiter<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--host<span class="w"> </span><span class="m">0</span>.0.0.0<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--port<span class="w"> </span><span class="m">9527</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--mem-fraction-static<span class="w"> </span><span class="m">0</span>.9<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--trust-remote-code<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--disable-radix-cache<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--enable-torch-compile<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--numa-node<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">1</span>
+</pre></div>
+</div>
+<section id="w8a8-benchmark-results">
+<h4>W8A8 Benchmark Results<a class="headerlink" href="#w8a8-benchmark-results" title="Link to this heading">#</a></h4>
+<p>Using the same 8× MI325X system and benchmark methodology (random, input=10240, output=512):</p>
+<p><strong>Concurrency = 2 (prefill-dominated):</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Metric</p></th>
+<th class="head text-center"><p>Statistic</p></th>
+<th class="head text-center"><p>W4A16</p></th>
+<th class="head text-center"><p>W4A8</p></th>
+<th class="head text-center"><p>W8A8</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>TTFT (ms)</strong> ↓</p></td>
+<td class="text-center"><p>Mean</p></td>
+<td class="text-center"><p>723.96</p></td>
+<td class="text-center"><p><strong>695.30</strong></p></td>
+<td class="text-center"><p>747.52 ↑</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p></p></td>
+<td class="text-center"><p>Median</p></td>
+<td class="text-center"><p>718.51</p></td>
+<td class="text-center"><p><strong>686.80</strong></p></td>
+<td class="text-center"><p>743.09 ↑</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p></p></td>
+<td class="text-center"><p>P99</p></td>
+<td class="text-center"><p>948.93</p></td>
+<td class="text-center"><p><strong>910.56</strong></p></td>
+<td class="text-center"><p>981.20 ↑</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>TPOT (ms/token)</strong> ↓</p></td>
+<td class="text-center"><p>Mean</p></td>
+<td class="text-center"><p>20.17</p></td>
+<td class="text-center"><p>16.95</p></td>
+<td class="text-center"><p><strong>14.25</strong> ↓</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p></p></td>
+<td class="text-center"><p>Median</p></td>
+<td class="text-center"><p>20.17</p></td>
+<td class="text-center"><p>16.95</p></td>
+<td class="text-center"><p><strong>14.23</strong> ↓</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p></p></td>
+<td class="text-center"><p>P99</p></td>
+<td class="text-center"><p>20.62</p></td>
+<td class="text-center"><p>17.38</p></td>
+<td class="text-center"><p><strong>14.70</strong> ↓</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Output Throughput (tok/s)</strong> ↑</p></td>
+<td class="text-center"><p></p></td>
+<td class="text-center"><p>92.78</p></td>
+<td class="text-center"><p>109.35</p></td>
+<td class="text-center"><p><strong>127.47</strong> ↑</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Concurrency = 40 (decode-dominated):</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>Metric</p></th>
+<th class="head text-center"><p>Statistic</p></th>
+<th class="head text-center"><p>W4A16</p></th>
+<th class="head text-center"><p>W4A8</p></th>
+<th class="head text-center"><p>W8A8</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>TTFT (ms)</strong> ↓</p></td>
+<td class="text-center"><p>Mean</p></td>
+<td class="text-center"><p>10,183.74</p></td>
+<td class="text-center"><p>9,801.37</p></td>
+<td class="text-center"><p><strong>9,764.04</strong> ↓</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p></p></td>
+<td class="text-center"><p>Median</p></td>
+<td class="text-center"><p>10,104.66</p></td>
+<td class="text-center"><p>9,715.62</p></td>
+<td class="text-center"><p><strong>9,690.79</strong> ↓</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p></p></td>
+<td class="text-center"><p>P99</p></td>
+<td class="text-center"><p>19,081.89</p></td>
+<td class="text-center"><p>18,335.41</p></td>
+<td class="text-center"><p><strong>18,264.34</strong> ↓</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>TPOT (ms/token)</strong> ↓</p></td>
+<td class="text-center"><p>Mean</p></td>
+<td class="text-center"><p>51.99</p></td>
+<td class="text-center"><p><strong>46.78</strong></p></td>
+<td class="text-center"><p>53.57 ↑</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p></p></td>
+<td class="text-center"><p>Median</p></td>
+<td class="text-center"><p>51.89</p></td>
+<td class="text-center"><p><strong>46.67</strong></p></td>
+<td class="text-center"><p>53.60 ↑</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p></p></td>
+<td class="text-center"><p>P99</p></td>
+<td class="text-center"><p>54.35</p></td>
+<td class="text-center"><p><strong>50.04</strong></p></td>
+<td class="text-center"><p>69.58 ↑</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><strong>Output Throughput (tok/s)</strong> ↑</p></td>
+<td class="text-center"><p></p></td>
+<td class="text-center"><p>556.94</p></td>
+<td class="text-center"><p><strong>607.24</strong></p></td>
+<td class="text-center"><p>551.12 ↓</p></td>
+</tr>
+</tbody>
+</table>
+<p><em>↓ = lower is better, ↑ = higher is better. Arrows on W8A8 values indicate regressions relative to W4A8.</em></p>
+<p>Key takeaways:</p>
+<ul class="simple">
+<li><p><strong>Low concurrency (con=2):</strong> W8A8 delivers the best TPOT (14.25 ms, 16% faster than W4A8) and highest output throughput (127.47 tok/s, +17% over W4A8). With only 1–2 concurrent decode requests, the batch is small enough that the operation is compute-bound rather than bandwidth-bound — the zero-dequant advantage of FP8 weights dominates.</p></li>
+<li><p><strong>High concurrency (con=40):</strong> W4A8 wins on TPOT (46.78 ms vs 53.57 ms) and throughput (607 vs 551 tok/s). With 40 concurrent requests, decode becomes bandwidth-bound — W4A8’s INT4 weights require half the HBM bandwidth, and this advantage outweighs dequantization overhead.</p></li>
+<li><p><strong>TTFT:</strong> W8A8 achieves the best TTFT at high concurrency (9,764 ms vs 9,801 ms for W4A8). At low concurrency, W4A8 is slightly better (695 vs 748 ms) — likely because W8A8’s 2× larger checkpoint consumes more GPU memory (124 GB vs 62 GB per GPU), leaving less room for KV cache and potentially affecting scheduling.</p></li>
+<li><p><strong>Memory per GPU:</strong> W8A8 uses 124.38 GB per GPU (vs ~62 GB for W4A8), roughly 2× — requiring MI325X’s full 256 GB HBM to serve with 8-way TP.</p></li>
+</ul>
+<p><strong>Accuracy (GSM8K 10-shot):</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p></p></th>
+<th class="head text-center"><p>W4A16 (BF16 kernel)</p></th>
+<th class="head text-center"><p>W4A8 (INT8 kernel)</p></th>
+<th class="head text-center"><p>W8A8 (FP8 kernel)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><strong>GSM8K</strong> exact_match (flexible)</p></td>
+<td class="text-center"><p>0.9318 ± 0.0069</p></td>
+<td class="text-center"><p>0.9363 ± 0.0067</p></td>
+<td class="text-center"><p><strong>0.9424 ± 0.0064</strong></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><strong>GSM8K</strong> exact_match (strict)</p></td>
+<td class="text-center"><p>0.9318 ± 0.0069</p></td>
+<td class="text-center"><p>0.9363 ± 0.0067</p></td>
+<td class="text-center"><p><strong>0.9431 ± 0.0064</strong></p></td>
+</tr>
+</tbody>
+</table>
+<p>W8A8 achieves the highest accuracy at 94.24%, roughly +0.6 pp over W4A8 and +1.1 pp over W4A16. While all three results fall within each other’s confidence intervals (not statistically significant), the trend is consistent with expectations: FP8 8-bit weights retain more precision than INT4 4-bit weights.</p>
+</section>
+</section>
+</section>
+<hr class="docutils" />
+<section id="summary">
+<h2>Summary<a class="headerlink" href="#summary" title="Link to this heading">#</a></h2>
+<p>In this blog, we explored two quantization strategies for accelerating Kimi-K2.5 inference on AMD Instinct™ MI325X — W4A8 and W8A8 — and compared both against the W4A16 baseline.</p>
+<p><strong>W4A8 (INT4 weights + INT8 activations):</strong></p>
+<ol class="arabic simple">
+<li><p><strong>Re-quantization with AMD Quark</strong>: Using Quark’s <code class="docutils literal notranslate"><span class="pre">ProgressiveSpec</span></code> two-stage quantization (BF16 → FP8 → INT4) and <a class="reference external" href="https://quark.docs.amd.com/latest/pytorch/file2file_quantization.html">File-to-File Quantization</a> API (<code class="docutils literal notranslate"><span class="pre">direct_quantize_checkpoint</span></code>), we re-quantized Kimi-K2.5’s MoE expert weights from the existing W4A16 <code class="docutils literal notranslate"><span class="pre">compressed-tensors</span></code> layout to a W4A8-compatible per-channel layout — processing one <code class="docutils literal notranslate"><span class="pre">.safetensors</span></code> file at a time without ever loading the full 671B model into memory or requiring calibration data.</p></li>
+<li><p><strong>FlyDSL W4A8 kernel</strong>: We extended the FlyDSL fused MoE kernel to support 8-bit MFMA instructions (<code class="docutils literal notranslate"><span class="pre">mfma_i32_16x16x32_i8</span></code>), unlocking the 2× theoretical throughput advantage of INT8 compute on MI325X.</p></li>
+<li><p><strong>Results</strong>: Up to 16% lower TPOT and 18% higher throughput at low concurrency; 10% lower TPOT at high concurrency — with zero accuracy loss (93.6% on GSM8K).</p></li>
+</ol>
+<p><strong>W8A8 (FP8 weights + FP8 activations):</strong></p>
+<ol class="arabic simple">
+<li><p><strong>Single-stage Quark quantization</strong>: A simpler <code class="docutils literal notranslate"><span class="pre">FP8E4M3PerChannelSpec</span></code> configuration produces the W8A8 checkpoint, with no custom kernel required — AITER’s CK/ASM auto-dispatch handles FP8 MoE natively.</p></li>
+<li><p><strong>Results</strong>: W8A8 achieves the best per-token latency at low concurrency (14.25 ms TPOT, 16% faster than W4A8) and the highest accuracy (94.24% on GSM8K), at the cost of 2× memory per GPU (~124 GB vs ~62 GB). At high concurrency, W4A8’s smaller memory footprint gives it the throughput advantage.</p></li>
+</ol>
+<p>The best format depends on the deployment scenario. W4A8 tends to shine under high concurrency where decode is bandwidth-bound — its smaller INT4 weights reduce HBM traffic and memory footprint. W8A8 shows advantages at low concurrency where compute dominates — zero dequant overhead translates directly to lower per-token latency. Both formats preserve accuracy well. In practice, factors such as batch size distribution, SLA targets, and available HBM capacity will determine which trade-off is more favorable for a given workload.</p>
+<p>This work showcases the synergy between Quark (for efficient, memory-friendly model quantization), FlyDSL (for rapid, high-performance GPU kernel development), and AITER (for mature CK/ASM kernel auto-dispatch) in the AMD ROCm ecosystem. Together, they enable developers to quickly iterate on quantization strategies and deploy optimized inference solutions as new models emerge.</p>
+</section>
+<section id="references">
+<h2>References<a class="headerlink" href="#references" title="Link to this heading">#</a></h2>
+<p>[1] <a class="reference external" href="https://huggingface.co/moonshotai/Kimi-K2.5">Kimi-K2.5</a> — Moonshot AI’s Mixture-of-Experts LLM</p>
+<p>[2] <a class="reference external" href="https://github.com/ROCm/FlyDSL">FlyDSL</a> — Flexible Layout Python DSL for GPU kernel development</p>
+<p>[3] <a class="reference external" href="https://github.com/amd/quark">AMD Quark</a> — Quantization toolkit for deep learning models</p>
+<p>[4] <a class="reference external" href="https://github.com/sgl-project/sglang">SGLang</a> — Fast serving framework for large language models</p>
+<p>[5] <a class="reference external" href="https://github.com/ROCm/aiter">AITER</a> — AI Tensor Engine for ROCm</p>
+<p>[6] <a class="reference external" href="https://github.com/EleutherAI/lm-evaluation-harness">lm-evaluation-harness</a> — Framework for evaluating language models</p>
+<p>[7] <a class="reference internal" href="../kimi-k2.5-optimize/README.html"><span class="std std-doc">Previous blog: Accelerating Kimi-K2.5 with FlyDSL</span></a></p>
+<p>[8] <a class="reference external" href="https://arxiv.org/abs/2210.17323">GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers</a></p>
+<p>[9] <a class="reference external" href="https://huggingface.co/amd/Kimi-K2.5-W4A8">amd/Kimi-K2.5-W4A8</a> — Pre-quantized W4A8 checkpoint on HuggingFace</p>
+<p>[10] <a class="reference external" href="https://quark.docs.amd.com/latest/pytorch/file2file_quantization.html">File-to-File LLM Quantization</a> — Quark documentation on memory-efficient file-to-file quantization</p>
+<p>[11] <a class="reference external" href="https://huggingface.co/ginsongsong/Kimi-K2.5-W8A8">ginsongsong/Kimi-K2.5-W8A8</a> — Pre-quantized W8A8 FP8 checkpoint on HuggingFace</p>
+</section>
+<section id="disclaimers">
+<h2>Disclaimers<a class="headerlink" href="#disclaimers" title="Link to this heading">#</a></h2>
+<p>Third-party content is licensed to you directly by the third party that owns the
+content and is not licensed to you by AMD. ALL LINKED THIRD-PARTY CONTENT IS
+PROVIDED “AS IS” WITHOUT A WARRANTY OF ANY KIND. USE OF SUCH THIRD-PARTY CONTENT
+IS DONE AT YOUR SOLE DISCRETION AND UNDER NO CIRCUMSTANCES WILL AMD BE LIABLE TO
+YOU FOR ANY THIRD-PARTY CONTENT. YOU ASSUME ALL RISK AND ARE SOLELY RESPONSIBLE
+FOR ANY DAMAGES THAT MAY ARISE FROM YOUR USE OF THIRD-PARTY CONTENT.</p>
+<div>
+    <script src="https://giscus.app/client.js"
+        data-repo="ROCm/rocm-blogs"
+        data-repo-id="R_kgDOLJ0omA"
+        data-category="General"
+        data-category-id="DIC_kwDOLJ0omM4Cc_fT"
+        data-mapping="title"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="bottom"
+        data-theme="light"
+        data-lang="en"
+        crossorigin="anonymous"
+        async>
+    </script>
+</div>
+</section>
+</section>
+
+<div class="section ablog__blog_comments">
+       
+</div>
+
+                </article>
+              
+
+              
+              
+              
+              
+            </div>
+            
+            
+              
+                <div class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+  <div class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav class="bd-toc-nav page-toc">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#why-w4a8">Why W4A8?</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-opportunity-2-compute-throughput">The Opportunity: 2× Compute Throughput</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#from-w4a16-to-w4a8">From W4A16 to W4A8</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#why-int8-over-fp8">Why INT8 over FP8?</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#the-trade-off-accuracy">The Trade-Off: Accuracy</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#choosing-the-right-scale-granularity">Choosing the Right Scale Granularity</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quantizing-kimi-k2-5-to-w4a8-with-amd-quark">Quantizing Kimi-K2.5 to W4A8 with AMD Quark</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#how-it-works-two-stage-quantization">How It Works: Two-Stage Quantization</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#quarks-quantization-architecture">Quark’s Quantization Architecture</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#step-1-define-the-exclude-layers">Step 1: Define the Exclude Layers</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#step-2-define-the-w4a8-scheme-progressivespec">Step 2: Define the W4A8 Scheme (ProgressiveSpec)</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#understanding-the-specs">Understanding the Specs</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#why-per-channel-how-w4a8-differs-from-w4a16">Why Per-Channel? How W4A8 Differs from W4A16</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#when-is-the-scale-applied-the-key-difference">When Is the Scale Applied? The Key Difference</a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#summary-what-quark-actually-does-for-w4a8">Summary: What Quark Actually Does for W4A8</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#step-3-run-the-quantization">Step 3: Run the Quantization</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#step-4-verify-config-json">Step 4: Verify <code class="docutils literal notranslate"><span class="pre">config.json</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#complete-quantization-script">Complete Quantization Script</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#tensor-format-before-vs-after">Tensor Format: Before vs. After</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#runtime-pipeline-from-bf16-activations-to-int8-mfma">Runtime Pipeline: From BF16 Activations to INT8 MFMA</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#stage-a-dynamic-per-token-activation-quantization-aiter">Stage A: Dynamic Per-Token Activation Quantization (AITER)</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#stage-b-flydsl-fused-moe-kernel">Stage B: FlyDSL Fused MoE Kernel</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#end-to-end-performance-results">End-to-End Performance Results</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#test-environment">Test Environment</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#launching-the-server">Launching the Server</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#benchmark-commands">Benchmark Commands</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#performance-comparison-w4a16-vs-w4a8">Performance Comparison: W4A16 vs. W4A8</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#accuracy-validation">Accuracy Validation</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#what-about-w8a8">What About W8A8?</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#w8a8-benchmark-results">W8A8 Benchmark Results</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#summary">Summary</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#references">References</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#disclaimers">Disclaimers</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            <p>
+  </p>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script src="../../_static/scripts/bootstrap.js?digest=8d27b9dea8ad943066ae"></script>
+<script src="../../_static/scripts/pydata-sphinx-theme.js?digest=8d27b9dea8ad943066ae"></script>
+
+<footer class="rocm-footer">
+    <div class="container-lg">
+        <section class="bottom-menu menu py-45">
+            <div class="row d-flex align-items-center">
+                <div class="col-12 text-center">
+                    <ul>
+                        <li><a href="https://www.amd.com/en/corporate/copyright" target="_blank">Terms and Conditions</a></li>
+                        
+                        <li><a href="https://www.amd.com/en/corporate/privacy" target="_blank">Privacy</a></li>
+                        <li><a href="https://www.amd.com/en/corporate/trademarks" target="_blank">Trademarks</a></li>
+                        <li><a href="https://www.amd.com/content/dam/amd/en/documents/corporate/cr/supply-chain-transparency.pdf" target="_blank">Supply Chain Transparency</a></li>
+                        <li><a href="https://www.amd.com/en/corporate/competition" target="_blank">Fair and Open Competition</a></li>
+                        <li><a href="https://www.amd.com/system/files/documents/amd-uk-tax-strategy.pdf" target="_blank">UK Tax Strategy</a></li>
+                        <li><a href="https://www.amd.com/en/corporate/cookies" target="_blank">Cookie Policy</a></li>
+                        <!-- OneTrust Cookies Settings button start -->
+                        <li><a href="#cookie-settings" id="ot-sdk-btn" class="ot-sdk-show-settings">Cookie Settings</a></li>
+                        <!-- OneTrust Cookies Settings button end -->
+                    </ul>
+                </div>
+            </div>
+            <div class="row d-flex align-items-center">
+                <div class="col-12 text-center">
+                    <div>
+                        <span class="copyright">© 2025 Advanced Micro Devices, Inc</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</footer>
+
+<!-- <div id="rdc-watermark-container">
+    <img id="rdc-watermark" src="../../_static/images/alpha-watermark.svg" alt="DRAFT watermark"/>
+</div> -->
+  </body>
+</html>

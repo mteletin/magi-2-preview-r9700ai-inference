@@ -1,0 +1,10 @@
+most] 20.attention.linear_qkv                  M=57651 N= 9216 K= 3072 | rotq8  0.899 ms | gemm  15.629 ms ( 208.9 TOPS) | total  16.528 ms =  197.5 TOPS-eq
+des differ (all by 1: yes), max scale deviation 1.43e-03
+2 rows): 0 mismatches of 294912;  end-to-end vs fp32 truth: rel 0.874%
+  quantise x 0.077 ms | gate/up+SwiGLU 3.538 ms (128 TOPS) | rotate+quantise hid 2.382 ms | down 1.281 ms (177 TOPS) | scatter 0.353 ms | TOTAL 7.632 ms = 89.1 TOPS-eq
+  check: gate/up+SwiGLU vs host emulation rel 1.65e-03 (max abs 7.80e-03); down vs exact integer reference: 0 mismatches of 19712
+  check: end to end (W8A8) vs fp32-activation reference, 48 tokens: rel 0.903%
+FUSED kernel: 5540 tiles of 64 rows (2.4% padding): TOTAL 6.527 ms = 104.2 TOPS-eq (v1 7.632 ms)
+  check: fused vs fp32-activation reference: rel 0.849%;  fused vs v1 pipeline: rel 0.612%
+FUSED kernel: 1492 tiles of 64 rows (8.0% padding): TOTAL 1.668 ms = 103.5 TOPS-eq (v1 2.179 ms)
+  check: fused vs fp32-activation reference: rel 0.832%;  fused vs v1 pipeline: rel 0.597%

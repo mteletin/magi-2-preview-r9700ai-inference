@@ -1,0 +1,16 @@
+L00 attn alphas pre/post/res 0.187 0.230 0.180 | logit rms 163.9 | phi bf16-exact: False
+   noise already caused by the bf16 STATE (fp32-state CPU logits vs exact on bf16 state): logits rel 1.35e-04, coefficients max |d| 7.61e-05 rms 1.15e-05
+   weights as 1 bf16 part : logits rel 1.21e-04, coefficients max |d| 6.56e-05 rms 9.34e-06
+   weights as 2 bf16 parts: logits rel 1.73e-07, coefficients max |d| 8.31e-08 rms 1.29e-08
+L00 mlp  alphas pre/post/res 0.172 0.214 0.253 | logit rms 451.4 | phi bf16-exact: False
+   noise already caused by the bf16 STATE (fp32-state CPU logits vs exact on bf16 state): logits rel 5.33e-05, coefficients max |d| 9.04e-05 rms 1.13e-05
+   weights as 1 bf16 part : logits rel 5.55e-05, coefficients max |d| 8.85e-05 rms 1.26e-05
+   weights as 2 bf16 parts: logits rel 8.47e-08, coefficients max |d| 1.48e-07 rms 1.51e-08
+L20 attn alphas pre/post/res 0.451 0.374 0.432 | logit rms 1592.8 | phi bf16-exact: False
+   noise already caused by the bf16 STATE (fp32-state CPU logits vs exact on bf16 state): logits rel 4.73e-05, coefficients max |d| 1.97e-04 rms 1.46e-05
+   weights as 1 bf16 part : logits rel 4.52e-05, coefficients max |d| 1.76e-04 rms 1.36e-05
+   weights as 2 bf16 parts: logits rel 7.27e-08, coefficients max |d| 2.42e-07 rms 1.55e-08
+L20 mlp  alphas pre/post/res 0.417 0.362 0.510 | logit rms 2390.3 | phi bf16-exact: False
+   noise already caused by the bf16 STATE (fp32-state CPU logits vs exact on bf16 state): logits rel 3.05e-05, coefficients max |d| 2.71e-04 rms 1.90e-05
+   weights as 1 bf16 part : logits rel 3.55e-05, coefficients max |d| 2.65e-04 rms 1.31e-05
+   weights as 2 bf16 parts: logits rel 4.78e-08, coefficients max |d| 2.41e-07 rms 2.15e-08

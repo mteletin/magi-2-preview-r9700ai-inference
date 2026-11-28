@@ -1,0 +1,16 @@
+20.attention.linear_qkv                  M= 4096 N= 9216 K= 3072 | rotq8  0.034 ms | gemm   1.286 ms ( 180.4 TOPS) | total   1.320 ms =  175.7 TOPS-eq
+  rotq8 vs fp32 reference: 4.798% of codes differ (all by 1: yes), max scale deviation 1.43e-03
+  gemm_i8 vs exact integer reference (32 rows): 0 mismatches of 294912;  end-to-end vs fp32 truth: rel 0.874%
+20.attention.linear_qkv                  M=32768 N= 9216 K= 3072 | rotq8  0.510 ms | gemm  10.617 ms ( 174.8 TOPS) | total  11.127 ms =  166.7 TOPS-eq
+20.attention.linear_proj                 M= 4096 N= 3072 K= 3072 | rotq8  0.053 ms | gemm   0.397 ms ( 194.9 TOPS) | total   0.450 ms =  172.0 TOPS-eq
+  rotq8 vs fp32 reference: 4.798% of codes differ (all by 1: yes), max scale deviation 1.43e-03
+  gemm_i8 vs exact integer reference (32 rows): 0 mismatches of 98304;  end-to-end vs fp32 truth: rel 0.885%
+20.attention.linear_proj                 M=32768 N= 3072 K= 3072 | rotq8  0.515 ms | gemm   4.099 ms ( 150.9 TOPS) | total   4.614 ms =  134.0 TOPS-eq
+20.mlp.shared_expert_fc1                 M= 4096 N= 2560 K= 3072 | rotq8  0.043 ms | gemm   0.333 ms ( 193.6 TOPS) | total   0.376 ms =  171.5 TOPS-eq
+  rotq8 vs fp32 reference: 4.798% of codes differ (all by 1: yes), max scale deviation 1.43e-03
+  gemm_i8 vs exact integer reference (32 rows): 0 mismatches of 81920;  end-to-end vs fp32 truth: rel 0.886%
+20.mlp.shared_expert_fc1                 M=32768 N= 2560 K= 3072 | rotq8  0.509 ms | gemm   3.012 ms ( 171.1 TOPS) | total   3.522 ms =  146.3 TOPS-eq
+0.mlp.down_proj.0                        M= 4096 N= 3072 K= 8192 | rotq8  0.191 ms | gemm   1.120 ms ( 184.0 TOPS) | total   1.311 ms =  157.2 TOPS-eq
+  rotq8 vs fp32 reference: 4.431% of codes differ (all by 1: yes), max scale deviation 1.23e-03
+  gemm_i8 vs exact integer reference (32 rows): 0 mismatches of 98304;  end-to-end vs fp32 truth: rel 0.927%
+0.mlp.down_proj.0                        M=32768 N= 3072 K= 8192 | rotq8  1.344 ms | gemm   9.426 ms ( 175.0 TOPS) | total  10.770 ms =  153.1 TOPS-eq

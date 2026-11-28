@@ -1,0 +1,11 @@
+torch 2.9.1+rocm7.2.4.git39497456 threads 24 mkldnn True
+ 1024 x  3072 x  3072  torch._int_mm   1712.9 ms      11.3 GOPS  unchecked
+                       fp32 matmul       15.8 ms    1223.1 GFLOPS
+ 1024 x  1280 x   256  torch._int_mm     24.8 ms      27.1 GOPS  bit-exact
+                       fp32 matmul        0.7 ms     936.2 GFLOPS
+ 1024 x   256 x  1280  torch._int_mm     24.0 ms      27.9 GOPS  bit-exact
+                       fp32 matmul        0.8 ms     874.6 GFLOPS
+ 4096 x  1280 x   256  torch._int_mm     96.6 ms      27.8 GOPS  bit-exact
+                       fp32 matmul        2.9 ms     938.0 GFLOPS
+ 2048 x  9216 x  3072  torch._int_mm  15715.6 ms       7.4 GOPS  unchecked
+                       fp32 matmul      111.0 ms    1044.5 GFLOPS

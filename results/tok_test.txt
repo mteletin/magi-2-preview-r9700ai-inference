@@ -1,0 +1,1 @@
+load 0.28 s; 8089 cases, 245086 tokens in 0.073 s; id mismatches 0; figure-index cases 14, mismatches 0

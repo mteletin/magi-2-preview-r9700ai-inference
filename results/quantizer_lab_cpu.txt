@@ -1,0 +1,35 @@
+eval tensors: 30 (training: 1 expert, not in eval)
+method                                bpw | experts%   dense% |     all%
+w4 RTN sym g16                      5.000 |    8.517    8.521 |    8.517
+w4 RTN asym g16                     5.250 |    6.947    6.952 |    6.947
+w4 clip sym g16                     5.000 |    7.553    7.557 |    7.554
+w4 clip asym g16                    5.250 |    6.737    6.741 |    6.737
+w4 codebook(learned) g16            5.000 |    7.767    7.766 |    7.767
+w4 RTN sym g32                      4.500 |    9.699    9.698 |    9.699
+w4 RTN asym g32                     4.625 |    8.070    8.077 |    8.071
+w4 clip sym g32                     4.500 |    8.615    8.617 |    8.615
+w4 clip asym g32                    4.625 |    7.793    7.800 |    7.794
+w4 codebook(learned) g32            4.500 |    8.439    8.438 |    8.439
+   learned 4-bit levels (g32, units of refined scale): -2.560 -1.967 -1.551 -1.210 -0.906 -0.626 -0.365 -0.113 0.132 0.378 0.633 0.905 1.201 1.540 1.954 2.538 
+w4 RTN sym g64                      4.250 |   10.753   10.757 |   10.754
+w4 RTN asym g64                     4.312 |    9.096    9.102 |    9.096
+w4 clip sym g64                     4.250 |    9.461    9.465 |    9.462
+w4 clip asym g64                    4.312 |    8.717    8.723 |    8.717
+w4 codebook(learned) g64            4.250 |    8.947    8.944 |    8.946
+w4 RTN sym g128                     4.125 |   11.721   11.720 |   11.721
+w4 RTN asym g128                    4.156 |   10.043   10.050 |   10.043
+w4 clip sym g128                    4.125 |   10.077   10.083 |   10.077
+w4 clip asym g128                   4.156 |    9.490    9.496 |    9.490
+w4 codebook(learned) g128           4.125 |    9.288    9.281 |    9.288
+w3 RTN sym g32                      3.500 |   22.636   22.633 |   22.635
+w3 codebook(learned) g32            3.500 |   16.703   16.699 |   16.703
+w3 RTN sym g64                      3.250 |   25.092   25.106 |   25.093
+w3 codebook(learned) g64            3.250 |   17.519   17.526 |   17.520
+w5 RTN sym g32                      5.500 |    4.526    4.529 |    4.526
+w5 codebook(learned) g32            5.500 |    4.243    4.245 |    4.243
+w5 RTN sym g64                      5.250 |    5.018    5.023 |    5.019
+w5 codebook(learned) g64            5.250 |    4.537    4.535 |    4.537
+w6 RTN sym g32                      6.500 |    2.190    2.193 |    2.190
+w6 codebook(learned) g32            6.500 |    2.154    2.157 |    2.155
+w6 RTN sym g64                      6.250 |    2.427    2.428 |    2.427
+w6 codebook(learned) g64            6.250 |    2.376    2.377 |    2.376

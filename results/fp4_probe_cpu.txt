@@ -1,0 +1,5 @@
+NVFP4-style: E2M1, blocks of 16, scale = absmax/6           4.50 bpw   weight error  9.42%
+NVFP4-style, MSE-refined block scale                        4.50 bpw   weight error  8.58%
+MXFP4-style: E2M1, blocks of 32, power-of-two scale         4.25 bpw   weight error 11.73%
+INT4 uniform, blocks of 16, absmax (for comparison)         4.50 bpw   weight error  8.52%
+16-level optimal table (comfy-kitchen W4A8), blocks of 16   4.50 bpw   weight error  7.27%

@@ -1,0 +1,122 @@
+[
+ {
+  "id": "sp_en_barista",
+  "cat": "speech_en",
+  "text": "A barista in a sunlit cafe steams milk, pours latte art into a white cup and slides it across the wooden counter. She smiles and says: \"Here you go, enjoy.\" Espresso machine hiss, cups clinking, soft cafe chatter."
+ },
+ {
+  "id": "sp_en_news",
+  "cat": "speech_en",
+  "text": "A news anchor in a dark suit sits at a studio desk and looks into the camera. He says clearly: \"Good evening. Tonight, heavy snow closed several mountain roads.\" Quiet studio room tone, no music."
+ },
+ {
+  "id": "sp_en_kids",
+  "cat": "speech_en",
+  "text": "Two children sit on a porch step at dusk. The girl whispers to her brother: \"Did you hear that? Something is in the garden.\" Crickets chirping, a distant dog barking, leaves rustling."
+ },
+ {
+  "id": "sp_en_phone",
+  "cat": "speech_en",
+  "text": "A man walks along a busy sidewalk holding a phone to his ear, slightly out of breath. He says: \"I'm five minutes away, don't start without me.\" Traffic noise, footsteps, a bus braking nearby."
+ },
+ {
+  "id": "sp_en_two_people",
+  "cat": "speech_en",
+  "text": "A man and a woman sit across from each other at a kitchen table with coffee mugs. He asks: \"Did you sleep at all?\" She shakes her head and answers: \"Not really, the storm kept me up.\" Quiet kitchen, a refrigerator hum, a spoon tapping a mug."
+ },
+ {
+  "id": "sp_en_outdoor_calm",
+  "cat": "speech_en",
+  "text": "An old farmer leans on a wooden fence in a golden wheat field at sunset and says slowly and calmly: \"We'll start the harvest on Monday, if the weather holds.\" Wind in the wheat, distant birds, a tractor far away."
+ },
+ {
+  "id": "sp_en_shout",
+  "cat": "speech_en",
+  "text": "On a windy construction site a foreman in a yellow helmet cups his hands and shouts over the noise: \"Hold it there! Bring it down slowly!\" Jackhammer in the background, a crane motor whirring, wind gusts."
+ },
+ {
+  "id": "mu_guitar_voice",
+  "cat": "music",
+  "text": "A young woman sits on a bed by a window and plays an acoustic guitar, singing softly a slow folk melody. Warm guitar strumming, gentle female voice, faint rain on the window."
+ },
+ {
+  "id": "mu_piano",
+  "cat": "music",
+  "text": "Close-up of hands playing a grand piano in an empty concert hall, the camera slowly circling. A calm classical piano piece with sustained chords and natural hall reverb."
+ },
+ {
+  "id": "mu_drums",
+  "cat": "music",
+  "text": "A drummer in a small rehearsal room plays an energetic rock beat, sticks blurring, cymbals shimmering under a single warm light. Punchy kick drum, crisp snare, crashing cymbals."
+ },
+ {
+  "id": "mu_violin_street",
+  "cat": "music",
+  "text": "A street violinist plays a fast lively tune under an arch while people pass by, an open violin case at her feet. Bright violin melody, footsteps and murmurs of passersby."
+ },
+ {
+  "id": "amb_rain_thunder",
+  "cat": "ambience",
+  "text": "Heavy rain falls on a dark city street at night, neon reflections ripple in puddles, a lightning flash lights the sky. Rain pattering, water gushing from a gutter, a deep rolling thunder."
+ },
+ {
+  "id": "amb_ocean",
+  "cat": "ambience",
+  "text": "Waves roll onto a rocky shore at sunrise, foam spreading over dark stones, seagulls gliding overhead. Crashing waves, hissing foam, seagulls calling."
+ },
+ {
+  "id": "amb_forest",
+  "cat": "ambience",
+  "text": "A slow dolly shot through a green forest with a small stream between mossy rocks, sunbeams through the leaves. Birdsong, flowing water, a gentle breeze in the trees."
+ },
+ {
+  "id": "urb_train",
+  "cat": "urban",
+  "text": "A commuter train pulls into an underground station, doors open and passengers step out onto the platform. Train brakes screeching, a chime, doors sliding open, an announcement echo."
+ },
+ {
+  "id": "urb_workshop",
+  "cat": "urban",
+  "text": "A carpenter in a dusty workshop cuts a plank with a circular saw, then sands the edge by hand. Loud saw whine, wood cracking, rhythmic sanding."
+ },
+ {
+  "id": "urb_traffic",
+  "cat": "urban",
+  "text": "A busy intersection at rush hour seen from above, cars and scooters crossing as the lights change. Engines, car horns, a scooter buzzing past, a pedestrian crossing beeper."
+ },
+ {
+  "id": "ani_dog",
+  "cat": "animals",
+  "text": "A golden retriever runs across a lawn, picks up a red ball and barks twice at the camera, tail wagging. Two loud barks, panting, grass rustling."
+ },
+ {
+  "id": "ani_horse",
+  "cat": "animals",
+  "text": "A brown horse gallops along a dirt track in a fenced paddock, mane flying, then slows and snorts. Galloping hooves, heavy breathing, a snort and a short whinny."
+ },
+ {
+  "id": "fx_glass",
+  "cat": "foley",
+  "text": "In slow motion a wine glass falls from a kitchen table and shatters on a tiled floor. A sharp glass shatter, shards scattering and tinkling across the tiles."
+ },
+ {
+  "id": "fx_footsteps_door",
+  "cat": "foley",
+  "text": "A woman in boots walks down a long wooden hallway toward the camera and closes a heavy door behind her. Hollow footsteps on wooden floorboards, a door creaking and a firm slam."
+ },
+ {
+  "id": "quiet_library",
+  "cat": "quiet",
+  "text": "An old library with tall shelves, a student turns pages of a large book at a reading table under a green lamp. Near silence, soft page turns, a faint clock ticking."
+ },
+ {
+  "id": "quiet_snow",
+  "cat": "quiet",
+  "text": "Snow falls slowly on a quiet mountain cabin at night, warm light in the window, smoke rising from the chimney. Very quiet wind, a soft crackle of a fireplace inside."
+ },
+ {
+  "id": "crowd_stadium",
+  "cat": "crowd",
+  "text": "A football player scores a goal in a packed stadium at night and runs to the corner with arms raised. A huge crowd roar, cheering and whistles, a stadium horn."
+ }
+]

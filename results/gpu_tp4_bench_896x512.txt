@@ -1,0 +1,28 @@
+896x512 10.0 s: 57344 video tokens, audio 250, text 57 (cond) / 429 (uncond)
+4 ranks built in 20.5 s, 6.92 GB resident each
+expert cache (env TP4_CACHE=1, TP4_PIN=1; off by default: no gain once uploads run on a non-blocking stream) set up in 0.0 s; expert cache: 0 of 36 MoE layers stay on the cards (2.5 GB reserve per card)
+  GPU 0: 14.8 GB in use  GPU 1: 14.8 GB in use  GPU 2: 14.8 GB in use  GPU 3: 14.8 GB in use
+cond forward 0 alone: 19.13 s wall (video output rms 1.0373)
+cond forward 1 alone: 5.42 s wall (video output rms 1.0373)
+uncond forward 0 alone: 6.06 s wall (video output rms 1.0357)
+uncond forward 1 alone: 5.54 s wall (video output rms 1.0357)
+cond + uncond interleaved, pass 0: 9.00 s wall for the pair = one sampler step (video output rms 1.0373 / 1.0357)
+cond + uncond interleaved, pass 1: 9.03 s wall for the pair = one sampler step (video output rms 1.0373 / 1.0357)
+cond + uncond interleaved, pass 2: 9.04 s wall for the pair = one sampler step (video output rms 1.0373 / 1.0357)
+stage timers, one cond forward alone, ms per rank (every stage is drained before and after, so exchanges include waiting for the slowest rank):
+  mHC step                                 180.3     181.3     179.0     178.1
+  branch input + quantise                   78.0      78.2      78.1      80.2
+  exchange: branch-input codes             454.4     456.7     465.3     434.8
+  QKV (own heads)                          191.7     193.8     188.8     200.2
+  attention (own heads)                   2646.9    2536.6    2471.1    2404.5
+  exchange: attention rows                 264.9     374.5     447.0     505.7
+  gate + output projection                  73.1      67.1      66.4      79.1
+  dense MLP                                 54.2      51.7      50.4      51.1
+  split                                     59.1      55.5      54.0      64.5
+  exchange: expert inputs                  282.1     290.6     291.6     270.4
+  expert weights (wait)                   1742.4    1742.4    1741.6    1740.7
+  routing + experts (own heads)            714.5     707.7     694.0     705.0
+  exchange: expert rows                    275.0     282.8     298.3     288.9
+  merge + shared + modality experts        211.4     208.2     202.6     221.2
+  post-adapter                               3.8       3.8       3.8       4.0
+  TOTAL                                   7231.7    7231.0    7232.2    7228.4

@@ -1,0 +1,8 @@
+L20 xn_attn  K= 3072 input quant err % | row: v 0.850 a 0.848 t 0.852 | group: v 0.695 a 0.699 t 0.697 | group-rms spread max/min: median 1.2, p95 1.2
+L20 att      K= 3072 input quant err % | row: v 1.377 a 1.288 t 1.373 | group: v 0.678 a 0.664 t 0.700 | group-rms spread max/min: median 16.0, p95 41.3
+L20 xn_mlp   K= 3072 input quant err % | row: v 0.852 a 0.866 t 0.847 | group: v 0.696 a 0.698 t 0.696 | group-rms spread max/min: median 1.2, p95 1.2
+L20 moe_out  K= 3072 input quant err % | row: v 1.548 a 1.399 t 1.274 | group: v 0.707 a 0.697 t 0.705 | group-rms spread max/min: median 4.5, p95 8.7
+L00 xn_attn  K= 3072 input quant err % | row: v 0.935 a 0.918 t 0.851 | group: v 0.694 a 0.691 t 0.699 | group-rms spread max/min: median 1.5, p95 1.7
+L00 att      K= 3072 input quant err % | row: v 1.386 a 1.507 t 1.024 | group: v 0.680 a 0.624 t 0.671 | group-rms spread max/min: median 10.1, p95 28.9
+L00 xn_mlp   K= 3072 input quant err % | row: v 1.233 a 1.263 t 0.863 | group: v 0.684 a 0.695 t 0.696 | group-rms spread max/min: median 2.3, p95 2.8
+L00 act      K= 8192 input quant err % | row: v 0.928 a 0.823 t 1.058 | group: v 0.685 a 0.635 t 0.519 | group-rms spread max/min: median 1.5, p95 1.7

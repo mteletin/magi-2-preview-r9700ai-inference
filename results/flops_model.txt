@@ -1,0 +1,76 @@
+MACs/token/layer: {'attn_lin': '37.7M', 'routed': '70.8M', 'shared': '23.6M', 'splitmerge': '18.9M', 'dense_mlp': '75.5M'}
+
+### 272p: 448x256, 125 frames -> S=15098 tokens; 290 TFLOP / step / forward
+  attn_linear                    45.6 TFLOP   15.7%
+  routed_experts                 76.9 TFLOP   26.5%
+  shared+modality_shared         25.6 TFLOP    8.8%
+  split/merge                    20.5 TFLOP    7.1%
+  dense_mlp(4 layers)             9.1 TFLOP    3.1%
+  attention_QK                   56.0 TFLOP   19.3%
+  attention_PV                   56.0 TFLOP   19.3%
+  relative step time (as-coded = 1.00):
+   INT8 rate 2.0x BF16:
+     experts=bf16_hilo attention=bf16         ->  1.00
+     experts=bf16_hilo attention=sageint8_qk  ->  0.91
+     experts=bf16      attention=bf16         ->  0.76
+     experts=bf16      attention=sageint8_qk  ->  0.67
+     experts=int8      attention=bf16         ->  0.64
+     experts=int8      attention=sageint8_qk  ->  0.55
+   INT8 rate 1.5x BF16:
+     experts=bf16_hilo attention=bf16         ->  1.00
+     experts=bf16_hilo attention=sageint8_qk  ->  0.94
+     experts=bf16      attention=bf16         ->  0.77
+     experts=bf16      attention=sageint8_qk  ->  0.71
+     experts=int8      attention=bf16         ->  0.69
+     experts=int8      attention=sageint8_qk  ->  0.64
+  (note: if dense linears were NOT really W8A8 they'd cost 2x more than shown)
+
+### 480p: 640x480, 125 frames -> S=39162 tokens; 1215 TFLOP / step / forward
+  attn_linear                   118.3 TFLOP    9.7%
+  routed_experts                199.6 TFLOP   16.4%
+  shared+modality_shared         66.5 TFLOP    5.5%
+  split/merge                    53.2 TFLOP    4.4%
+  dense_mlp(4 layers)            23.7 TFLOP    1.9%
+  attention_QK                  376.9 TFLOP   31.0%
+  attention_PV                  376.9 TFLOP   31.0%
+  relative step time (as-coded = 1.00):
+   INT8 rate 2.0x BF16:
+     experts=bf16_hilo attention=bf16         ->  1.00
+     experts=bf16_hilo attention=sageint8_qk  ->  0.85
+     experts=bf16      attention=bf16         ->  0.84
+     experts=bf16      attention=sageint8_qk  ->  0.70
+     experts=int8      attention=bf16         ->  0.77
+     experts=int8      attention=sageint8_qk  ->  0.62
+   INT8 rate 1.5x BF16:
+     experts=bf16_hilo attention=bf16         ->  1.00
+     experts=bf16_hilo attention=sageint8_qk  ->  0.91
+     experts=bf16      attention=bf16         ->  0.85
+     experts=bf16      attention=sageint8_qk  ->  0.76
+     experts=int8      attention=bf16         ->  0.80
+     experts=int8      attention=sageint8_qk  ->  0.70
+  (note: if dense linears were NOT really W8A8 they'd cost 2x more than shown)
+
+### 720p: 1280x720, 125 frames -> S=115962 tokens; 7975 TFLOP / step / forward
+  attn_linear                   350.2 TFLOP    4.4%
+  routed_experts                591.0 TFLOP    7.4%
+  shared+modality_shared        197.0 TFLOP    2.5%
+  split/merge                   157.6 TFLOP    2.0%
+  dense_mlp(4 layers)            70.0 TFLOP    0.9%
+  attention_QK                 3304.8 TFLOP   41.4%
+  attention_PV                 3304.8 TFLOP   41.4%
+  relative step time (as-coded = 1.00):
+   INT8 rate 2.0x BF16:
+     experts=bf16_hilo attention=bf16         ->  1.00
+     experts=bf16_hilo attention=sageint8_qk  ->  0.80
+     experts=bf16      attention=bf16         ->  0.93
+     experts=bf16      attention=sageint8_qk  ->  0.73
+     experts=int8      attention=bf16         ->  0.89
+     experts=int8      attention=sageint8_qk  ->  0.69
+   INT8 rate 1.5x BF16:
+     experts=bf16_hilo attention=bf16         ->  1.00
+     experts=bf16_hilo attention=sageint8_qk  ->  0.87
+     experts=bf16      attention=bf16         ->  0.93
+     experts=bf16      attention=sageint8_qk  ->  0.80
+     experts=int8      attention=bf16         ->  0.91
+     experts=int8      attention=sageint8_qk  ->  0.77
+  (note: if dense linears were NOT really W8A8 they'd cost 2x more than shown)

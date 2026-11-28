@@ -1,0 +1,17 @@
+1) Accumulation over denoising steps (Euler view: x_next = x + dsigma * v):
+   final error = sum_i dsigma_i * e_i.  Systematic part b -> b * sum|dsigma| ; independent part r -> r * sqrt(sum dsigma^2)
+   steps 100: sum|dsigma| = 1.000  sqrt(sum dsigma^2) = 0.165  -> independent error attenuated   6.1x relative to systematic
+   steps  50: sum|dsigma| = 1.000  sqrt(sum dsigma^2) = 0.233  -> independent error attenuated   4.3x relative to systematic
+   steps  25: sum|dsigma| = 1.000  sqrt(sum dsigma^2) = 0.328  -> independent error attenuated   3.1x relative to systematic
+   steps  16: sum|dsigma| = 1.000  sqrt(sum dsigma^2) = 0.406  -> independent error attenuated   2.5x relative to systematic
+   steps   8: sum|dsigma| = 1.000  sqrt(sum dsigma^2) = 0.557  -> independent error attenuated   1.8x relative to systematic
+   largest step dsigma = 0.0660 (at sigma 0.066), smallest 0.00144; first 10 steps cover sigma 0.999->0.984
+
+2) CFG amplification of per-forward error e (rms sigma, correlation rho between cond and uncond errors):
+   e_guided = e_u + s (e_c - e_u);  rms = sigma * sqrt((1-s)^2 + s^2 - 2 s (s-1)... ) computed exactly below
+   rho:       0.00   0.50   0.80   0.90   0.95   0.99   1.00
+   s = 5:     6.40   4.58   3.00   2.24   1.73   1.18   1.00   (x amplification of per-forward rms error)
+   s = 7:     9.22   6.56   4.22   3.07   2.28   1.36   1.00   (x amplification of per-forward rms error)
+
+3) Layer stacking within one forward (residual stream, 40 layers): systematic aligned errors add ~linearly (x40),
+   independent ones in quadrature (x6.3); both weighted by each branch's share of the stream norm (unmeasured).

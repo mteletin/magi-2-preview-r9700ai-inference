@@ -1,0 +1,25 @@
+config,act_mode,weight_err_experts,weight_err_dense,out_err_experts,out_err_dense
+W8A16 (fork experts, ref),gauss,0.0000,0.0000,0.0000,0.0000
+W8A16 (fork experts, ref),gauss+outliers,0.0000,0.0000,0.0000,0.0000
+W8A8,gauss,0.0000,0.0000,0.7271,0.8504
+W8A8,gauss+outliers,0.0000,0.0000,0.5489,0.8788
+W6A8 g16,gauss,2.0620,2.1084,2.1835,2.2805
+W6A8 g16,gauss+outliers,2.0620,2.1084,2.1186,2.2892
+W5A8 g16,gauss,4.0454,4.0477,4.1139,4.1260
+W5A8 g16,gauss+outliers,4.0454,4.0477,4.0408,4.1784
+W4A8 g16 (kitchen default),gauss,7.2677,7.3115,7.3034,7.3556
+W4A8 g16 (kitchen default),gauss+outliers,7.2677,7.3115,7.1827,7.3142
+W4A8 g32,gauss,8.0718,8.1193,8.1115,8.1850
+W4A8 g32,gauss+outliers,8.0718,8.1193,8.0262,8.1305
+W4A8 g64,gauss,8.7766,8.8161,8.7934,8.8573
+W4A8 g64,gauss+outliers,8.7766,8.8161,8.7439,8.8839
+W3A8 g16,gauss,14.9438,14.9374,14.9708,14.9318
+W3A8 g16,gauss+outliers,14.9438,14.9374,14.7641,15.0346
+W6A16 g16,gauss,2.0620,2.1084,2.0623,2.1060
+W6A16 g16,gauss+outliers,2.0620,2.1084,2.0594,2.1287
+W4A16 g16,gauss,7.2677,7.3115,7.2713,7.3184
+W4A16 g16,gauss+outliers,7.2677,7.3115,7.1867,7.2865
+W4A4 (kitchen: act per-row),gauss,10.7488,10.7574,17.1357,18.8960
+W4A4 (kitchen: act per-row),gauss+outliers,10.7488,10.7574,14.6791,19.3913
+W4A4 act g64 (hypothetical),gauss,10.7488,10.7574,15.2641,15.2640
+W4A4 act g64 (hypothetical),gauss+outliers,10.7488,10.7574,13.4341,13.6468

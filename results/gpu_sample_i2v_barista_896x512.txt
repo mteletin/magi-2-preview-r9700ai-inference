@@ -1,0 +1,121 @@
+1 reference image(s): 1792 extra video rows
+GPU engine  896x512 10.00s -> latent T=32 H=32 W=56 (57344 video tokens), audio 250, text cond 61 / neg 429; steps 100 seed 42 cfg v5.0 a7.0
+TP4 engine ready 21.8 s (6.92 GB resident per card), GPUs 0,1,2,3
+step   1/100 sigma 0.99986  21.5 s
+step   2/100 sigma 0.99842  10.0 s
+step   3/100 sigma 0.99695  10.1 s
+step   4/100 sigma 0.99546  10.1 s
+step   5/100 sigma 0.99394  10.1 s
+step   6/100 sigma 0.99239  10.1 s
+step   7/100 sigma 0.99081  10.1 s
+step   8/100 sigma 0.98921  10.1 s
+step   9/100 sigma 0.98758  10.1 s
+step  10/100 sigma 0.98592  10.1 s
+step  11/100 sigma 0.98422  10.1 s
+step  12/100 sigma 0.98249  10.1 s
+step  13/100 sigma 0.98074  10.1 s
+step  14/100 sigma 0.97894  10.1 s
+step  15/100 sigma 0.97711  10.1 s
+step  16/100 sigma 0.97525  10.1 s
+step  17/100 sigma 0.97335  10.1 s
+step  18/100 sigma 0.97141  10.1 s
+step  19/100 sigma 0.96943  10.1 s
+step  20/100 sigma 0.96741  10.1 s
+step  21/100 sigma 0.96535  10.1 s
+step  22/100 sigma 0.96325  10.1 s
+step  23/100 sigma 0.96110  10.1 s
+step  24/100 sigma 0.95890  10.1 s
+step  25/100 sigma 0.95666  10.1 s
+step  26/100 sigma 0.95437  10.1 s
+step  27/100 sigma 0.95203  10.1 s
+step  28/100 sigma 0.94964  10.1 s
+step  29/100 sigma 0.94719  10.1 s
+step  30/100 sigma 0.94469  10.1 s
+step  31/100 sigma 0.94213  10.1 s
+step  32/100 sigma 0.93951  10.1 s
+step  33/100 sigma 0.93682  10.1 s
+step  34/100 sigma 0.93408  10.1 s
+step  35/100 sigma 0.93126  10.1 s
+step  36/100 sigma 0.92838  10.1 s
+step  37/100 sigma 0.92543  10.2 s
+step  38/100 sigma 0.92240  10.2 s
+step  39/100 sigma 0.91930  10.2 s
+step  40/100 sigma 0.91611  10.2 s
+step  41/100 sigma 0.91284  10.2 s
+step  42/100 sigma 0.90949  10.2 s
+step  43/100 sigma 0.90605  10.2 s
+step  44/100 sigma 0.90251  10.2 s
+step  45/100 sigma 0.89888  10.2 s
+step  46/100 sigma 0.89514  10.2 s
+step  47/100 sigma 0.89130  10.2 s
+step  48/100 sigma 0.88735  10.2 s
+step  49/100 sigma 0.88328  10.2 s
+step  50/100 sigma 0.87909  10.2 s
+step  51/100 sigma 0.87478  10.2 s
+step  52/100 sigma 0.87034  10.2 s
+step  53/100 sigma 0.86576  10.2 s
+step  54/100 sigma 0.86103  10.2 s
+step  55/100 sigma 0.85616  10.2 s
+step  56/100 sigma 0.85112  10.2 s
+step  57/100 sigma 0.84592  10.2 s
+step  58/100 sigma 0.84055  10.2 s
+step  59/100 sigma 0.83499  10.2 s
+step  60/100 sigma 0.82924  10.2 s
+step  61/100 sigma 0.82329  10.2 s
+step  62/100 sigma 0.81712  10.2 s
+step  63/100 sigma 0.81073  10.2 s
+step  64/100 sigma 0.80410  10.2 s
+step  65/100 sigma 0.79722  10.2 s
+step  66/100 sigma 0.79007  10.2 s
+step  67/100 sigma 0.78264  10.2 s
+step  68/100 sigma 0.77491  10.2 s
+step  69/100 sigma 0.76686  10.2 s
+step  70/100 sigma 0.75848  10.2 s
+step  71/100 sigma 0.74973  10.2 s
+step  72/100 sigma 0.74061  10.2 s
+step  73/100 sigma 0.73107  10.2 s
+step  74/100 sigma 0.72110  10.2 s
+step  75/100 sigma 0.71066  10.2 s
+step  76/100 sigma 0.69972  10.2 s
+step  77/100 sigma 0.68824  10.2 s
+step  78/100 sigma 0.67619  10.2 s
+step  79/100 sigma 0.66351  10.2 s
+step  80/100 sigma 0.65015  10.2 s
+step  81/100 sigma 0.63607  10.2 s
+step  82/100 sigma 0.62120  10.2 s
+step  83/100 sigma 0.60548  10.2 s
+step  84/100 sigma 0.58882  10.2 s
+step  85/100 sigma 0.57114  10.2 s
+step  86/100 sigma 0.55234  10.2 s
+step  87/100 sigma 0.53232  10.2 s
+step  88/100 sigma 0.51095  10.2 s
+step  89/100 sigma 0.48809  10.2 s
+step  90/100 sigma 0.46358  10.2 s
+step  91/100 sigma 0.43723  10.2 s
+step  92/100 sigma 0.40883  10.2 s
+step  93/100 sigma 0.37812  10.2 s
+step  94/100 sigma 0.34483  10.2 s
+step  95/100 sigma 0.30860  10.2 s
+step  96/100 sigma 0.26902  10.2 s
+step  97/100 sigma 0.22562  10.2 s
+step  98/100 sigma 0.17782  10.2 s
+step  99/100 sigma 0.12489  10.2 s
+step 100/100 sigma 0.06598  10.2 s
+saved /root/magi2/runs/i2v_barista_896x512_100steps.safetensors  sampling 1027.6 s (10.28 s per step), total 17.5 min
+exit 0
+[32m[INFO][0m Set: torch.backends.cudnn.enabled = False for better AMD performance.
+/src/fork/comfy/model_management.py:626: UserWarning: PYTORCH_CUDA_ALLOC_CONF is deprecated, use PYTORCH_ALLOC_CONF instead (Triggered internally at /pytorch/c10/core/AllocatorConfig.cpp:28.)
+  q = torch.zeros((1, 1, 8, 64), dtype=torch.float16, device=device)
+[32m[INFO][0m Set vram state to: NORMAL_VRAM
+[32m[INFO][0m Enabled pinned memory: ceiling 92160 MB of 102400 MB effective memory limit, reserve 10240 MB, 101816 MB available now
+[32m[INFO][0m model dtype torch.float16, manual cast: None
+[32m[INFO][0m Model storage policy: fast_disk=True paths=['/root/huggingface_cache/hub/models--Comfy-Org--stable-audio-open-1.0/blobs/7b20458a071231aaf32613b6fbc7945f28f34dbba4f295bb49bad56f5f66b57e']
+[32m[INFO][0m Model storage policy: fast_disk=True paths=['/root/huggingface_cache/hub/models--Comfy-Org--stable-audio-open-1.0/blobs/7b20458a071231aaf32613b6fbc7945f28f34dbba4f295bb49bad56f5f66b57e']
+[32m[INFO][0m Model storage policy: fast_disk=True paths=['/root/huggingface_cache/hub/models--Comfy-Org--stable-audio-open-1.0/blobs/7b20458a071231aaf32613b6fbc7945f28f34dbba4f295bb49bad56f5f66b57e']
+audio: 10.00s x 2 ch, peak 0.617, rms 0.0398  (2.9s) -> /runs/i2v_barista_896x512_100steps.wav
+[32m[INFO][0m Model storage policy: fast_disk=True paths=['/root/huggingface_cache/hub/models--appmana--MAGI-2-preview-int8/blobs/d26e40856d317c780a35e55bd03dbe95665414a8e11e75f1a40d534431b1281c']
+[1m[33m[WARNING][0m Warning: Ran out of memory when regular VAE decoding, retrying with tiled VAE decoding.
+video: 125 frames 896x512 (15.1s)
+mp4 -> /runs/i2v_barista_896x512_100steps.mp4
+125 frames 896x512 -> /runs/i2v_barista_896x512_100steps_sheet.png
+alldone

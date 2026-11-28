@@ -1,0 +1,13 @@
+block.layers.2.attention.linear_proj N=3072  K=3072  M=128  outliers=0 x1    | w8a16 rel=1.20e-07 | w8a8 rel=0.0085 cos=0.999964  (0.3s)
+block.layers.2.attention.linear_proj N=3072  K=3072  M=128  outliers=8 x30   | w8a16 rel=1.18e-07 | w8a8 rel=0.0089 cos=0.999960  (0.2s)
+block.layers.20.mlp.shared_expert_fc1 N=2560  K=3072  M=128  outliers=0 x1    | w8a16 rel=1.20e-07 | w8a8 rel=0.0085 cos=0.999963  (0.2s)
+block.layers.20.mlp.shared_expert_fc1 N=2560  K=3072  M=128  outliers=8 x30   | w8a16 rel=1.18e-07 | w8a8 rel=0.0087 cos=0.999962  (0.2s)
+block.layers.20.attention.linear_qkv N=9216  K=3072  M=128  outliers=0 x1    | w8a16 rel=1.21e-07 | w8a8 rel=0.0085 cos=0.999964  (0.6s)
+block.layers.20.attention.linear_qkv N=9216  K=3072  M=128  outliers=8 x30   | w8a16 rel=1.18e-07 | w8a8 rel=0.0087 cos=0.999962  (0.5s)
+expert bank shape [3072,1280,256] scale numel=3932160 dtype=F32
+gate_proj expert 0                 N=1280  K=256   M=256  outliers=0 x1    | w8a16 rel=1.21e-07 | w8a8 rel=0.0070 cos=0.999976  (0.0s)
+gate_proj expert 0                 N=1280  K=256   M=256  outliers=4 x30   | w8a16 rel=1.20e-07 | w8a8 rel=0.0050 cos=0.999987  (0.0s)
+gate_proj expert 5                 N=1280  K=256   M=256  outliers=0 x1    | w8a16 rel=1.20e-07 | w8a8 rel=0.0069 cos=0.999976  (0.0s)
+gate_proj expert 5                 N=1280  K=256   M=256  outliers=4 x30   | w8a16 rel=1.15e-07 | w8a8 rel=0.0049 cos=0.999988  (0.0s)
+gate_proj expert 1500              N=1280  K=256   M=256  outliers=0 x1    | w8a16 rel=1.21e-07 | w8a8 rel=0.0069 cos=0.999976  (0.0s)
+gate_proj expert 1500              N=1280  K=256   M=256  outliers=4 x30   | w8a16 rel=1.20e-07 | w8a8 rel=0.0051 cos=0.999987  (0.0s)

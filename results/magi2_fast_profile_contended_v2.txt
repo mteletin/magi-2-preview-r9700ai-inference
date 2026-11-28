@@ -1,0 +1,12 @@
+fast vs oracle after layer 19: rel 3.372e-05
+fast vs oracle after layer 39: rel 6.344e-05
+fast vs oracle END-TO-END: video rel 3.377e-05  audio rel 1.973e-04   (fast forward 30.31s)
+realistic forward: 4915 tokens (video 4608, audio 250, text 57): 209.7s  (~70 TFLOP -> 333 GFLOPS effective); video rms 1.100 audio rms 1.067
+  mhc+connect                  5.3s
+  attn linears                32.7s
+  attn core                   31.4s
+  dense mlp (L0,1,38,39)       5.5s
+  moe dense linears           47.7s
+  moe routing                  9.8s
+  moe experts                 52.7s
+  misc                         0.0s

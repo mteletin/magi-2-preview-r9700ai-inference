@@ -1,0 +1,13 @@
+GPU engine  256x144 10.00s -> latent T=32 H=9 W=16 (4608 video tokens), audio 250, text cond 57 / neg 429; steps 10 seed 42 cfg v5.0 a7.0
+engine ready 10.5 s (6.92 GB resident)
+step   1/10 sigma 0.99986  21.4 s
+step   2/10 sigma 0.98422  10.4 s
+step   3/10 sigma 0.96535  10.4 s
+step   4/10 sigma 0.94213  10.9 s
+step   5/10 sigma 0.91284  10.4 s
+step   6/10 sigma 0.87478  10.4 s
+step   7/10 sigma 0.82329  10.4 s
+step   8/10 sigma 0.74973  17.7 s
+step   9/10 sigma 0.63607  10.2 s
+step  10/10 sigma 0.43723  10.1 s
+saved /root/magi2/runs/barista_256x144_10steps_gpu.safetensors  sampling 122.3 s (12.23 s per step), total 2.2 min

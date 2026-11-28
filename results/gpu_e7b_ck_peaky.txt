@@ -1,0 +1,2 @@
+ck int8_attention S=57651 qk_std=1.0: 67.8 ms  150.7 TOPS-eq  err 1.59%
+ck int8_attention S=57651 qk_std=3.0: 62.5 ms  163.2 TOPS-eq  err 4.04%

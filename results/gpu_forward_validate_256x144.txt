@@ -1,0 +1,81 @@
+256x144, 10.0 s: 4915 tokens (video 4608, audio 250, text 57)
+resident weights built and uploaded in 6.9 s: 6.92 GB on the device
+device memory in use after allocation: 17.4 GB of 34.2 GB
+(1) expert repack on the device vs host conversion: 0 mismatches of 5898240 bytes checked
+(2) each layer alone on the CPU reference's input state: error of the state after the layer, % (video | audio | text), and relative to the size of the layer's update
+  L00 dense    0.414 |   0.580 |   0.396    vs update   0.43 %       14.0 ms
+  L01 dense    0.651 |   0.516 |   0.458    vs update   0.83 %       13.8 ms
+  L02 MoE      1.522 |   0.405 |   0.319    vs update   2.59 %      436.9 ms
+  L03 MoE      1.337 |   0.411 |   0.339    vs update   1.89 %      436.8 ms
+  L04 MoE      2.036 |   0.668 |   0.295    vs update   3.34 %      436.1 ms
+  L05 MoE      1.656 |   4.069 |   0.451    vs update   2.63 %      426.3 ms
+  L06 MoE      1.596 |   0.389 |   0.397    vs update   1.71 %      421.4 ms
+  L07 MoE      1.301 |   0.386 |   0.341    vs update   1.38 %      387.1 ms
+  L08 MoE      1.456 |   2.125 |   0.385    vs update   1.91 %      370.5 ms
+  L09 MoE      2.220 |   0.485 |   0.465    vs update   2.61 %      359.0 ms
+  L10 MoE      2.719 |   0.604 |   0.598    vs update   3.02 %      361.4 ms
+  L11 MoE      3.386 |   0.616 |   0.607    vs update   4.37 %      395.9 ms
+  L12 MoE      1.883 |   0.420 |   0.370    vs update   2.30 %      403.8 ms
+  L13 MoE      1.053 |   0.725 |   0.660    vs update   1.28 %      373.8 ms
+  L14 MoE      1.237 |   0.838 |   0.474    vs update   1.44 %      395.8 ms
+  L15 MoE      1.017 |   0.903 |   0.400    vs update   0.94 %      378.8 ms
+  L16 MoE      1.032 |   1.310 |   0.542    vs update   1.24 %      394.4 ms
+  L17 MoE      1.006 |   1.522 |   0.496    vs update   1.10 %      376.2 ms
+  L18 MoE      1.337 |   1.412 |   0.477    vs update   1.82 %      363.7 ms
+  L19 MoE      1.469 |   1.693 |   0.754    vs update   1.48 %      381.6 ms
+  L20 MoE      1.322 |   1.067 |   0.579    vs update   1.29 %      364.1 ms
+  L21 MoE      2.376 |   1.198 |   0.475    vs update   2.28 %      391.9 ms
+  L22 MoE      3.485 |   0.982 |   0.542    vs update   2.99 %      381.4 ms
+  L23 MoE      3.946 |   1.048 |   0.589    vs update   4.13 %      398.3 ms
+  L24 MoE      4.157 |   0.826 |   0.553    vs update   4.33 %      430.4 ms
+  L25 MoE      4.018 |   1.546 |   0.611    vs update   3.10 %      429.3 ms
+  L26 MoE      3.101 |   1.936 |   0.549    vs update   2.54 %      405.1 ms
+  L27 MoE      2.611 |   1.238 |   0.406    vs update   1.68 %      413.7 ms
+  L28 MoE      3.020 |   1.358 |   0.429    vs update   3.85 %      419.3 ms
+  L29 MoE      2.774 |   1.144 |   0.528    vs update   3.09 %      405.8 ms
+  L30 MoE      2.717 |   0.797 |   0.531    vs update   3.32 %      403.8 ms
+  L31 MoE      2.744 |   0.684 |   0.543    vs update   2.33 %      396.9 ms
+  L32 MoE      2.391 |   0.866 |   0.534    vs update   1.72 %      404.9 ms
+  L33 MoE      2.501 |   0.678 |   0.665    vs update   4.37 %      399.9 ms
+  L34 MoE      1.425 |   0.400 |   0.660    vs update   1.52 %      374.9 ms
+  L35 MoE      1.156 |   0.471 |   0.710    vs update   2.18 %      370.3 ms
+  L36 MoE      1.034 |   0.349 |   0.602    vs update   2.08 %      361.8 ms
+  L37 MoE      0.652 |   0.603 |   0.653    vs update   2.38 %       19.9 ms
+  L38 dense    0.597 |   0.571 |   0.320    vs update   0.72 %       13.1 ms
+  L39 dense    0.712 |   0.256 |   0.191    vs update   0.68 %       14.2 ms
+  mean   1.927 |   0.952 |   0.497     worst   4.157 |   4.069 |   0.754
+(3) free-running forward on the GPU from the same latents: state error vs the CPU reference after each layer, % (video | audio | text)
+  after pre    0.155 |   0.161 |   0.166
+  after L0     0.414 |   0.577 |   0.398
+  after L1     0.780 |   0.738 |   0.589
+  after L2     1.948 |   0.827 |   0.642
+  after L3     2.637 |   0.936 |   0.699
+  after L7     3.763 |   2.840 |   0.973
+  after L11   11.077 |   1.436 |   1.591
+  after L15    7.860 |   1.924 |   1.590
+  after L19    9.042 |   3.696 |   1.977
+  after L23   25.197 |   3.957 |   2.219
+  after L27   39.175 |   7.544 |   2.471
+  after L31   51.090 |   6.438 |   3.428
+  after L35   22.275 |   3.835 |   4.450
+  after L36   21.309 |   3.218 |   4.823
+  after L37   12.985 |   2.775 |   5.341
+  after L38    8.967 |   2.362 |   5.489
+  after L39   29.623 |   0.491 |   5.489
+  model output (velocity) vs CPU reference:
+  video            rel err   1.668 %   cosine 0.99986
+  audio            rel err   0.829 %   cosine 0.99997
+  per forward (ms), synchronised stage timers:
+    pre-adapter                                     4.3    0.1%
+    mHC step (connect + logits + coef)             83.3    1.6%
+    branch input + quantise                        27.0    0.5%
+    gates + QKV                                    70.5    1.4%
+    attention (q/k/v prep + INT8 core)            104.1    2.1%
+    gate + output projection                       28.5    0.6%
+    dense MLP (up/gate + SwiGLU, down)             18.7    0.4%
+    expert upload + repack (blocking)            4290.3   84.8%
+    split                                          19.5    0.4%
+    routing + experts (12 heads)                  323.3    6.4%
+    merge + shared + modality experts              85.0    1.7%
+    post-adapter                                    2.1    0.0%
+    TOTAL                                        5056.5

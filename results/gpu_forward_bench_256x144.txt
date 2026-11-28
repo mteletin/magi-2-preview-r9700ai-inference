@@ -1,0 +1,20 @@
+256x144, 10.0 s: 4915 tokens (video 4608, audio 250, text 57)
+resident weights built and uploaded in 6.9 s: 6.92 GB on the device
+device memory in use after allocation: 14.3 GB of 34.2 GB
+forward 0: 13.25 s wall (video output rms 1.0931)
+forward 1: 5.03 s wall (video output rms 1.0931)
+  per forward (ms), synchronised stage timers:
+    pre-adapter                                     3.9    0.1%
+    mHC step (connect + logits + coef)             83.2    1.6%
+    branch input + quantise                        27.0    0.5%
+    gates + QKV                                    70.2    1.4%
+    attention (q/k/v prep + INT8 core)            103.8    2.1%
+    gate + output projection                       28.4    0.6%
+    dense MLP (up/gate + SwiGLU, down)             19.0    0.4%
+    expert upload (3.02 GB raw)                  3920.3   77.6%
+    expert repack on device                       369.0    7.3%
+    split                                          19.2    0.4%
+    routing + experts (12 heads)                  320.0    6.3%
+    merge + shared + modality experts              83.8    1.7%
+    post-adapter                                    2.0    0.0%
+    TOTAL                                        5049.6

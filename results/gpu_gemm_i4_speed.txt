@@ -1,0 +1,6 @@
+M=32768 N=3072 K=3072 weights: INT8 core 3.348 ms (184.7 TOPS) | INT4 core 1.808 ms (342.1 TOPS) | INT4 speedup 1.85x
+INT4 path vs host nibble reference: 0 mismatches of 8192
+M=32768 N=9216 K=3072 weights: INT8 core 10.487 ms (176.9 TOPS) | INT4 core 5.325 ms (348.5 TOPS) | INT4 speedup 1.97x
+INT4 path vs host nibble reference: 0 mismatches of 8192
+M=16384 N=3072 K=8192 weights: INT8 core 4.754 ms (173.5 TOPS) | INT4 core 2.330 ms (353.9 TOPS) | INT4 speedup 2.04x
+INT4 path vs host nibble reference: 0 mismatches of 8192

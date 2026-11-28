@@ -1,0 +1,961 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Liam Berry, Saad Rahim, Anshul Gupta, Evan Groenke" name="author" />
+<meta content="Explore what's new in ROCm 10.0, headlined by ROCm.AI, the ROCm CLI, AMD Skills, and Hyperloom, alongside the ROCm Core SDK and platform-wide improvements" lang="en" name="description" xml:lang="en" />
+<meta content="Release, ROCm, Software, Version, AI/ML, HPC, Data Science, Libraries, Compilers, Toolchains, Computer vision, MIOpen, Profiling, Developer tools, Debugging, Communication, Math, ROCm.AI, ROCm CLI, AMD Skills, Hyperloom, ROCm Core SDK, Agentic AI, Long Term Support" name="keywords" />
+<meta content="Developers" name="vertical" />
+<meta content="Developer Resources" name="amd_category" />
+<meta content="Blog" name="amd_asset_type" />
+<meta content="Ecosystem and Partners" name="amd_technical_blog_type" />
+<meta content="Instinct GPUs" name="amd_blog_hardware_platforms" />
+<meta content="ROCm Software" name="amd_blog_development_tools" />
+<meta content="AI Inference; AI Training; Computer Vision; Data Science; Deploying AI at Scale; Edge Computing; Generative AI" name="amd_blog_applications" />
+<meta content="Software &amp; Ecosystem; AI &amp; Intelligent Systems" name="amd_blog_topic_categories" />
+<meta content="Liam Berry; Saad Rahim; Anshul Gupta; Evan Groenke" name="amd_blog_authors" />
+<meta content="2026/8/27" name="amd_release_date" />
+<meta content="ROCm 10.0: A Decade of Open Compute, Built for the Age of Agentic AI" property="og:title" />
+<meta content="Explore what's new in ROCm 10.0, headlined by ROCm.AI, the ROCm CLI, AMD Skills, and Hyperloom, alongside the ROCm Core SDK and platform-wide improvements" property="og:description" />
+<meta content="article" property="og:type" />
+<meta content="https://rocm.blogs.amd.com/ecosystems-and-partners/rocm-x-blog/README.html" property="og:url" />
+<meta content="ROCm Blogs" property="og:site_name" />
+<meta content="en_US" property="og:locale" />
+<meta content="https://rocm.blogs.amd.com/_images/ecosystems-and-partners-rocm-x-blog-images-ROCm-X-Blog-Thumbnail.webp" property="og:image" />
+<meta content="2026/8/27" property="article:published_time" />
+<meta content="Liam Berry; Saad Rahim; Anshul Gupta; Evan Groenke" property="article:author" />
+<meta content="Release, ROCm, Software, Version, AI/ML, HPC, Data Science, Libraries, Compilers, Toolchains, Computer vision, MIOpen, Profiling, Developer tools, Debugging, Communication, Math, ROCm.AI, ROCm CLI, AMD Skills, Hyperloom, ROCm Core SDK, Agentic AI, Long Term Support" property="article:tag" />
+
+    <title>ROCm 10.0: A Decade of Open Compute, Built for the Age of Agentic AI &#8212; ROCm Blogs</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
+  </script>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=8d27b9dea8ad943066ae" rel="stylesheet" />
+<link href="../../_static/styles/bootstrap.css?digest=8d27b9dea8ad943066ae" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=8d27b9dea8ad943066ae" rel="stylesheet" />
+
+  
+  <link href="../../_static/vendor/fontawesome/6.5.1/css/all.min.css?digest=8d27b9dea8ad943066ae" rel="stylesheet" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="../../_static/vendor/fontawesome/6.5.1/webfonts/fa-solid-900.woff2" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../../_static/vendor/fontawesome/6.5.1/webfonts/fa-brands-400.woff2" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../../_static/vendor/fontawesome/6.5.1/webfonts/fa-regular-400.woff2" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=a746c00c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/styles/sphinx-book-theme.css?v=384b581d" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=348873c9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=643846e8" />
+    <link rel="stylesheet" type="text/css" href="../../_static/rocm_header.css?v=9557e3d1" />
+    <link rel="stylesheet" type="text/css" href="../../_static/rocm_footer.css?v=7095035a" />
+    <link rel="stylesheet" type="text/css" href="../../_static/fonts.css?v=fcff5274" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=87e54e7c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/css/custom.css?v=348873c9" />
+    <link rel="stylesheet" type="text/css" href="../../_static/css/asciinema-player.css?v=24f66a74" />
+  
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=8d27b9dea8ad943066ae" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=8d27b9dea8ad943066ae" />
+  <script src="../../_static/vendor/fontawesome/6.5.1/js/all.min.js?digest=8d27b9dea8ad943066ae"></script>
+
+    <script src="../../_static/documentation_options.js?v=9eb32ce0"></script>
+    <script src="../../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../_static/js/performance.js"></script>
+    <script src="../../_static/js/image-loading.js"></script>
+    <script async="async" src="../../_static/code_word_breaks.js?v=327952c4"></script>
+    <script async="async" src="../../_static/renameVersionLinks.js?v=929fe5e4"></script>
+    <script async="async" src="../../_static/rdcMisc.js?v=01f88d96"></script>
+    <script async="async" src="../../_static/theme_mode_captions.js?v=15f4ec5d"></script>
+    <script src="../../_static/scripts/sphinx-book-theme.js?v=efea14e4"></script>
+    <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'ecosystems-and-partners/rocm-x-blog/README';</script>
+    <script src="../../_static/js/asciinema-player.min.js?v=91942f35"></script>
+    <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+    <script src="../../_static/js/vision-timeline-plotly-minimal.js?v=d30f1b8a"></script>
+    <script src="../../_static/js/giscus_theme.js?v=5a84b2f4"></script>
+    <script async="async" src="https://download.amd.com/js/analytics/analyticsinit.js"></script>
+    <link rel="canonical" href="https://rocm.blogs.amd.com/ecosystems-and-partners/rocm-x-blog/README.html" />
+    <link rel="icon" href="https://www.amd.com/content/dam/code/images/favicon/favicon.ico"/>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+    <meta name="google-site-verification" content="vo35SZt_GASsTHAEmdww7AYKPCvZyzLvOXBl8guBME4" />
+ 
+<link
+  rel="alternate"
+  type="application/atom+xml"
+  href="../../blog/atom.xml"
+  title="AMD ROCm Blogs"
+/>
+  
+  <script async type="text/javascript" src="/_/static/javascript/readthedocs-addons.js"></script><meta name="readthedocs-project-slug" content="advanced-micro-devices-rocm-blogs" /><meta name="readthedocs-version-slug" content="latest" /><meta name="readthedocs-resolver-filename" content="/ecosystems-and-partners/rocm-x-blog/README.html" /><meta name="readthedocs-http-status" content="200" /></head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <a id="pst-skip-link" class="skip-link" href="#main-content">Skip to main content</a>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>
+    Back to top
+  </button>
+
+  
+  <input type="checkbox"
+          class="sidebar-toggle"
+          name="__primary"
+          id="__primary"/>
+  <label class="overlay overlay-primary" for="__primary"></label>
+  
+  <input type="checkbox"
+          class="sidebar-toggle"
+          name="__secondary"
+          id="__secondary"/>
+  <label class="overlay overlay-secondary" for="__secondary"></label>
+  
+  <div class="search-button__wrapper">
+    <div class="search-button__overlay"></div>
+    <div class="search-button__search-container">
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         id="search-input"
+         placeholder="Search..."
+         aria-label="Search..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form></div>
+  </div>
+  
+
+<header class="common-header" >
+    <nav class="navbar navbar-expand-xl">
+        <div class="container-fluid main-nav rocm-header">
+            
+            <button class="navbar-toggler collapsed" id="nav-icon" data-tracking-information="mainMenuToggle" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            
+            <div class="header-logo">
+                <a class="navbar-brand" href="https://www.amd.com/">
+                    <img src="../../_static/images/amd-header-logo.svg" alt="AMD Logo" title="AMD Logo" width="90" class="d-inline-block align-text-top hover-opacity"/>
+                </a>
+                <div class="vr vr mx-40 my-25"></div>
+                <a class="klavika-font hover-opacity" href="https://rocm.blogs.amd.com/">ROCm&#8482; Blogs</a>
+                
+            </div>
+            <div class="icon-nav text-center d-flex ms-auto">
+            </div>
+        </div>
+    </nav>
+    
+    <nav class="navbar navbar-expand-xl second-level-nav">
+        <div class="container-fluid main-nav">
+            <div class="navbar-nav-container collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav nav-mega me-auto mb-2 mb-lg-0 col-xl-10">
+                    
+                        <li class="nav-item">
+                            <a class="nav-link top-level header-menu-links" href="https://rocm.blogs.amd.com/index.html" id="navhome" role="button" aria-expanded="false" >
+                                Home
+                            </a>
+                        </li>
+                    
+                        <li class="nav-item">
+                            <a class="nav-link top-level header-menu-links" href="https://rocm.blogs.amd.com/ai.html" id="navai" role="button" aria-expanded="false" >
+                                AI
+                            </a>
+                        </li>
+                    
+                        <li class="nav-item">
+                            <a class="nav-link top-level header-menu-links" href="https://rocm.blogs.amd.com/hpc.html" id="navhpc" role="button" aria-expanded="false" >
+                                HPC
+                            </a>
+                        </li>
+                    
+                        <li class="nav-item">
+                            <a class="nav-link top-level header-menu-links" href="https://rocm.blogs.amd.com/data-science.html" id="navdata-science" role="button" aria-expanded="false" >
+                                Data Science
+                            </a>
+                        </li>
+                    
+                        <li class="nav-item">
+                            <a class="nav-link top-level header-menu-links" href="https://rocm.blogs.amd.com/systems.html" id="navsystems" role="button" aria-expanded="false" >
+                                Systems
+                            </a>
+                        </li>
+                    
+                        <li class="nav-item">
+                            <a class="nav-link top-level header-menu-links" href="https://rocm.blogs.amd.com/developers.html" id="navdevelopers" role="button" aria-expanded="false" >
+                                Developers
+                            </a>
+                        </li>
+                    
+                        <li class="nav-item">
+                            <a class="nav-link top-level header-menu-links" href="https://rocm.blogs.amd.com/robotics.html" id="navrobotics" role="button" aria-expanded="false" >
+                                Robotics
+                            </a>
+                        </li>
+                    
+                </ul>
+            </div>
+        </div>
+    </nav>
+    
+</header>
+
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <div class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          <div class="navbar-item">
+
+<a class="navbar-brand logo" href="https://rocm.blogs.amd.com/">
+    <p>ROCm blogs</p>
+</a></div>
+        
+      </div>
+    
+    
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+
+  <div id="ethical-ad-placement"
+       class="flat"
+       data-ea-publisher="readthedocs"
+       data-ea-type="readthedocs-sidebar"
+       data-ea-manual="true">
+  </div>
+</div>
+  </div>
+  
+  <div id="rtd-footer-container"></div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><label class="sidebar-toggle primary-toggle btn btn-sm" for="__primary" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-angle-right"></span>
+  </label></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+<script>
+document.write(`
+  <button class="btn btn-sm navbar-btn theme-switch-button" title="light/dark" aria-label="light/dark" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="theme-switch nav-link" data-mode="light"><i class="fa-solid fa-sun fa-lg"></i></span>
+    <span class="theme-switch nav-link" data-mode="dark"><i class="fa-solid fa-moon fa-lg"></i></span>
+    <span class="theme-switch nav-link" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg"></i></span>
+  </button>
+`);
+</script>
+
+
+<script>
+document.write(`
+  <button class="btn btn-sm navbar-btn search-button search-button__button" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+  </button>
+`);
+</script>
+<label class="sidebar-toggle secondary-toggle btn btn-sm" for="__secondary"title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</label>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>ROCm 10.0: A Decade of Open Compute, Built for the Age of Agentic AI</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-new-major-version-built-on-therock">A New Major Version, Built on TheRock</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#one-place-to-get-amd-gpu-software">One Place to Get AMD GPU Software</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rocm-ai-an-ai-native-developer-experience">ROCm.AI: An AI-Native Developer Experience</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#rocm-cli">ROCm CLI</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#amd-skills">AMD Skills</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hyperloom-closing-the-optimization-loop">Hyperloom: Closing the Optimization Loop</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#frameworks-and-model-performance">Frameworks and Model Performance</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#turnkey-serving-containers">Turnkey Serving Containers</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#local-llm-fine-tuning-on-ryzen-ai-max">Local LLM Fine-Tuning on Ryzen™ AI MAX</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#optimized-generative-ai-workloads-with-comfyui">Optimized Generative AI Workloads with ComfyUI</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#communication-libraries-rccl-and-rocshmem">Communication Libraries: RCCL and rocSHMEM</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#libraries">Libraries</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#developer-tools-and-profiling">Developer Tools and Profiling</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#developer-experience">Developer Experience</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#windows-one-sdk-one-release-cadence">Windows: One SDK, One Release Cadence</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#summary">Summary</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#disclaimers">Disclaimers</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                   <!---
+Copyright (c) 2026 Advanced Micro Devices, Inc. (AMD)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+--->
+<section class="tex2jax_ignore mathjax_ignore" id="rocm-10-0-a-decade-of-open-compute-built-for-the-age-of-agentic-ai">
+<h1>ROCm 10.0: A Decade of Open Compute, Built for the Age of Agentic AI<a class="headerlink" href="#rocm-10-0-a-decade-of-open-compute-built-for-the-age-of-agentic-ai" title="Link to this heading">#</a></h1>
+<style>
+.author_string {
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 22.5px;
+    text-transform: none;
+    margin-bottom: 8px;
+    font-family: var(--pst-font-family-base);
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.bd-main .bd-content .bd-article-container {
+    max-width: 1750px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+}
+
+@media (min-width: 1200px) {
+    .bd-main .bd-content .bd-article-container .bd-article {
+        padding-left: 2rem;
+    }
+}
+
+.bd-container {
+    max-width: 1750px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+}
+
+.author_string {
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 22.5px;
+    text-transform: none;
+    margin-bottom: 8px;
+    font-family: var(--pst-font-family-base);
+    display: inline-block;
+    vertical-align: middle;
+
+}
+
+.author_string_right {
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 22.5px;
+    text-transform: none;
+    margin-bottom: 8px;
+    font-family: var(--pst-font-family-base);
+    display: inline-block;
+    vertical-align: middle;
+    flex-direction: row-reverse;
+}
+
+.author_string:last-child {
+    margin-bottom: 0px;
+}
+
+.author_string svg {
+    margin-right: 5px;
+}
+
+.bd-sidebar-primary {
+    display: none;
+}
+
+.sidebar-toggle {
+    display: none;
+}
+
+label.sidebar-toggle.primary-toggle.btn.btn-sm {
+    display: none;
+}
+
+.author_row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start; 
+    width: 100%;
+    margin-bottom: 3px;
+    padding: 2px;
+}
+
+.author_row_right {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start; 
+    width: 100%;
+    margin-bottom: 3px;
+    padding: 2px;
+    flex-direction: row-reverse;
+}
+
+.author_right {
+    display: flex;
+    flex-direction: column-reverse; 
+    max-width: 50%;
+    word-wrap: break-word;
+    align-items: right;
+}
+
+.author_left {
+    display: flex;
+    flex-direction: column-reverse; 
+    max-width: 50%;
+    word-wrap: break-word;
+    align-items: left;
+}
+
+</style>
+<style>
+.image-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+}
+
+.responsive-image {
+    width: 100%;
+    height: 480px;
+    object-fit: cover;
+    border: 5px solid #333;
+    box-shadow: 0 0 10px rgba(0,0,0,0.5);
+}
+
+@media (max-width: 768px) {
+    .responsive-image {
+        max-height: 400px;
+    }
+}
+
+</style>
+<div class="image-container">
+    <!-- Direct image loading for immediate display -->
+    <img 
+        src="../../_images/ecosystems-and-partners-rocm-x-blog-images-ROCm-X-Blog-Thumbnail.webp" 
+        alt="ROCm 10.0: A Decade of Open Compute, Built for the Age of Agentic AI" 
+        class="responsive-image loaded" 
+        title="ROCm 10.0: A Decade of Open Compute, Built for the Age of Agentic AI"
+    >
+</div>
+<div class="author_row">
+    <div class="author_left">
+        <div class="author_string">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-calendar" viewBox="0 0 16 16">
+              <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z"/>
+            </svg>
+            <span> August 27, 2026 by <a href="https://rocm.blogs.amd.com/authors/liam-berry.html">Liam Berry</a>, <a href="https://rocm.blogs.amd.com/authors/saad-rahim.html">Saad Rahim</a>, <a href="https://rocm.blogs.amd.com/authors/anshul-gupta.html">Anshul Gupta</a>, <a href="https://rocm.blogs.amd.com/authors/evan-groenke.html">Evan Groenke</a>.</span>
+        </div>
+        <div class="author_string">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-book" viewBox="0 0 16 16">
+                <path d="M1 2.828c.885-.37 2.154-.769 3.388-.893 1.33-.134 2.458.063 3.112.752v9.746c-.935-.53-2.12-.603-3.213-.493-1.18.12-2.37.461-3.287.811zm7.5-.141c.654-.689 1.782-.886 3.112-.752 1.234.124 2.503.523 3.388.893v9.923c-.918-.35-2.107-.692-3.287-.81-1.094-.111-2.278-.039-3.213.492zM8 1.783C7.015.936 5.587.81 4.287.94c-1.514.153-3.042.672-3.994 1.105A.5.5 0 0 0 0 2.5v11a.5.5 0 0 0 .707.455c.882-.4 2.303-.881 3.68-1.02 1.409-.142 2.59.087 3.223.877a.5.5 0 0 0 .78 0c.633-.79 1.814-1.019 3.222-.877 1.378.139 2.8.62 3.681 1.02A.5.5 0 0 0 16 13.5v-11a.5.5 0 0 0-.293-.455c-.952-.433-2.48-.952-3.994-1.105C10.413.809 8.985.936 8 1.783"/>
+            </svg>
+            <span>5 min read. | 1246 total words.</span>
+        </div>
+    </div>
+    <div class="author_right">
+        <div class="author_string_right">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-folder2-open" viewBox="0 0 16 16">
+              <path d="M1 3.5A1.5 1.5 0 0 1 2.5 2h2.764c.958 0 1.76.56 2.311 1.184C7.985 3.648 8.48 4 9 4h4.5A1.5 1.5 0 0 1 15 5.5v.64c.57.265.94.876.856 1.546l-.64 5.124A2.5 2.5 0 0 1 12.733 15H3.266a2.5 2.5 0 0 1-2.481-2.19l-.64-5.124A1.5 1.5 0 0 1 1 6.14zM2 6h12v-.5a.5.5 0 0 0-.5-.5H9c-.964 0-1.71-.629-2.174-1.154C6.374 3.334 5.82 3 5.264 3H2.5a.5.5 0 0 0-.5.5zm-.367 1a.5.5 0 0 0-.496.562l.64 5.124A1.5 1.5 0 0 0 3.266 14h9.468a1.5 1.5 0 0 0 1.489-1.314l.64-5.124A.5.5 0 0 0 14.367 7z"/>
+            </svg>
+            <span><a href="https://rocm.blogs.amd.com/blog/category/ecosystems-and-partners.html">Ecosystems and Partners</a></span>
+        </div>
+        <div class="author_string_right">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-tags" viewBox="0 0 16 16">
+              <path d="M3 2v4.586l7 7L14.586 9l-7-7zM2 2a1 1 0 0 1 1-1h4.586a1 1 0 0 1 .707.293l7 7a1 1 0 0 1 0 1.414l-4.586 4.586a1 1 0 0 1-1.414 0l-7-7A1 1 0 0 1 2 6.586z"/>
+              <path d="M5.5 5a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1m0 1a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M1 7.086a1 1 0 0 0 .293.707L8.75 15.25l-.043.043a1 1 0 0 1-1.414 0l-7-7A1 1 0 0 1 0 7.586V3a1 1 0 0 1 1-1z"/>
+            </svg>
+            <span><a href="https://rocm.blogs.amd.com/blog/tag/aiml.html">AI/ML</a>, <a href="https://rocm.blogs.amd.com/blog/tag/linear-algebra.html">Linear Algebra</a>, <a href="https://rocm.blogs.amd.com/blog/tag/compiler.html">Compiler</a>, <a href="https://rocm.blogs.amd.com/blog/tag/hardware.html">Hardware</a>, <a href="https://rocm.blogs.amd.com/blog/tag/computer-vision.html">Computer Vision</a>, <a href="https://rocm.blogs.amd.com/blog/tag/hpc.html">HPC</a>, <a href="https://rocm.blogs.amd.com/blog/tag/installation.html">Installation</a>, <a href="https://rocm.blogs.amd.com/blog/tag/jax.html">JAX</a>, <a href="https://rocm.blogs.amd.com/blog/tag/llm.html">LLM</a>, <a href="https://rocm.blogs.amd.com/blog/tag/memory.html">Memory</a>, <a href="https://rocm.blogs.amd.com/blog/tag/openmp.html">OpenMP</a>, <a href="https://rocm.blogs.amd.com/blog/tag/performance.html">Performance</a>, <a href="https://rocm.blogs.amd.com/blog/tag/profiling.html">Profiling</a>, <a href="https://rocm.blogs.amd.com/blog/tag/pytorch.html">PyTorch</a>, <a href="https://rocm.blogs.amd.com/blog/tag/agentic-ai.html">Agentic AI</a>, <a href="https://rocm.blogs.amd.com/blog/tag/rocm.ai.html">ROCm.AI</a>, <a href="https://rocm.blogs.amd.com/blog/tag/rocm-cli.html">ROCm CLI</a>, <a href="https://rocm.blogs.amd.com/blog/tag/amd-skills.html">AMD Skills</a>, <a href="https://rocm.blogs.amd.com/blog/tag/hyperloom.html">Hyperloom</a></span>
+        </div>
+        <div class="author_string_right">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-shop-window" viewBox="0 0 16 16">
+                <path d="M2.97 1.35A1 1 0 0 1 3.73 1h8.54a1 1 0 0 1 .76.35l2.609 3.044A1.5 1.5 0 0 1 16 5.37v.255a2.375 2.375 0 0 1-4.25 1.458A2.37 2.37 0 0 1 9.875 8 2.37 2.37 0 0 1 8 7.083 2.37 2.37 0 0 1 6.125 8a2.37 2.37 0 0 1-1.875-.917A2.375 2.375 0 0 1 0 5.625V5.37a1.5 1.5 0 0 1 .361-.976zm1.78 4.275a1.375 1.375 0 0 0 2.75 0 .5.5 0 0 1 1 0 1.375 1.375 0 0 0 2.75 0 .5.5 0 0 1 1 0 1.375 1.375 0 1 0 2.75 0V5.37a.5.5 0 0 0-.12-.325L12.27 2H3.73L1.12 5.045A.5.5 0 0 0 1 5.37v.255a1.375 1.375 0 0 0 2.75 0 .5.5 0 0 1 1 0M1.5 8.5A.5.5 0 0 1 2 9v6h12V9a.5.5 0 0 1 1 0v6h.5a.5.5 0 0 1 0 1H.5a.5.5 0 0 1 0-1H1V9a.5.5 0 0 1 .5-.5m2 .5a.5.5 0 0 1 .5.5V13h8V9.5a.5.5 0 0 1 1 0V13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5a.5.5 0 0 1 .5-.5"/>
+            </svg>
+            <span><a href="https://rocm.blogs.amd.com/developers.html">Developers</a></span>
+        </div>
+    </div>
+</div>  
+<!---
+<div class="author_string">
+    <svg class="svg-inline--fa fa-user fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="user" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" data-fa-i2svg="">
+        <path fill="currentColor" d="M224 256A128 128 0 1 0 224 0a128 128 0 1 0 0 256zm-45.7 48C79.8 304 0 383.8 0 482.3C0 498.7 13.3 512 29.7 512H418.3c16.4 0 29.7-13.3 29.7-29.7C448 383.8 368.2 304 269.7 304H178.3z">
+        </path>
+    </svg>
+    <span><a href="https://rocm.blogs.amd.com/authors/liam-berry.html">Liam Berry</a>, <a href="https://rocm.blogs.amd.com/authors/saad-rahim.html">Saad Rahim</a>, <a href="https://rocm.blogs.amd.com/authors/anshul-gupta.html">Anshul Gupta</a>, <a href="https://rocm.blogs.amd.com/authors/evan-groenke.html">Evan Groenke</a></span>
+</div>
+
+<div class="author_string">
+    <svg class="svg-inline--fa fa-language fa-fw" aria-hidden="true" focusable="false" data-prefix="fas" data-icon="language" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512" data-fa-i2svg="">
+        <path fill="currentColor" d="M0 128C0 92.7 28.7 64 64 64H256h48 16H576c35.3 0 64 28.7 64 64V384c0 35.3-28.7 64-64 64H320 304 256 64c-35.3 0-64-28.7-64-64V128zm320 0V384H576V128H320zM178.3 175.9c-3.2-7.2-10.4-11.9-18.3-11.9s-15.1 4.7-18.3 11.9l-64 144c-4.5 10.1 .1 21.9 10.2 26.4s21.9-.1 26.4-10.2l8.9-20.1h73.6l8.9 20.1c4.5 10.1 16.3 14.6 26.4 10.2s14.6-16.3 10.2-26.4l-64-144zM160 233.2L179 276H141l19-42.8zM448 164c11 0 20 9 20 20v4h44 16c11 0 20 9 20 20s-9 20-20 20h-2l-1.6 4.5c-8.9 24.4-22.4 46.6-39.6 65.4c.9 .6 1.8 1.1 2.7 1.6l18.9 11.3c9.5 5.7 12.5 18 6.9 27.4s-18 12.5-27.4 6.9l-18.9-11.3c-4.5-2.7-8.8-5.5-13.1-8.5c-10.6 7.5-21.9 14-34 19.4l-3.6 1.6c-10.1 4.5-21.9-.1-26.4-10.2s.1-21.9 10.2-26.4l3.6-1.6c6.4-2.9 12.6-6.1 18.5-9.8l-12.2-12.2c-7.8-7.8-7.8-20.5 0-28.3s20.5-7.8 28.3 0l14.6 14.6 .5 .5c12.4-13.1 22.5-28.3 29.8-45H448 376c-11 0-20-9-20-20s9-20 20-20h52v-4c0-11 9-20 20-20z">
+        </path>
+    </svg>
+    English
+</div>
+-->
+<style>
+.icon-bar.fixed,
+.icon-bar.horizontal {
+    display: none;
+}
+
+@media screen and (min-width: 1520px) {
+    .icon-bar.fixed {
+        display: flex;
+        position: fixed;
+        top: 50%;
+        right: 0;
+        transform: translateY(-50%);
+        flex-direction: column;
+        z-index: 1000;
+    }
+    .icon-bar.fixed a {
+        display: block;
+        text-align: center;
+        padding: 16px;
+        font-size: 20px;
+        color: white;
+        transition: background-color 0.3s, color 0.3s;
+        background-size: 25px 25px;
+    }
+    .icon-bar.fixed a svg {
+        width: 25px;
+        height: 25px;
+    }
+    .icon-bar.fixed a:hover {
+        background-color: #000;
+    }
+}
+
+@media screen and (max-width: 1520px) {
+    .icon-bar.horizontal {
+        display: flex;
+        flex-direction: row;
+        justify-content: flex-start;
+        margin: 20px 0;
+    }
+    .icon-bar.horizontal a {
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        color: white;
+        margin-left: 8px;
+        transition: background-color 0.3s, color 0.3s;
+        background-size: 30px 30px;
+        padding: 4px;
+    }
+    .icon-bar.horizontal a svg {
+        width: 20px;
+        height: 20px;
+    }
+    .icon-bar.horizontal a:first-child {
+        margin-left: 0;
+    }
+    .icon-bar.horizontal a:hover {
+        background-color: #000;
+    }
+}
+
+.facebook {
+    background: #3B5998;  
+}
+.twitter {
+    background: #55ACEE;
+}
+.reddit {
+    background: #dd4b39;
+}
+.linkedin {
+    background: #007bb5;
+}
+.google {
+    background: #bb0000;
+}
+
+</style>
+<div class="icon-bar fixed">
+    <a href="https://www.linkedin.com/feed/?linkOrigin=LI_BADGE&shareActive=true&shareUrl=http://rocm.blogs.amd.com/ecosystems-and-partners/rocm-x-blog/README.html" class="linkedin">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-linkedin" viewBox="0 0 16 16">
+        <path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z"/>
+        </svg>
+    </a>
+    <a href="https://twitter.com/intent/tweet?url=http://rocm.blogs.amd.com/ecosystems-and-partners/rocm-x-blog/README.html&amp;text=Explore what's new in ROCm 10.0, headlined by ROCm.AI, the ROCm CLI, AMD Skills, and Hyperloom, alongside the ROCm Core SDK and platform-wide improvements" class="twitter">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-twitter-x" viewBox="0 0 16 16">
+        <path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z"/>
+        </svg>
+    </a>
+    <a href="https://www.reddit.com/submit?url=http://rocm.blogs.amd.com/ecosystems-and-partners/rocm-x-blog/README.html&amp;title=ROCm 10.0: A Decade of Open Compute, Built for the Age of Agentic AI | ROCm Blogs" class="reddit">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-reddit" viewBox="0 0 16 16">
+        <path d="M6.167 8a.83.83 0 0 0-.83.83c0 .459.372.84.83.831a.831.831 0 0 0 0-1.661m1.843 3.647c.315 0 1.403-.038 1.976-.611a.23.23 0 0 0 0-.306.213.213 0 0 0-.306 0c-.353.363-1.126.487-1.67.487-.545 0-1.308-.124-1.671-.487a.213.213 0 0 0-.306 0 .213.213 0 0 0 0 .306c.564.563 1.652.61 1.977.61zm.992-2.807c0 .458.373.83.831.83s.83-.381.83-.83a.831.831 0 0 0-1.66 0z"/>
+        <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.828-1.165c-.315 0-.602.124-.812.325-.801-.573-1.9-.945-3.121-.993l.534-2.501 1.738.372a.83.83 0 1 0 .83-.869.83.83 0 0 0-.744.468l-1.938-.41a.2.2 0 0 0-.153.028.2.2 0 0 0-.086.134l-.592 2.788c-1.24.038-2.358.41-3.17.992-.21-.2-.496-.324-.81-.324a1.163 1.163 0 0 0-.478 2.224q-.03.17-.029.353c0 1.795 2.091 3.256 4.669 3.256s4.668-1.451 4.668-3.256c0-.114-.01-.238-.029-.353.401-.181.688-.592.688-1.069 0-.65-.525-1.165-1.165-1.165"/>
+        </svg>
+    </a>
+    <a href="https://www.facebook.com/sharer/sharer.php?u=http://rocm.blogs.amd.com/ecosystems-and-partners/rocm-x-blog/README.html&quote=Explore what's new in ROCm 10.0, headlined by ROCm.AI, the ROCm CLI, AMD Skills, and Hyperloom, alongside the ROCm Core SDK and platform-wide improvements" class="facebook">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-facebook" viewBox="0 0 16 16">
+        <path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951"/>
+        </svg>
+    </a>
+    <a href="mailto:?subject=http://rocm.blogs.amd.com/ecosystems-and-partners/rocm-x-blog/README.html&body=Explore what's new in ROCm 10.0, headlined by ROCm.AI, the ROCm CLI, AMD Skills, and Hyperloom, alongside the ROCm Core SDK and platform-wide improvements" class="google">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-envelope-arrow-up" viewBox="0 0 16 16">
+        <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4.5a.5.5 0 0 1-1 0V5.383l-7 4.2-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h5.5a.5.5 0 0 1 0 1H2a2 2 0 0 1-2-1.99zm1 7.105 4.708-2.897L1 5.383zM1 4v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1"/>
+        <path d="M12.5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7m.354-5.354 1.25 1.25a.5.5 0 0 1-.708.708L13 12.207V14a.5.5 0 0 1-1 0v-1.717l-.28.305a.5.5 0 0 1-.737-.676l1.149-1.25a.5.5 0 0 1 .722-.016"/>
+        </svg>
+    </a>
+</div>
+<div class="icon-bar horizontal">
+    <a href="https://www.linkedin.com/feed/?linkOrigin=LI_BADGE&shareActive=true&shareUrl=http://rocm.blogs.amd.com/ecosystems-and-partners/rocm-x-blog/README.html" class="linkedin">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-linkedin" viewBox="0 0 16 16">
+        <path d="M0 1.146C0 .513.526 0 1.175 0h13.65C15.474 0 16 .513 16 1.146v13.708c0 .633-.526 1.146-1.175 1.146H1.175C.526 16 0 15.487 0 14.854zm4.943 12.248V6.169H2.542v7.225zm-1.2-8.212c.837 0 1.358-.554 1.358-1.248-.015-.709-.52-1.248-1.342-1.248S2.4 3.226 2.4 3.934c0 .694.521 1.248 1.327 1.248zm4.908 8.212V9.359c0-.216.016-.432.08-.586.173-.431.568-.878 1.232-.878.869 0 1.216.662 1.216 1.634v3.865h2.401V9.25c0-2.22-1.184-3.252-2.764-3.252-1.274 0-1.845.7-2.165 1.193v.025h-.016l.016-.025V6.169h-2.4c.03.678 0 7.225 0 7.225z"/>
+        </svg>
+    </a>
+    <a href="https://twitter.com/intent/tweet?url=http://rocm.blogs.amd.com/ecosystems-and-partners/rocm-x-blog/README.html&amp;text=Explore what's new in ROCm 10.0, headlined by ROCm.AI, the ROCm CLI, AMD Skills, and Hyperloom, alongside the ROCm Core SDK and platform-wide improvements" class="twitter">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-twitter-x" viewBox="0 0 16 16">
+        <path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z"/>
+        </svg>
+    </a>
+    <a href="https://www.reddit.com/submit?url=http://rocm.blogs.amd.com/ecosystems-and-partners/rocm-x-blog/README.html&amp;title=ROCm 10.0: A Decade of Open Compute, Built for the Age of Agentic AI | ROCm Blogs" class="reddit">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-reddit" viewBox="0 0 16 16">
+        <path d="M6.167 8a.83.83 0 0 0-.83.83c0 .459.372.84.83.831a.831.831 0 0 0 0-1.661m1.843 3.647c.315 0 1.403-.038 1.976-.611a.23.23 0 0 0 0-.306.213.213 0 0 0-.306 0c-.353.363-1.126.487-1.67.487-.545 0-1.308-.124-1.671-.487a.213.213 0 0 0-.306 0 .213.213 0 0 0 0 .306c.564.563 1.652.61 1.977.61zm.992-2.807c0 .458.373.83.831.83s.83-.381.83-.83a.831.831 0 0 0-1.66 0z"/>
+        <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.828-1.165c-.315 0-.602.124-.812.325-.801-.573-1.9-.945-3.121-.993l.534-2.501 1.738.372a.83.83 0 1 0 .83-.869.83.83 0 0 0-.744.468l-1.938-.41a.2.2 0 0 0-.153.028.2.2 0 0 0-.086.134l-.592 2.788c-1.24.038-2.358.41-3.17.992-.21-.2-.496-.324-.81-.324a1.163 1.163 0 0 0-.478 2.224q-.03.17-.029.353c0 1.795 2.091 3.256 4.669 3.256s4.668-1.451 4.668-3.256c0-.114-.01-.238-.029-.353.401-.181.688-.592.688-1.069 0-.65-.525-1.165-1.165-1.165"/>
+        </svg>
+    </a>
+    <a href="https://www.facebook.com/sharer/sharer.php?u=http://rocm.blogs.amd.com/ecosystems-and-partners/rocm-x-blog/README.html&quote=Explore what's new in ROCm 10.0, headlined by ROCm.AI, the ROCm CLI, AMD Skills, and Hyperloom, alongside the ROCm Core SDK and platform-wide improvements" class="facebook">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-facebook" viewBox="0 0 16 16">
+        <path d="M16 8.049c0-4.446-3.582-8.05-8-8.05C3.58 0-.002 3.603-.002 8.05c0 4.017 2.926 7.347 6.75 7.951v-5.625h-2.03V8.05H6.75V6.275c0-2.017 1.195-3.131 3.022-3.131.876 0 1.791.157 1.791.157v1.98h-1.009c-.993 0-1.303.621-1.303 1.258v1.51h2.218l-.354 2.326H9.25V16c3.824-.604 6.75-3.934 6.75-7.951"/>
+        </svg>
+    </a>
+    <a href="mailto:?subject=http://rocm.blogs.amd.com/ecosystems-and-partners/rocm-x-blog/README.html&body=Explore what's new in ROCm 10.0, headlined by ROCm.AI, the ROCm CLI, AMD Skills, and Hyperloom, alongside the ROCm Core SDK and platform-wide improvements" class="google">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-envelope-arrow-up" viewBox="0 0 16 16">
+        <path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4.5a.5.5 0 0 1-1 0V5.383l-7 4.2-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h5.5a.5.5 0 0 1 0 1H2a2 2 0 0 1-2-1.99zm1 7.105 4.708-2.897L1 5.383zM1 4v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1H2a1 1 0 0 0-1 1"/>
+        <path d="M12.5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7m.354-5.354 1.25 1.25a.5.5 0 0 1-.708.708L13 12.207V14a.5.5 0 0 1-1 0v-1.717l-.28.305a.5.5 0 0 1-.737-.676l1.149-1.25a.5.5 0 0 1 .722-.016"/>
+        </svg>
+    </a>
+</div>
+<!-- ROCm 10.0: A Decade of Open Compute, Built for the Age of Agentic AI | ROCm Blogs -->
+<!-- Explore what's new in ROCm 10.0, headlined by ROCm.AI, the ROCm CLI, AMD Skills, and Hyperloom, alongside the ROCm Core SDK and platform-wide improvements -->
+<p>AMD shipped ROCm 1.0 in April 2016: an open-source GPU compute stack built around a C++ compiler and a GPU programming language called HIP, aimed at high-performance computing. A decade later, the same platform trains and serves frontier AI models across industries and enables nearly every compute application benefiting from GPUs.</p>
+<p>ROCm 10.0 marks that decade with a major version bump, and the jump is deliberate. TheRock, the automated open-source build and release system that reached production in ROCm 7.14, is now the foundation the entire release ships on. And for the first time, ROCm ships with a native agentic AI developer experience: <a class="reference external" href="http://rocm.ai">ROCm.AI</a>, built from the new ROCm CLI, AMD Skills, and Hyperloom, reshaping how the platform itself is packaged and supported.</p>
+<p>This post walks through the highlights: what changed, what it enables, and why it matters — starting with the foundations, moving through <a class="reference external" href="http://rocm.ai">ROCm.AI</a> and the release’s other focal points, and closing with what’s still ahead.</p>
+<section id="a-new-major-version-built-on-therock">
+<h2>A New Major Version, Built on TheRock<a class="headerlink" href="#a-new-major-version-built-on-therock" title="Link to this heading">#</a></h2>
+<p>ROCm Core SDK 10.0 is the first major version bump since the 7.x series, and it is built end to end on <a class="reference external" href="https://github.com/ROCm/TheRock">TheRock</a> — the automated, open-source build and release system that reached production in ROCm 7.14. Primitives, libraries, and framework wheels all come out of one pipeline, staged and validated across the whole stack before they ship. ROCm 10 and its minor releases will continue to be released approximately every six weeks.</p>
+<p>That single pipeline is what puts ROCm on AMD GPUs across the entire portfolio — Instinct accelerators, Radeon graphics cards, and Ryzen integrated graphics — on Windows and Linux alike. One stack, one source tree, one release. A capability that lands for one family or one operating system is built and validated for the others in the same pass, not queued up as a separate porting project. The platform you prototype on a laptop is the same platform that serves frontier models in a datacenter rack, and the work you do on one carries straight over to the other.</p>
+</section>
+<section id="one-place-to-get-amd-gpu-software">
+<h2>One Place to Get AMD GPU Software<a class="headerlink" href="#one-place-to-get-amd-gpu-software" title="Link to this heading">#</a></h2>
+<p>Alongside the release itself, AMD is consolidating GPU software distribution onto a redesigned <a class="reference external" href="https://repo.amd.com">repo.amd.com</a> with future releases. Historically, getting a full GPU stack running meant collecting pieces from different places: the ROCm packages from one host, the graphics and compute driver from another, and the datacenter tools from somewhere else again. Each had its own layout, its own naming, and its own instructions to follow.</p>
+<p>The redesign brings AMD GPU software under one roof. ROCm packages, the amdgpu driver, and AMD’s public GPU tools publish to a single repository with a consistent structure — one host to trust, one repository to configure, one set of instructions that stays the same regardless of which part of the stack you need. The new layout also carries multiple ROCm versions and multiple architectures side by side, so a machine can hold more than one ROCm version at once and teams can pin, stage, and roll forward on their own schedule rather than the release train’s. Nightly, release candidate, and stable GA releases all publish artifacts in one standard format.</p>
+<p>For anyone automating installs, this is the part that compounds. A container build, a provisioning script, or an air-gapped mirror now points at one place and stays pointed there. Adding the driver to an existing ROCm deployment stops being a second repository and a second set of keys and becomes another package from a repository already configured.</p>
+</section>
+<section id="rocm-ai-an-ai-native-developer-experience">
+<h2>ROCm.AI: An AI-Native Developer Experience<a class="headerlink" href="#rocm-ai-an-ai-native-developer-experience" title="Link to this heading">#</a></h2>
+<p>The headline of ROCm 10.0 is <strong><a class="reference external" href="http://rocm.ai">ROCm.AI</a></strong>, AMD’s new AI-native developer experience, publicly introduced at <a class="reference external" href="https://www.amd.com/en/corporate/events/advancing-ai.html">Advancing AI 2026</a> and rolling out starting this release. Where past ROCm releases mainly gave you better primitives and libraries to build with, <a class="reference external" href="http://rocm.ai">ROCm.AI</a> focuses on the workflow around those primitives: installing, validating, serving, and optimizing AI workloads on AMD hardware with far less manual toil. It’s built from three pieces that ship together in ROCm 10.0 — the ROCm CLI, <a class="reference external" href="https://github.com/amd/skills">AMD Skills</a>, and <a class="reference external" href="https://github.com/AMD-AGI/Hyperloom">Hyperloom</a>.</p>
+<section id="rocm-cli">
+<h3>ROCm CLI<a class="headerlink" href="#rocm-cli" title="Link to this heading">#</a></h3>
+<p>The <strong>ROCm CLI</strong> is a single, unified command-line tool for installing, validating, serving, updating, and troubleshooting AI workloads on AMD platforms, replacing what used to be a collection of separate scripts and manual steps. It ships as a tech preview in ROCm 10.0 — treat it as early access and expect the interface to keep evolving. <code class="docutils literal notranslate"><span class="pre">rocm</span> <span class="pre">serve</span> <span class="pre">&lt;model&gt;</span></code> spins up a model for inference on top of PyTorch, <code class="docutils literal notranslate"><span class="pre">rocm</span> <span class="pre">examine</span></code> diagnoses environment and driver problems, and the CLI supports air-gapped environments by letting its dependencies be downloaded as a self-contained bundle alongside the binary.</p>
+</section>
+<section id="amd-skills">
+<h3>AMD Skills<a class="headerlink" href="#amd-skills" title="Link to this heading">#</a></h3>
+<p><strong>AMD Skills</strong> bring AMD-validated ROCm knowledge directly into the AI coding assistants developers already use — Claude, Cursor, Codex — through the Agent Skills format, as shown in Figure 1. The official catalog lives in the <a class="reference external" href="https://github.com/amd/skills"><code class="docutils literal notranslate"><span class="pre">amd/skills</span></code></a> GitHub repository as a federated collection of skills, compatible with the standard skill directories those tools already look in (<code class="docutils literal notranslate"><span class="pre">~/.claude/skills/</span></code>, <code class="docutils literal notranslate"><span class="pre">~/.cursor/skills/</span></code>, <code class="docutils literal notranslate"><span class="pre">.claude/skills/</span></code>), with a companion marketplace that packages skills built by AMD teams for one-command installation.</p>
+<p>The catalog spans both GPU and CPU workflows. On the GPU side, <code class="docutils literal notranslate"><span class="pre">rocm-doctor</span></code> drives the CLI’s <code class="docutils literal notranslate"><span class="pre">rocm</span> <span class="pre">examine</span></code> diagnostics, and <code class="docutils literal notranslate"><span class="pre">serving-llms-on-instinct</span></code> walks an agent through standing up a vLLM OpenAI-compatible endpoint on MI300X, MI325X, MI350X, or MI355X. On the CPU side, the catalog extends the same approach to EPYC processors through ZenDNN and zentorch: <code class="docutils literal notranslate"><span class="pre">serving-llms-on-epyc</span></code> give an agent everything it needs to serve models for CPU-only inference, building on the public AMD vLLM + zentorch plugin. It’s the same skill-driven workflow whether the target is an Instinct GPU or an EPYC CPU — an assistant with AMD Skills installed reaches for the right one automatically.</p>
+<figure class="align-center" id="id1">
+<img alt="AMD Skills" src="../../_images/AMD-Skills.gif" />
+<figcaption>
+<p><span class="caption-text">Figure 1: AMD Skills with ROCm CLI</span><a class="headerlink" href="#id1" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="hyperloom-closing-the-optimization-loop">
+<h3>Hyperloom: Closing the Optimization Loop<a class="headerlink" href="#hyperloom-closing-the-optimization-loop" title="Link to this heading">#</a></h3>
+<p><strong>Hyperloom</strong> is the third piece of <a class="reference external" href="http://rocm.ai">ROCm.AI</a>, and the one that goes furthest toward taking the human out of the loop entirely. It’s a new open-source, agentic system that automates end-to-end inference workload optimization — profiling a workload, analyzing the results, planning changes, applying them, and validating correctness, on repeat, without an engineer manually driving each cycle. AMD reports that Hyperloom cuts what used to be weeks of manual optimization work down to hours, while exploring far more of the solution space than a human would attempt under time pressure.</p>
+<p>Under the hood, Hyperloom orchestrates five components into a single Profile → Analyze → Plan → Optimize → Validate loop, shown in Figure 2: TraceLens-Agent for automated bottleneck identification, Magpie for kernel evaluation and benchmarking, IntelliKit’s conversational profiling tools, GEAK’s autonomous multi-agent kernel optimization (spanning Triton, HIP, CK, FlyDSL, and TileLang backends), and Arbor’s self-evolving search over the optimization space. A separate tool, AgentKernelArena, lets teams A/B test and score different optimization agents against each other on standardized tasks. Hyperloom is public today, runs on MI300X, MI325X, and MI355X, and installs with a single <code class="docutils literal notranslate"><span class="pre">pip</span></code> command — point it at a model and configuration and tell your agent something like “optimize Minimax M3 MXFP8 with Hyperloom” to kick off a session. For the full architecture, component breakdown, and setup walkthrough, see the dedicated <a class="reference external" href="https://rocm.blogs.amd.com/software-tools-optimization/hyperloom/README.html">Hyperloom blog</a>.</p>
+<figure class="align-center" id="id2">
+<img alt="Hyperloon" src="../../_images/Hyperloom-ROCm-10.png" />
+<figcaption>
+<p><span class="caption-text">Figure 2: The Hyperloom Workflow</span><a class="headerlink" href="#id2" title="Link to this image">#</a></p>
+</figcaption>
+</figure>
+</section>
+</section>
+<section id="frameworks-and-model-performance">
+<h2>Frameworks and Model Performance<a class="headerlink" href="#frameworks-and-model-performance" title="Link to this heading">#</a></h2>
+<section id="turnkey-serving-containers">
+<h3>Turnkey Serving Containers<a class="headerlink" href="#turnkey-serving-containers" title="Link to this heading">#</a></h3>
+<p>ROCm 10.0 delivers production-ready support for <strong><a class="reference external" href="https://github.com/vllm-project/vllm">vLLM</a></strong> and <strong><a class="reference external" href="https://github.com/sgl-project/sglang">SGLang</a></strong>, enabling teams to run LLM inference on AMD Instinct, Radeon, and Ryzen hardware without building the stack from source. Both frameworks undergo the same release validation as the rest of ROCm, with upstream contributions flowing back to their respective communities. Validated containers and Python wheels are available on Docker Hub, built through TheRock’s multi-architecture CI pipeline.</p>
+</section>
+<section id="local-llm-fine-tuning-on-ryzen-ai-max">
+<h3>Local LLM Fine-Tuning on Ryzen™ AI MAX<a class="headerlink" href="#local-llm-fine-tuning-on-ryzen-ai-max" title="Link to this heading">#</a></h3>
+<p>ROCm 10.0 adds support for <a class="reference external" href="https://github.com/unslothai/unsloth">Unsloth</a> on Ryzen™ AI MAX platforms, enabling fast, memory-efficient local fine-tuning of large language models. Through support for techniques such as LoRA and QLoRA, developers can fine-tune models with lower memory requirements while taking advantage of the large unified memory available on Ryzen™ AI MAX. This enables a more accessible and private AI development experience, allowing users to fine-tune models locally without depending on cloud infrastructure.</p>
+</section>
+<section id="optimized-generative-ai-workloads-with-comfyui">
+<h3>Optimized Generative AI Workloads with ComfyUI<a class="headerlink" href="#optimized-generative-ai-workloads-with-comfyui" title="Link to this heading">#</a></h3>
+<p>ROCm 10.0 enhances generative AI experiences with expanded ComfyUI optimizations for leading image and video generation models. AMD has performance-tuned popular models, including Wan2.2, FLUX.2 KLEIN, Stable Diffusion 3.5 Medium, Stable Diffusion 2.1, and Stable Diffusion XL Base, helping users achieve strong out-of-the-box performance on supported Radeon and Ryzen platforms.</p>
+<p>Alongside model validation, ROCm provides practical guidance for selecting optimal attention algorithms and backends for ComfyUI image and video generation workloads (<a class="reference external" href="https://rocm.blogs.amd.com/software-tools-optimization/comfyui-fa-backends/README.html">Understanding Attention Algorithms and Their Backends for Image and Video Generation</a>). These recommendations help users achieve optimal performance on AMD GPUs with minimal tuning, making it easier to go from installation to content creation.</p>
+</section>
+</section>
+<section id="communication-libraries-rccl-and-rocshmem">
+<h2>Communication Libraries: RCCL and rocSHMEM<a class="headerlink" href="#communication-libraries-rccl-and-rocshmem" title="Link to this heading">#</a></h2>
+<p>Communication libraries get the largest single investment in this release — a concerted push to close parity gaps with NVIDIA’s NCCL and NVSHMEM, and add capabilities that matter once you’re running at real scale.</p>
+<p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/develop/projects/rccl">RCCL</a>, the ROCm Collective Communications Library, advances its upstream NCCL merge from 2.28.3 to 2.30.4 and adds symmetric memory support for tightly-coupled multi-GPU peer-to-peer communication, a GPU-initiated networking (GIN) device API that lets the GPU kick off network transfers directly over GDA and SDMA paths instead of bouncing through the CPU, one-sided host APIs for data movement beyond collectives, and a new set of Pythonic APIs for using RCCL directly from Python. Large-scale bootstrap improvements cut startup overhead across hundreds of GPUs, fault-tolerance enhancements improve resilience for long-running jobs, and copy-engine collectives, hierarchical AllGather, and direct collectives push more throughput out of both multi-node and single-node topologies.</p>
+<p><strong><a class="reference external" href="https://rocm.docs.amd.com/projects/rocSHMEM/en/latest/">rocSHMEM</a></strong> continues closing the API gap with NVSHMEM 3.6.5: this release adds host AMO and context APIs with non-MPI IPC runtime support, <code class="docutils literal notranslate"><span class="pre">reduce_on_stream</span></code> variants and a native <code class="docutils literal notranslate"><span class="pre">reduce_scatter</span></code> implementation, wave-level collective operations, <code class="docutils literal notranslate"><span class="pre">team_split_2d</span></code> for finer-grained team management, and additional buffer and heap management functions — bringing GPU-initiated communication in ROCm closer to functional parity with its CUDA counterpart.</p>
+</section>
+<section id="libraries">
+<h2>Libraries<a class="headerlink" href="#libraries" title="Link to this heading">#</a></h2>
+<p>Two libraries stand out in this release, and both are aimed at giving AMD platforms a sharper edge over the competition.</p>
+<p><strong><a class="reference external" href="https://rocm.docs.amd.com/projects/hipBLASLt/en/latest/">hipBLASLt</a></strong> ships a new GEMM kernel optimizer that lets teams tune kernel selection for their own workloads locally, without ever exposing model weights or proprietary data to AMD or any third party — benchmarking runs on-premises and produces a configuration profile biased toward the best-performing kernels for a given problem shape. It turns GEMM-bound transformer inference and training, the workloads most teams actually run, into a tunable advantage rather than a fixed cost. <strong><a class="reference external" href="https://github.com/ROCm/rocm-libraries/tree/develop/projects/rocsparse">rocSPARSE</a></strong> adds a matching set of sparse linear algebra improvements built to put AMD ahead on sparse workloads: a smart SPMM selector that automatically chooses the best sparse matrix-matrix multiplication algorithm for a given matrix structure, CSC triangular solves, and Blocked-ELL DenseToSparse conversion.</p>
+<p>The rest of ROCm’s math and media libraries carry routine version bumps this release, including HIP, hipBLAS, rocBLAS, rocPRIM, rocRAND, rocThrust, hipFFT, rocJPEG, rocDecode, and rocSHMEM.</p>
+</section>
+<section id="developer-tools-and-profiling">
+<h2>Developer Tools and Profiling<a class="headerlink" href="#developer-tools-and-profiling" title="Link to this heading">#</a></h2>
+<p>ROCm Compute Profiler’s <strong><a class="reference external" href="https://rocm.docs.amd.com/projects/rocprofiler-compute/en/latest/how-to/profile/mode.html#standalone-roofline">Roofline analysis</a></strong> extends to GFX11xx (RDNA 3) architectures, bringing performance-ceiling analysis — a fundamental tool for telling whether a kernel is compute-bound or memory-bandwidth-bound — to Radeon hardware for the first time. <strong>rocSHMEM API tracing</strong> is now supported both in the ROCm Systems Profiler and the ROCprofiler-SDK, giving visibility into communication activity in the same timeline as GPU compute to understand its contribution to overall application performance. ROCprofiler-SDK now allows attaching from a host to a containerized process, improving the user experience and removing the need for manually copying .so files.</p>
+<p>ROCm 10.0 marks the general availability of <a class="reference external" href="https://rocm.docs.amd.com/projects/roc-optiq/en/latest/">ROCm Optiq 1.0</a>, AMD’s unified visualization and analysis environment for ROCm profiling data. Optiq combines ROCm Systems Profiler traces and ROCm Compute Profiler analysis in a single application, enabling developers to move seamlessly from system-level timeline exploration to kernel-level performance analysis. Designed for large-scale AI and HPC workloads, Optiq delivers responsive navigation of large traces, system topology correlation, roofline analysis, and baseline comparison across Windows, Linux, and macOS.</p>
+</section>
+<section id="developer-experience">
+<h2>Developer Experience<a class="headerlink" href="#developer-experience" title="Link to this heading">#</a></h2>
+<p>ROCm 10.0 ships <strong><a class="reference external" href="https://github.com/google/sanitizers/wiki/AddressSanitizer">ASAN</a></strong>-instrumented packages alongside the standard ones. Address Sanitizer builds used to be something you produced yourself if you needed to chase a memory-safety bug through the stack; now they install like any other ROCm package, so catching a use-after-free or an out-of-bounds access in library code is a package swap rather than a rebuild. ASAN build support also arrives for <strong><a class="reference external" href="https://rocm.docs.amd.com/projects/ROCgdb/en/latest/">ROCgdb</a></strong> and the <strong><a class="reference external" href="https://rocm.docs.amd.com/projects/rocprofiler-compute/en/latest/">ROCm Compute Profiler</a></strong>, improving the reliability of the profiling infrastructure itself.</p>
+<p>Packaging also changes how ROCm binaries find their libraries. Installed packages — RPM, DEB, and the runfile installer — now embed <code class="docutils literal notranslate"><span class="pre">RPATH</span></code> rather than <code class="docutils literal notranslate"><span class="pre">RUNPATH</span></code>. The practical difference is precedence: <code class="docutils literal notranslate"><span class="pre">RPATH</span></code> is consulted before <code class="docutils literal notranslate"><span class="pre">LD_LIBRARY_PATH</span></code>, so a ROCm binary resolves to the ROCm libraries it was built and validated against rather than whatever happens to be earlier on the library path. Fewer surprises on machines carrying more than one ROCm version.</p>
+<p>Tarball distributions keep <code class="docutils literal notranslate"><span class="pre">RUNPATH</span></code>, which is the right default for that audience — <code class="docutils literal notranslate"><span class="pre">LD_LIBRARY_PATH</span></code> still takes precedence, so teams composing their own environments or layering ROCm into an existing toolchain retain the override they rely on. Either way, this affects only how ROCm’s own tree resolves internally; nothing outside it changes.</p>
+</section>
+<section id="windows-one-sdk-one-release-cadence">
+<h2>Windows: One SDK, One Release Cadence<a class="headerlink" href="#windows-one-sdk-one-release-cadence" title="Link to this heading">#</a></h2>
+<p>On Windows, the <a class="reference external" href="https://rocm.docs.amd.com/projects/install-on-windows/en/latest/">HIP SDK</a> is retired. Its role passes to the ROCm Core SDK, so Windows and Linux now draw from the same SDK definition and the same release cadence rather than a Windows-specific package on its own schedule. One version number, one set of release notes, one answer to “what’s in this release” regardless of which OS you’re targeting.</p>
+<p>ROCm on Windows ships as a tarball today — extract it where you want it and point your build at it. That keeps the first release of the unified SDK simple and predictable, and it composes cleanly with the toolchains Windows developers already have. Native Windows installers follow later in 2026, bringing the same managed install and update experience Linux users get from the package repositories.</p>
+</section>
+<section id="summary">
+<h2>Summary<a class="headerlink" href="#summary" title="Link to this heading">#</a></h2>
+<p>ROCm 10.0 marks ten years of AMD’s open GPU software platform, and the version number is earned in more than one way. TheRock reaching full production, the ROCm Core SDK’s new packaging and release model, and — most of all — <a class="reference external" href="http://rocm.ai">ROCm.AI’s</a> arrival with the ROCm CLI, AMD Skills, and Hyperloom mark a real shift in how developers and their agents build on AMD hardware. Around that core, the release reaches broadly: expanded virtualization support, validated inference containers across Instinct, Radeon, and Ryzen, and the largest single investment RCCL has ever received.</p>
+<p>For the full release notes, package lists, and installation instructions, see the <a class="reference external" href="https://rocm.docs.amd.com/en/latest/">ROCm documentation</a>.</p>
+</section>
+<section id="disclaimers">
+<h2>Disclaimers<a class="headerlink" href="#disclaimers" title="Link to this heading">#</a></h2>
+<p>The information presented in this document is for informational purposes only and may contain technical inaccuracies, omissions, and typographical errors. The information contained herein is subject to change and may be rendered inaccurate for many reasons, including but not limited to product and roadmap changes, component and motherboard version changes, new model and/or product releases, product differences between differing manufacturers, software changes, BIOS flashes, firmware upgrades, or the like. Any computer system has risks of security vulnerabilities that cannot be completely prevented or mitigated. AMD assumes no obligation to update or otherwise correct or revise this information.
+However, AMD reserves the right to revise this information and to make changes from time to time to the content hereof without obligation of AMD to notify any person of such revisions or changes.
+THIS INFORMATION IS PROVIDED ‘AS IS.” AMD MAKES NO REPRESENTATIONS OR WARRANTIES WITH RESPECT TO THE CONTENTS HEREOF AND ASSUMES NO RESPONSIBILITY FOR ANY INACCURACIES, ERRORS, OR OMISSIONS THAT MAY APPEAR IN THIS INFORMATION. AMD SPECIFICALLY DISCLAIMS ANY IMPLIED WARRANTIES OF NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR ANY PARTICULAR PURPOSE. IN NO EVENT WILL AMD BE LIABLE TO ANY PERSON FOR ANY RELIANCE, DIRECT, INDIRECT, SPECIAL, OR OTHER CONSEQUENTIAL DAMAGES ARISING FROM THE USE OF ANY INFORMATION CONTAINED HEREIN, EVEN IF AMD IS EXPRESSLY ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+AMD, the AMD Arrow logo, and combinations thereof are trademarks of Advanced Micro Devices, Inc. Other product names used in this publication are for identification purposes only and may be trademarks of their respective companies.
+© 2026 Advanced Micro Devices, Inc. All rights reserved</p>
+<div>
+    <script src="https://giscus.app/client.js"
+        data-repo="ROCm/rocm-blogs"
+        data-repo-id="R_kgDOLJ0omA"
+        data-category="General"
+        data-category-id="DIC_kwDOLJ0omM4Cc_fT"
+        data-mapping="title"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="bottom"
+        data-theme="light"
+        data-lang="en"
+        crossorigin="anonymous"
+        async>
+    </script>
+</div>
+</section>
+</section>
+
+<div class="section ablog__blog_comments">
+       
+</div>
+
+                </article>
+              
+
+              
+              
+              
+              
+            </div>
+            
+            
+              
+                <div class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+  <div class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav class="bd-toc-nav page-toc">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-new-major-version-built-on-therock">A New Major Version, Built on TheRock</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#one-place-to-get-amd-gpu-software">One Place to Get AMD GPU Software</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rocm-ai-an-ai-native-developer-experience">ROCm.AI: An AI-Native Developer Experience</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#rocm-cli">ROCm CLI</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#amd-skills">AMD Skills</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hyperloom-closing-the-optimization-loop">Hyperloom: Closing the Optimization Loop</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#frameworks-and-model-performance">Frameworks and Model Performance</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#turnkey-serving-containers">Turnkey Serving Containers</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#local-llm-fine-tuning-on-ryzen-ai-max">Local LLM Fine-Tuning on Ryzen™ AI MAX</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#optimized-generative-ai-workloads-with-comfyui">Optimized Generative AI Workloads with ComfyUI</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#communication-libraries-rccl-and-rocshmem">Communication Libraries: RCCL and rocSHMEM</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#libraries">Libraries</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#developer-tools-and-profiling">Developer Tools and Profiling</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#developer-experience">Developer Experience</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#windows-one-sdk-one-release-cadence">Windows: One SDK, One Release Cadence</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#summary">Summary</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#disclaimers">Disclaimers</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            <p>
+  </p>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script src="../../_static/scripts/bootstrap.js?digest=8d27b9dea8ad943066ae"></script>
+<script src="../../_static/scripts/pydata-sphinx-theme.js?digest=8d27b9dea8ad943066ae"></script>
+
+<footer class="rocm-footer">
+    <div class="container-lg">
+        <section class="bottom-menu menu py-45">
+            <div class="row d-flex align-items-center">
+                <div class="col-12 text-center">
+                    <ul>
+                        <li><a href="https://www.amd.com/en/corporate/copyright" target="_blank">Terms and Conditions</a></li>
+                        
+                        <li><a href="https://www.amd.com/en/corporate/privacy" target="_blank">Privacy</a></li>
+                        <li><a href="https://www.amd.com/en/corporate/trademarks" target="_blank">Trademarks</a></li>
+                        <li><a href="https://www.amd.com/content/dam/amd/en/documents/corporate/cr/supply-chain-transparency.pdf" target="_blank">Supply Chain Transparency</a></li>
+                        <li><a href="https://www.amd.com/en/corporate/competition" target="_blank">Fair and Open Competition</a></li>
+                        <li><a href="https://www.amd.com/system/files/documents/amd-uk-tax-strategy.pdf" target="_blank">UK Tax Strategy</a></li>
+                        <li><a href="https://www.amd.com/en/corporate/cookies" target="_blank">Cookie Policy</a></li>
+                        <!-- OneTrust Cookies Settings button start -->
+                        <li><a href="#cookie-settings" id="ot-sdk-btn" class="ot-sdk-show-settings">Cookie Settings</a></li>
+                        <!-- OneTrust Cookies Settings button end -->
+                    </ul>
+                </div>
+            </div>
+            <div class="row d-flex align-items-center">
+                <div class="col-12 text-center">
+                    <div>
+                        <span class="copyright">© 2025 Advanced Micro Devices, Inc</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</footer>
+
+<!-- <div id="rdc-watermark-container">
+    <img id="rdc-watermark" src="../../_static/images/alpha-watermark.svg" alt="DRAFT watermark"/>
+</div> -->
+  </body>
+</html>

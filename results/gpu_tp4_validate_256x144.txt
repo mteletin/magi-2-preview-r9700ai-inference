@@ -1,0 +1,9 @@
+256x144 10.0 s: 4608 video tokens, audio 250, text 57 (cond) / 429 (uncond)
+4 ranks built in 32.7 s, 6.92 GB resident each
+  GPU 0: 10.4 GB in use  GPU 1: 10.4 GB in use  GPU 2: 10.4 GB in use  GPU 3: 10.4 GB in use
+cond prompt, 4915 tokens (rank rows: 1228 1229 1229 1229): stream state after pre-adapter + 40 layers: 0 mismatching values of 2476216320; output: video 0 / 221184, audio 0 / 16000 differ   (1 GPU 17.38 s incl. state downloads, 4 GPUs 12.87 s)
+uncond prompt, 5287 tokens (rank rows: 1321 1322 1322 1322): stream state after pre-adapter + 40 layers: 0 mismatching values of 2663632896; output: video 0 / 221184, audio 0 / 16000 differ   (1 GPU 6.23 s incl. state downloads, 4 GPUs 3.76 s)
+cond + uncond interleaved (pass 0): 0 output values differ from the single-GPU forwards   (2.36 s for the pair)
+cond + uncond interleaved (pass 1): 0 output values differ from the single-GPU forwards   (2.31 s for the pair)
+cond + uncond interleaved (pass 2): 0 output values differ from the single-GPU forwards   (2.27 s for the pair)
+TP4 == single GPU, bit for bit

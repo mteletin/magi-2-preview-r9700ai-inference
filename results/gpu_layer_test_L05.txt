@@ -1,0 +1,63 @@
+layer 5 (MoE), 4915 tokens (video 4608, audio 250, text 57)
+weights converted to engine layouts and uploaded in 4.1 s
+== teacher-forced stages: GPU kernel on the CPU reference's input (bf16), vs the CPU reference's fp32 output ==
+  mHC logits (attn): row rms + fp32-exact GEMM       rel err %: video   0.0044 | audio   0.0046 | text   0.0092 | max |diff| 0.366 
+      same kernel vs exact (double) math on the SAME bf16 state, 371 rows: rel err 2.90e-05
+  mHC coefficients (attn): sigmoid, Sinkhorn x20     max |diff| vs host fp32 formulas: 6.26e-07
+  branch input + RMSNorm (attn)                      rel err %: video   0.2254 | audio   0.2014 | text   0.2243 | max |diff| 0.0286 
+  attention gate logits (bf16 GEMM)                  rel err %: video   0.0446 | audio   0.0257 | text   0.0488 | max |diff| 0.00783 
+  QKV projection (W8A8)                              rel err %: video   0.4210 | audio   0.3794 | text   0.5814 | max |diff| 0.548 
+  per-head q RMSNorm + RoPE                          rel err %: video   0.2317 | audio   0.2291 | text   0.2329 | max |diff| 0.0815 
+  per-head k RMSNorm + RoPE                          rel err %: video   0.2296 | audio   0.2203 | text   0.2316 | max |diff| 0.0973 
+  attention, bf16 kernel (gate applied)              rel err %: video   0.5380 | audio   4.8491 | text   0.2753 | max |diff| 0.573 
+  attention, INT8 + Hadamard-128 kernel (gate applied) rel err %: video   1.0656 | audio   5.2815 | text   0.8286 | max |diff| 0.577 
+  gate in the quantiser + output projection (W8A8)   rel err %: video   1.1344 | audio   1.5673 | text   1.0564 | max |diff| 0.0785 
+  mHC connect (attn), in place                       rel err %: video   0.2083 | audio   0.2271 | text   0.2147 | max |diff| 0.226 
+  mHC logits (mlp)                                   rel err %: video   0.0045 | audio   0.0039 | text   0.0084 | max |diff| 0.339 
+      same kernel vs exact (double) math on the SAME bf16 state, 371 rows: rel err 2.60e-05
+  mHC coefficients (mlp): sigmoid, Sinkhorn x20      max |diff| vs host fp32 formulas: 2.38e-07
+  branch input + RMSNorm (mlp)                       rel err %: video   0.2156 | audio   0.2156 | text   0.2016 | max |diff| 0.0278 
+  split linear (W8A8)                                rel err %: video   0.6599 | audio   0.4345 | text   0.6396 | max |diff| 0.0791 
+  routing vs CPU reference                           identical top-6 sets, % of (token, head): video 98.716 | audio 99.167 | text 98.830; 99.7900% of selections; max |prob diff| on shared picks 1.94e-01
+  routed experts, GPU routing (12 heads, fused W8A8) rel err %: video   5.3272 | audio   4.3086 | text   4.3925 | max |diff| 6.88 
+  routed experts, CPU routing decisions              rel err %: video   0.8346 | audio   1.4069 | text   1.1292 | max |diff| 0.347 
+  merge linear (W8A8)                                rel err %: video   1.1172 | audio   1.5919 | text   1.1826 | max |diff| 0.175 
+  shared expert (fc1, SwiGLU7, fc2)                  rel err %: video   1.1729 | audio   1.5485 | text   1.9300 | max |diff| 0.0557 
+  modality-specific shared expert                    rel err %: video   0.9944 | audio   1.3060 | text   1.1426 | max |diff| 0.104 
+  MLP branch sum (accumulating epilogue)             rel err %: video   1.0207 | audio   1.5634 | text   1.1431 | max |diff| 0.192 
+  mHC connect (mlp), in place                        rel err %: video   0.2062 | audio   0.2197 | text   0.2313 | max |diff| 0.254 
+== whole layer chained on the GPU (INT8 attention): only x_in comes from the CPU reference ==
+  attention branch output                            rel err %: video   1.5938 | audio   5.8905 | text   1.3990 | max |diff| 0.263 
+  stream state after attention                       rel err %: video   0.4571 | audio   1.6005 | text   0.3048 | max |diff| 0.233 
+  routing vs CPU reference                           identical top-6 sets, % of (token, head): video 92.674 | audio 89.400 | text 95.906; 98.7538% of selections; max |prob diff| on shared picks 2.61e-01
+  MLP branch output                                  rel err %: video   7.8002 | audio  14.1848 | text   2.5412 | max |diff| 3.57 
+  stream state after the layer                       rel err %: video   1.8083 | audio   6.3881 | text   0.4777 | max |diff| 2.05 
+  time at 4915 tokens (ms, one GPU, all 24 heads): mHC logits/coef/branch norm 2.39 | gates + QKV 1.35 | qk norm + RoPE 0.29 | attention INT8 2.46 | gate + proj 0.48 | connect 0.49 | mHC logits/coef/branch norm 2.96 | split 0.51 | routing + experts x12 heads 9.28 | merge + shared + specific 1.97 | connect 0.69 | TOTAL 22.86
+== whole layer chained on the GPU (bf16 attention): only x_in comes from the CPU reference ==
+  attention branch output                            rel err %: video   1.3162 | audio   5.4547 | text   1.1817 | max |diff| 0.219 
+  stream state after attention                       rel err %: video   0.3950 | audio   1.4866 | text   0.2812 | max |diff| 0.226 
+  routing vs CPU reference                           identical top-6 sets, % of (token, head): video 93.428 | audio 90.733 | text 94.298; 98.8804% of selections; max |prob diff| on shared picks 2.60e-01
+  MLP branch output                                  rel err %: video   7.5342 | audio  13.1006 | text   3.7649 | max |diff| 2.88 
+  stream state after the layer                       rel err %: video   1.7409 | audio   5.7477 | text   0.5551 | max |diff| 1.82 
+  time at 4915 tokens (ms, one GPU, all 24 heads): mHC logits/coef/branch norm 2.31 | gates + QKV 1.35 | qk norm + RoPE 0.46 | attention bf16 3.77 | gate + proj 0.49 | connect 0.49 | mHC logits/coef/branch norm 2.93 | split 0.51 | routing + experts x12 heads 9.32 | merge + shared + specific 1.95 | connect 0.68 | TOTAL 24.27
+== v2 fused kernels, teacher-forced (mHC weights in 2 bf16 parts; group scales on every linear) ==
+  mhc_step, no connect (attn)                        coefficients vs CPU (fp32 state): max |diff| 1.46e-04, rms 1.71e-05
+  bin_rotq8: bf16 copy of the normalised input       rel err %: video   0.2254 | audio   0.2014 | text   0.2243 | max |diff| 0.0286 
+  QKV from the bin_rotq8 codes                       rel err %: video   0.3699 | audio   0.3336 | text   0.5026 | max |diff| 0.522 
+  qk_prep_i8 + INT8 attention (gate applied)         rel err %: video   0.9662 | audio   1.9294 | text   0.8527 | max |diff| 0.282 
+  gate + output projection, group scales             rel err %: video   0.6936 | audio   0.6229 | text   0.5995 | max |diff| 0.0451 
+  mhc_step: connect (attn) ...                       rel err %: video   0.2083 | audio   0.2271 | text   0.2147 | max |diff| 0.226 
+  mhc_step: ... + next logits/coefficients (mlp)     coefficients vs CPU (fp32 state): max |diff| 4.19e-04, rms 2.93e-05
+  split linear from the bin_rotq8 codes              rel err %: video   0.5675 | audio   0.3785 | text   0.5436 | max |diff| 0.0775 
+  merge linear, group scales                         rel err %: video   0.6614 | audio   0.7181 | text   0.6485 | max |diff| 0.0763 
+  shared expert (SwiGLU7 epilogue)                   rel err %: video   0.9202 | audio   1.2621 | text   1.5387 | max |diff| 0.0465 
+  modality-specific shared expert                    rel err %: video   0.7631 | audio   1.0358 | text   0.8680 | max |diff| 0.0734 
+  MLP branch sum                                     rel err %: video   0.7029 | audio   0.7958 | text   0.8576 | max |diff| 0.0984 
+  mhc_step: connect (mlp)                            rel err %: video   0.2062 | audio   0.2197 | text   0.2313 | max |diff| 0.254 
+== v2 whole layer chained on the GPU (INT8 attention): only x_in comes from the CPU reference ==
+  attention branch output                            rel err %: video   1.1986 | audio   2.1528 | text   1.0701 | max |diff| 0.0953 
+  stream state after attention                       rel err %: video   0.3689 | audio   0.6209 | text   0.2710 | max |diff| 0.222 
+  routing vs CPU reference                           identical top-6 sets, % of (token, head): video 93.987 | audio 95.767 | text 95.906; 99.0152% of selections; max |prob diff| on shared picks 3.07e-01
+  MLP branch output                                  rel err %: video   7.1488 | audio   9.0786 | text   2.7783 | max |diff| 3.33 
+  stream state after the layer                       rel err %: video   1.6564 | audio   4.0688 | text   0.4507 | max |diff| 1.71 
+  time at 4915 tokens (ms, one GPU, all 24 heads): mhc_step 0.53 | bin_rotq8 + gates + QKV 2.55 | qk/v prep + attention INT8 2.48 | gate + proj 0.66 | mhc_step (connect + next coef) 1.13 | bin_rotq8 0.62 | split 0.60 | routing + experts x12 heads 9.34 | merge + shared + specific 2.21 | mhc_step (connect) 1.14 | TOTAL 21.25

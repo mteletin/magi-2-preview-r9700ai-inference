@@ -1,0 +1,4 @@
+experts: 288 x (115x1280x256 + 115x256x1280) incl. int8->fp32 packing: 64.3 ms, 675.6 GFLOPS
+row-task MB= 48  4096x9216x3072: 238.3 ms  973.3 GFLOPS
+row-task MB= 96  4096x9216x3072: 214.5 ms  1081.2 GFLOPS
+row-task MB=192  4096x9216x3072: 230.0 ms  1008.3 GFLOPS

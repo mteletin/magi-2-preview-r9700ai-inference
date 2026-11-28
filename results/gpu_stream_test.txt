@@ -1,0 +1,8 @@
+per-GPU layer load: attention 6 heads x 2 x 57651 tokens, experts 3 heads x 2 seq, 3 dense GEMMs; expert weights per layer per GPU: 755 MB
+1 GPU concurrently:
+  gpu0: layer compute 186.5 ms | with streaming 185.5 ms (-0.5%) | copy issue->done 185.5 ms (4.1 GB/s if the copy alone)
+4 GPUs concurrently:
+  gpu0: layer compute 188.1 ms | with streaming 185.3 ms (-1.5%) | copy issue->done 185.3 ms (4.1 GB/s if the copy alone)
+  gpu1: layer compute 182.2 ms | with streaming 183.8 ms (+0.9%) | copy issue->done 183.8 ms (4.1 GB/s if the copy alone)
+  gpu2: layer compute 181.1 ms | with streaming 182.9 ms (+1.0%) | copy issue->done 182.9 ms (4.1 GB/s if the copy alone)
+  gpu3: layer compute 178.1 ms | with streaming 180.2 ms (+1.2%) | copy issue->done 180.2 ms (4.2 GB/s if the copy alone)

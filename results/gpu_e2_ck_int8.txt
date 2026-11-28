@@ -1,0 +1,13 @@
+hip backend available: True
+20.attention.linear_qkv      M= 4096 N= 9216 K= 3072 | ck W8A8  201.7 TOPS-eq (  1.15 ms) err 0.88% | torch bf16  117.3 TFLOPS (  1.98 ms) err 0.23% | speedup 1.72x
+20.attention.linear_qkv      M=16384 N= 9216 K= 3072 | ck W8A8  202.9 TOPS-eq (  4.57 ms) err 0.88% | torch bf16  118.2 TFLOPS (  7.85 ms) err 0.23% | speedup 1.72x
+20.attention.linear_qkv      M=32768 N= 9216 K= 3072 | ck W8A8  198.5 TOPS-eq (  9.35 ms) err 0.88% | torch bf16  118.8 TFLOPS ( 15.62 ms) err 0.23% | speedup 1.67x
+20.attention.linear_proj     M= 4096 N= 3072 K= 3072 | ck W8A8  164.2 TOPS-eq (  0.47 ms) err 0.88% | torch bf16  113.7 TFLOPS (  0.68 ms) err 0.23% | speedup 1.44x
+20.attention.linear_proj     M=16384 N= 3072 K= 3072 | ck W8A8  171.3 TOPS-eq (  1.81 ms) err 0.88% | torch bf16  110.6 TFLOPS (  2.80 ms) err 0.23% | speedup 1.55x
+20.attention.linear_proj     M=32768 N= 3072 K= 3072 | ck W8A8  171.8 TOPS-eq (  3.60 ms) err 0.88% | torch bf16  109.5 TFLOPS (  5.65 ms) err 0.23% | speedup 1.57x
+20.mlp.shared_expert_fc1     M= 4096 N= 2560 K= 3072 | ck W8A8  161.7 TOPS-eq (  0.40 ms) err 0.88% | torch bf16  124.2 TFLOPS (  0.52 ms) err 0.23% | speedup 1.30x
+20.mlp.shared_expert_fc1     M=16384 N= 2560 K= 3072 | ck W8A8  163.1 TOPS-eq (  1.58 ms) err 0.88% | torch bf16  121.7 TFLOPS (  2.12 ms) err 0.23% | speedup 1.34x
+20.mlp.shared_expert_fc1     M=32768 N= 2560 K= 3072 | ck W8A8  164.6 TOPS-eq (  3.13 ms) err 0.88% | torch bf16  115.7 TFLOPS (  4.46 ms) err 0.23% | speedup 1.42x
+0.mlp.down_proj.0            M= 4096 N= 3072 K= 8192 | ck W8A8  177.8 TOPS-eq (  1.16 ms) err 0.94% | torch bf16  103.3 TFLOPS (  1.99 ms) err 0.23% | speedup 1.72x
+0.mlp.down_proj.0            M=16384 N= 3072 K= 8192 | ck W8A8  186.2 TOPS-eq (  4.43 ms) err 0.94% | torch bf16  108.8 TFLOPS (  7.58 ms) err 0.23% | speedup 1.71x
+0.mlp.down_proj.0            M=32768 N= 3072 K= 8192 | ck W8A8  183.3 TOPS-eq (  9.00 ms) err 0.94% | torch bf16  109.7 TFLOPS ( 15.04 ms) err 0.23% | speedup 1.67x

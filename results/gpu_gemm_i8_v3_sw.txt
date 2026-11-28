@@ -1,0 +1,12 @@
+20.attention.linear_qkv                  M=32768 N= 9216 K= 3072 | rotq8  0.510 ms | gemm   9.279 ms ( 200.0 TOPS) | total   9.789 ms =  189.5 TOPS-eq
+  gemm_i8 vs exact integer reference (32 rows): 0 mismatches of 294912;  end-to-end vs fp32 truth: rel 0.874%
+20.attention.linear_qkv                  M=57651 N= 9216 K= 3072 | rotq8  0.900 ms | gemm  16.072 ms ( 203.1 TOPS) | total  16.971 ms =  192.3 TOPS-eq
+20.attention.linear_proj                 M=32768 N= 3072 K= 3072 | rotq8  0.510 ms | gemm   2.993 ms ( 206.6 TOPS) | total   3.503 ms =  176.6 TOPS-eq
+  gemm_i8 vs exact integer reference (32 rows): 0 mismatches of 98304;  end-to-end vs fp32 truth: rel 0.885%
+20.attention.linear_proj                 M=57651 N= 3072 K= 3072 | rotq8  0.899 ms | gemm   5.429 ms ( 200.4 TOPS) | total   6.328 ms =  171.9 TOPS-eq
+20.mlp.shared_expert_fc1                 M=32768 N= 2560 K= 3072 | rotq8  0.510 ms | gemm   2.476 ms ( 208.2 TOPS) | total   2.986 ms =  172.6 TOPS-eq
+  gemm_i8 vs exact integer reference (32 rows): 0 mismatches of 81920;  end-to-end vs fp32 truth: rel 0.886%
+20.mlp.shared_expert_fc1                 M=57651 N= 2560 K= 3072 | rotq8  0.899 ms | gemm   4.476 ms ( 202.6 TOPS) | total   5.375 ms =  168.7 TOPS-eq
+0.mlp.down_proj.0                        M=32768 N= 3072 K= 8192 | rotq8  1.371 ms | gemm   8.007 ms ( 206.0 TOPS) | total   9.378 ms =  175.9 TOPS-eq
+  gemm_i8 vs exact integer reference (32 rows): 0 mismatches of 98304;  end-to-end vs fp32 truth: rel 0.927%
+0.mlp.down_proj.0                        M=57651 N= 3072 K= 8192 | rotq8  2.400 ms | gemm  13.695 ms ( 211.9 TOPS) | total  16.094 ms =  180.3 TOPS-eq

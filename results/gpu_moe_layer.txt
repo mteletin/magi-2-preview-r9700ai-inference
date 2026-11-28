@@ -1,0 +1,9 @@
+layer 20 head 0, T=57651: router 0.294 ms | top-6 0.138 ms | group 0.088 ms | quantise x 0.077 ms | fused experts 6.044 ms | scatter 0.347 ms | TOTAL 6.987 ms per head
+  routing vs host fp32 reference (4096 rows): 0 rows differ (0 of 24576 selections) -> identical; max |prob diff| on matching rows 4.77e-07
+  tables: 345906 routed rows counted (expect 345906), 5538 tiles (expect 5538, grid upper bound 5661), 345906 valid slots, 0 inconsistent entries
+  output with GPU-built tables vs host-built tables: 0 mismatches of 14758656 values
+  end to end vs fp32-activation reference (48 tokens): rel 0.810%
+  routed rows per expert with the real router on random inputs: min 0, max 16203 (mean 1351)
+layer 5 head 7, T=57651: router 0.296 ms | top-6 0.142 ms | group 0.082 ms | quantise x 0.079 ms | fused experts 6.001 ms | scatter 0.346 ms | TOTAL 6.944 ms per head
+  routing vs host fp32 reference (4096 rows): 0 rows differ (0 of 24576 selections) -> identical; max |prob diff| on matching rows 4.17e-07
+  tables: 345906 routed rows counted (expect 345906), 5504 tiles (expect 5504, grid upper bound 5661), 345906 valid slots, 0 inconsistent entries

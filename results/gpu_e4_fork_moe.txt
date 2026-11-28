@@ -1,0 +1,4 @@
+  q = torch.zeros((1, 1, 8, 64), dtype=torch.float16, device=device)
+triton available: True | device AMD Radeon Graphics
+fork Triton MoE (bf16 hi/lo), T=4915: 33.354 ms per head = 1.7 TOPS-eq; err vs fp32 reference 0.375%
+fork Triton MoE (bf16 hi/lo), T=57651: 363.784 ms per head = 1.9 TOPS-eq; err vs fp32 reference 0.382%

@@ -1,0 +1,8 @@
+fast model loaded + packed in 16.7s
+fast vs oracle after layer  0: rel 8.203e-07
+fast vs oracle after layer  2: rel 9.791e-07
+fast vs oracle after layer 19: rel 3.542e-05
+fast vs oracle after layer 39: rel 6.540e-05
+fast vs oracle END-TO-END: video rel 3.525e-05  audio rel 2.025e-04   (fast forward 37.72s)
+fast vs double reference: video rel 2.360e-05 audio rel 1.395e-04; routing slots differing: 20 of 161280
+realistic forward: 4915 tokens (video 4608, audio 250, text 57): 235.9s  (~70 TFLOP -> 296 GFLOPS effective); video rms 1.100 audio rms 1.067

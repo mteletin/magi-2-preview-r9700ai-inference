@@ -1,0 +1,7 @@
+ E8b gpu0 ->    -     27.5   27.3   27.5  GB/s
+ E8b gpu1 ->   27.5    -     27.4   27.5  GB/s
+ E8b gpu2 ->   27.4   27.5    -     27.5  GB/s
+ E8b gpu3 ->   27.5   27.2   27.5    -    GB/s
+ E8b ring 0->1->2->3->0 all at once: 6.9 GB/s aggregate
+ E8b pairs 0<->1 and 2<->3 at once (same root complex): 13.7 GB/s aggregate
+ E8b pairs 0<->2 and 1<->3 at once (cross root complex): 7.2 GB/s aggregate

@@ -1,0 +1,5 @@
+ E8c RCCL all-reduce    1 MB bf16 x4:    0.29 ms  algbw   3.6 GB/s  busbw   5.4 GB/s
+ E8c RCCL all-reduce    8 MB bf16 x4:    0.71 ms  algbw  11.8 GB/s  busbw  17.7 GB/s
+ E8c RCCL all-reduce   32 MB bf16 x4:    4.81 ms  algbw   7.0 GB/s  busbw  10.5 GB/s
+ E8c RCCL all-reduce  128 MB bf16 x4:   11.47 ms  algbw  11.7 GB/s  busbw  17.5 GB/s
+ E8c RCCL all-reduce  256 MB bf16 x4:   22.23 ms  algbw  12.1 GB/s  busbw  18.1 GB/s

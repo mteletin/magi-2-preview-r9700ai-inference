@@ -1,0 +1,5107 @@
+<!DOCTYPE html><html lang="en" class="no-js"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://docs.vllm.ai/en/latest/api/vllm/model_executor/kernels/linear/mixed_precision/">
+<link rel="prev" href="../cute_dsl/skinny_gemm_plans/">
+<link rel="next" href="conch/">
+<link rel="icon" href="../../../../../../assets/logos/vllm-logo-only-light.ico">
+<meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+<title>mixed_precision - vLLM</title>
+<link rel="stylesheet" href="../../../../../../assets/stylesheets/main.ec1eaa64.min.css">
+<link rel="stylesheet" href="../../../../../../assets/stylesheets/palette.ab4e12ef.min.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback">
+<style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+<link rel="stylesheet" href="../../../../../../assets/_mkdocstrings.css">
+<link rel="stylesheet" href="../../../../../../mkdocs/stylesheets/extra.css">
+<script>__md_scope=new URL("../../../../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+<link href="../../../../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../../../../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+html.glightbox-open { overflow: initial; height: 100%; }
+.gslide-title { margin-top: 0px; user-select: text; }
+.gslide-desc { color: #666; user-select: text; }
+.gslide-image img { background: white; }
+.gscrollbar-fixer { padding-right: 15px; }
+.gdesc-inner { font-size: 0.75rem; }
+body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+</style><script async type="text/javascript" src="/_/static/javascript/readthedocs-addons.js"></script><meta name="readthedocs-project-slug" content="vllm" /><meta name="readthedocs-version-slug" content="latest" /><meta name="readthedocs-resolver-filename" content="/api/vllm/model_executor/kernels/linear/mixed_precision/" /><meta name="readthedocs-http-status" content="200" /></head>
+<body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+<input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+<input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+<label class="md-overlay" for="__drawer"></label>
+<div data-md-component="skip">
+<a href="#vllm.model_executor.kernels.linear.mixed_precision" class="md-skip">
+Skip to content
+</a>
+</div>
+<div data-md-component="announce">
+<aside class="md-banner">
+<div class="md-banner__inner md-grid md-typeset">
+<p>You are viewing the latest developer preview docs. <a href="https://docs.vllm.ai/en/stable/api/vllm/model_executor/kernels/linear/mixed_precision/">Click here</a> to view docs for the latest stable release.</p>
+</div>
+</aside>
+</div>
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+<nav class="md-header__inner md-grid" aria-label="Header">
+<a href="../../../../../.." title="vLLM" class="md-header__button md-logo" aria-label="vLLM" data-md-component="logo">
+<img src="../../../../../../assets/logos/vllm-logo-only-light.ico" alt="logo">
+</a>
+<label class="md-header__button md-icon" for="__drawer">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+</label>
+<div class="md-header__title" data-md-component="header-title">
+<div class="md-header__ellipsis">
+<div class="md-header__topic">
+<span class="md-ellipsis">
+vLLM
+</span>
+</div>
+<div class="md-header__topic" data-md-component="header-topic">
+<span class="md-ellipsis">
+mixed_precision
+</span>
+</div>
+</div>
+</div>
+<form class="md-header__option" data-md-component="palette">
+<input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="Switch to light mode" type="radio" name="__palette" id="__palette_0">
+<label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden="">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"></path></svg>
+</label>
+<input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="white" data-md-color-accent="indigo" aria-label="Switch to dark mode" type="radio" name="__palette" id="__palette_1">
+<label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden="">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+</label>
+<input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="black" data-md-color-accent="indigo" aria-label="Switch to system preference" type="radio" name="__palette" id="__palette_2">
+<label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden="">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 2c-1.82 0-3.53.5-5 1.35C8 5.08 10 8.3 10 12s-2 6.92-5 8.65C6.47 21.5 8.18 22 10 22a10 10 0 0 0 10-10A10 10 0 0 0 10 2"></path></svg>
+</label>
+</form>
+<script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+<label class="md-header__button md-icon" for="__search">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+</label>
+<div class="md-search" data-md-component="search" role="dialog">
+<label class="md-search__overlay" for="__search"></label>
+<div class="md-search__inner" role="search">
+<form class="md-search__form" name="search">
+<input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+<label class="md-search__icon md-icon" for="__search">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+</label>
+<nav class="md-search__options" aria-label="Search">
+<a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard="" data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"></path></svg>
+</a>
+<button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+</button>
+</nav>
+</form>
+<div class="md-search__output">
+<div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix="">
+<div class="md-search-result" data-md-component="search-result">
+<div class="md-search-result__meta">
+Initializing search
+</div>
+<ol class="md-search-result__list" role="presentation"></ol>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="md-header__source">
+<a href="https://github.com/vllm-project/vllm" title="Go to repository" class="md-source" data-md-component="source">
+<div class="md-source__icon md-icon">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"></path></svg>
+</div>
+<div class="md-source__repository">
+GitHub
+</div>
+</a>
+</div>
+</nav>
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+<div class="md-grid">
+<ul class="md-tabs__list">
+<li class="md-tabs__item">
+<a href="../../../../../.." class="md-tabs__link">
+Home
+</a>
+</li>
+<li class="md-tabs__item">
+<a href="../../../../../../usage/" class="md-tabs__link">
+User Guide
+</a>
+</li>
+<li class="md-tabs__item">
+<a href="../../../../../../contributing/" class="md-tabs__link">
+Developer Guide
+</a>
+</li>
+<li class="md-tabs__item">
+<a href="../../../../../../benchmarking/" class="md-tabs__link">
+Benchmarking
+</a>
+</li>
+<li class="md-tabs__item md-tabs__item--active">
+<a href="../../../../../" class="md-tabs__link">
+API Reference
+</a>
+</li>
+<li class="md-tabs__item">
+<a href="../../../../../../cli/" class="md-tabs__link">
+CLI Reference
+</a>
+</li>
+<li class="md-tabs__item">
+<a href="../../../../../../community/contact_us/" class="md-tabs__link">
+Community
+</a>
+</li>
+</ul>
+</div>
+</nav>
+</header>
+<div class="md-container" data-md-component="container">
+<main class="md-main" data-md-component="main">
+<div class="md-main__inner md-grid">
+<div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+<div class="md-sidebar__scrollwrap">
+<div class="md-sidebar__inner">
+<!-- Material nav.html (https://github.com/squidfunk/mkdocs-material/blob/9.7.7/material/templates/partials/nav.html) with navigation.prune applied to the API reference only -->
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+<label class="md-nav__title" for="__drawer">
+<a href="../../../../../.." title="vLLM" class="md-nav__button md-logo" aria-label="vLLM" data-md-component="logo">
+<img src="../../../../../../assets/logos/vllm-logo-only-light.ico" alt="logo">
+</a>
+vLLM
+</label>
+<div class="md-nav__source">
+<a href="https://github.com/vllm-project/vllm" title="Go to repository" class="md-source" data-md-component="source">
+<div class="md-source__icon md-icon">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"></path></svg>
+</div>
+<div class="md-source__repository">
+GitHub
+</div>
+</a>
+</div>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../.." class="md-nav__link">
+<span class="md-ellipsis">
+Home
+</span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2">
+<div class="md-nav__link md-nav__container">
+<a href="../../../../../../usage/" class="md-nav__link ">
+<span class="md-ellipsis">
+User Guide
+</span>
+</a>
+<label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2">
+<span class="md-nav__icon md-icon"></span>
+User Guide
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2">
+<label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+<span class="md-ellipsis">
+Getting Started
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2">
+<span class="md-nav__icon md-icon"></span>
+Getting Started
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../getting_started/quickstart/" class="md-nav__link">
+<span class="md-ellipsis">
+Quickstart
+</span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_2">
+<div class="md-nav__link md-nav__container">
+<a href="../../../../../../getting_started/installation/" class="md-nav__link ">
+<span class="md-ellipsis">
+Installation
+</span>
+</a>
+<label class="md-nav__link " for="__nav_2_2_2" id="__nav_2_2_2_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_2_2_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_2">
+<span class="md-nav__icon md-icon"></span>
+Installation
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../getting_started/installation/gpu/" class="md-nav__link">
+<span class="md-ellipsis">
+GPU
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../getting_started/installation/cpu/" class="md-nav__link">
+<span class="md-ellipsis">
+CPU
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="https://docs.vllm.ai/projects/tpu/en/latest/getting_started/installation/" class="md-nav__link">
+<span class="md-ellipsis">
+TPU
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_3">
+<div class="md-nav__link md-nav__container">
+<a href="../../../../../../examples/" class="md-nav__link ">
+<span class="md-ellipsis">
+Examples
+</span>
+</a>
+<label class="md-nav__link " for="__nav_2_2_3" id="__nav_2_2_3_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_2_3_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_3">
+<span class="md-nav__icon md-icon"></span>
+Examples
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_3_2">
+<label class="md-nav__link" for="__nav_2_2_3_2" id="__nav_2_2_3_2_label" tabindex="0">
+<span class="md-ellipsis">
+Applications
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_2_3_2_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_3_2">
+<span class="md-nav__icon md-icon"></span>
+Applications
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../examples/applications/api_server/" class="md-nav__link">
+<span class="md-ellipsis">
+API Server
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/applications/chatbot/" class="md-nav__link">
+<span class="md-ellipsis">
+Chatbot
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/applications/rag/" class="md-nav__link">
+<span class="md-ellipsis">
+Rag
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_3_3">
+<label class="md-nav__link" for="__nav_2_2_3_3" id="__nav_2_2_3_3_label" tabindex="0">
+<span class="md-ellipsis">
+Basic
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_2_3_3_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_3_3">
+<span class="md-nav__icon md-icon"></span>
+Basic
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../examples/basic/offline_inference/" class="md-nav__link">
+<span class="md-ellipsis">
+Offline Inference
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/basic/online_serving/" class="md-nav__link">
+<span class="md-ellipsis">
+Online Serving
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_3_4">
+<label class="md-nav__link" for="__nav_2_2_3_4" id="__nav_2_2_3_4_label" tabindex="0">
+<span class="md-ellipsis">
+Deployment
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_2_3_4_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_3_4">
+<span class="md-nav__icon md-icon"></span>
+Deployment
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../examples/deployment/async_llm_streaming/" class="md-nav__link">
+<span class="md-ellipsis">
+Async LLM Streaming
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/deployment/chart-helm/" class="md-nav__link">
+<span class="md-ellipsis">
+Helm Charts
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/deployment/llm_engine_example/" class="md-nav__link">
+<span class="md-ellipsis">
+LLM Engine Example
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/deployment/sagemaker-entrypoint/" class="md-nav__link">
+<span class="md-ellipsis">
+Sagemaker-Entrypoint
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_3_5">
+<label class="md-nav__link" for="__nav_2_2_3_5" id="__nav_2_2_3_5_label" tabindex="0">
+<span class="md-ellipsis">
+Disaggregated
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_2_3_5_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_3_5">
+<span class="md-nav__icon md-icon"></span>
+Disaggregated
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../examples/disaggregated/disaggregated_encoder/" class="md-nav__link">
+<span class="md-ellipsis">
+Disaggregated Encoder
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/disaggregated/disaggregated_serving/" class="md-nav__link">
+<span class="md-ellipsis">
+Disaggregated Serving
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/disaggregated/ec_both_encoder/" class="md-nav__link">
+<span class="md-ellipsis">
+Ec Both Encoder
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/disaggregated/example_connector/" class="md-nav__link">
+<span class="md-ellipsis">
+Disaggregated Prefill V1
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/disaggregated/flexkv_connector/" class="md-nav__link">
+<span class="md-ellipsis">
+Flexkv Connector
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/disaggregated/kv_load_failure_recovery_offline/" class="md-nav__link">
+<span class="md-ellipsis">
+KV Load Failure Recovery Test
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/disaggregated/lmcache/" class="md-nav__link">
+<span class="md-ellipsis">
+LMCache Examples
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/disaggregated/mooncake_connector/" class="md-nav__link">
+<span class="md-ellipsis">
+Mooncake Connector
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/disaggregated/mooncake_store/" class="md-nav__link">
+<span class="md-ellipsis">
+Mooncake Store
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_3_6">
+<label class="md-nav__link" for="__nav_2_2_3_6" id="__nav_2_2_3_6_label" tabindex="0">
+<span class="md-ellipsis">
+Features
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_2_3_6_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_3_6">
+<span class="md-nav__icon md-icon"></span>
+Features
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../examples/features/automatic_prefix_caching/" class="md-nav__link">
+<span class="md-ellipsis">
+Automatic Prefix Caching
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/features/context_extension/" class="md-nav__link">
+<span class="md-ellipsis">
+Context Extension
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/features/data_parallel/" class="md-nav__link">
+<span class="md-ellipsis">
+Data Parallel
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/features/kv_events/" class="md-nav__link">
+<span class="md-ellipsis">
+Kv Events
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/features/logging_configuration/" class="md-nav__link">
+<span class="md-ellipsis">
+Logging Configuration
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/features/logits_processor/" class="md-nav__link">
+<span class="md-ellipsis">
+Custom Logits Processors
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/features/lora/" class="md-nav__link">
+<span class="md-ellipsis">
+LoRA
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/features/openai_batch/" class="md-nav__link">
+<span class="md-ellipsis">
+Offline Inference with the OpenAI Batch file format
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/features/profiling/" class="md-nav__link">
+<span class="md-ellipsis">
+Profiling
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/features/prompt_embed/" class="md-nav__link">
+<span class="md-ellipsis">
+Prompt Embed
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/features/reset_kv/" class="md-nav__link">
+<span class="md-ellipsis">
+Reset Kv
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/features/sharded_state/" class="md-nav__link">
+<span class="md-ellipsis">
+Sharded State
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/features/speculative_decoding/" class="md-nav__link">
+<span class="md-ellipsis">
+Speculative Decoding
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/features/structured_diffusion/" class="md-nav__link">
+<span class="md-ellipsis">
+Structured reads on DiffusionGemma
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/features/structured_outputs/" class="md-nav__link">
+<span class="md-ellipsis">
+Structured Outputs
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/features/tensorize_vllm_model/" class="md-nav__link">
+<span class="md-ellipsis">
+Tensorize vLLM Model
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/features/torchrun/" class="md-nav__link">
+<span class="md-ellipsis">
+Torchrun
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_3_7">
+<label class="md-nav__link" for="__nav_2_2_3_7" id="__nav_2_2_3_7_label" tabindex="0">
+<span class="md-ellipsis">
+Generate
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_2_3_7_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_3_7">
+<span class="md-nav__icon md-icon"></span>
+Generate
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../examples/generate/batched_chat_completions_online/" class="md-nav__link">
+<span class="md-ellipsis">
+Batched Chat Completions Online
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/generate/multimodal/" class="md-nav__link">
+<span class="md-ellipsis">
+Multimodal
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/generate/qwen_1m_offline/" class="md-nav__link">
+<span class="md-ellipsis">
+Qwen 1M Offline
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/generate/trace_replay_offline/" class="md-nav__link">
+<span class="md-ellipsis">
+Trace Replay Offline
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_3_8">
+<label class="md-nav__link" for="__nav_2_2_3_8" id="__nav_2_2_3_8_label" tabindex="0">
+<span class="md-ellipsis">
+Observability
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_2_3_8_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_3_8">
+<span class="md-nav__icon md-icon"></span>
+Observability
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../examples/observability/dashboards/" class="md-nav__link">
+<span class="md-ellipsis">
+Monitoring Dashboards
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/observability/metrics/" class="md-nav__link">
+<span class="md-ellipsis">
+Metrics
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/observability/opentelemetry/" class="md-nav__link">
+<span class="md-ellipsis">
+Setup OpenTelemetry POC
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/observability/prometheus_grafana/" class="md-nav__link">
+<span class="md-ellipsis">
+Prometheus and Grafana
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_3_9">
+<label class="md-nav__link" for="__nav_2_2_3_9" id="__nav_2_2_3_9_label" tabindex="0">
+<span class="md-ellipsis">
+Pooling
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_2_3_9_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_3_9">
+<span class="md-nav__icon md-icon"></span>
+Pooling
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../examples/pooling/classify/" class="md-nav__link">
+<span class="md-ellipsis">
+Classify
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/pooling/embed/" class="md-nav__link">
+<span class="md-ellipsis">
+Embed
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/pooling/plugin/" class="md-nav__link">
+<span class="md-ellipsis">
+Plugin
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/pooling/reward/" class="md-nav__link">
+<span class="md-ellipsis">
+Reward
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/pooling/score/" class="md-nav__link">
+<span class="md-ellipsis">
+Score
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/pooling/token_classify/" class="md-nav__link">
+<span class="md-ellipsis">
+Token Classify
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/pooling/token_embed/" class="md-nav__link">
+<span class="md-ellipsis">
+Token Embed
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_3_10">
+<label class="md-nav__link" for="__nav_2_2_3_10" id="__nav_2_2_3_10_label" tabindex="0">
+<span class="md-ellipsis">
+Ray Serving
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_2_3_10_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_3_10">
+<span class="md-nav__icon md-icon"></span>
+Ray Serving
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../examples/ray_serving/batch_llm_inference/" class="md-nav__link">
+<span class="md-ellipsis">
+Batch LLM Inference
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/ray_serving/elastic_ep/" class="md-nav__link">
+<span class="md-ellipsis">
+Elastic Ep
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/ray_serving/multi-node-serving/" class="md-nav__link">
+<span class="md-ellipsis">
+Multi-Node-Serving
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/ray_serving/ray_serve_deepseek/" class="md-nav__link">
+<span class="md-ellipsis">
+Ray Serve Deepseek
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/ray_serving/run_cluster/" class="md-nav__link">
+<span class="md-ellipsis">
+Run Cluster
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_3_11">
+<label class="md-nav__link" for="__nav_2_2_3_11" id="__nav_2_2_3_11_label" tabindex="0">
+<span class="md-ellipsis">
+Reasoning
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_2_3_11_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_3_11">
+<span class="md-nav__icon md-icon"></span>
+Reasoning
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../examples/reasoning/openai_chat_completion_tool_calls_with_reasoning/" class="md-nav__link">
+<span class="md-ellipsis">
+OpenAI Chat Completion Tool Calls With Reasoning
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/reasoning/openai_chat_completion_with_reasoning/" class="md-nav__link">
+<span class="md-ellipsis">
+OpenAI Chat Completion With Reasoning
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/reasoning/openai_chat_completion_with_reasoning_streaming/" class="md-nav__link">
+<span class="md-ellipsis">
+OpenAI Chat Completion With Reasoning Streaming
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/reasoning/openai_responses_client/" class="md-nav__link">
+<span class="md-ellipsis">
+OpenAI Responses Client
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_3_12">
+<label class="md-nav__link" for="__nav_2_2_3_12" id="__nav_2_2_3_12_label" tabindex="0">
+<span class="md-ellipsis">
+RL
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_2_3_12_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_3_12">
+<span class="md-nav__icon md-icon"></span>
+RL
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../examples/rl/batch_invariance/" class="md-nav__link">
+<span class="md-ellipsis">
+Batch Invariance
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/rl/pause_resume/" class="md-nav__link">
+<span class="md-ellipsis">
+Pause Resume
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/rl/rdt_vllm_serve/" class="md-nav__link">
+<span class="md-ellipsis">
+Rdt vLLM Serve
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/rl/rdt_weight_source/" class="md-nav__link">
+<span class="md-ellipsis">
+Rdt Weight Source
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/rl/rlhf_async_new_apis/" class="md-nav__link">
+<span class="md-ellipsis">
+RLHF Async New APIs
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/rl/rlhf_http_ipc/" class="md-nav__link">
+<span class="md-ellipsis">
+RLHF Http IPC
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/rl/rlhf_http_ipc_no_vllm/" class="md-nav__link">
+<span class="md-ellipsis">
+RLHF Http IPC No vLLM
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/rl/rlhf_http_nccl/" class="md-nav__link">
+<span class="md-ellipsis">
+RLHF Http NCCL
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/rl/rlhf_http_nccl_no_vllm/" class="md-nav__link">
+<span class="md-ellipsis">
+RLHF Http NCCL No vLLM
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/rl/rlhf_ipc_fsdp_ep/" class="md-nav__link">
+<span class="md-ellipsis">
+RLHF IPC Fsdp Ep
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/rl/rlhf_m2n/" class="md-nav__link">
+<span class="md-ellipsis">
+RLHF M2N
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/rl/rlhf_nccl_fsdp_ep/" class="md-nav__link">
+<span class="md-ellipsis">
+RLHF NCCL Fsdp Ep
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/rl/rlhf_nccl_multi_source/" class="md-nav__link">
+<span class="md-ellipsis">
+RLHF NCCL Multi Source
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/rl/rlhf_sharded_rdt_small_ep/" class="md-nav__link">
+<span class="md-ellipsis">
+RLHF Sharded Rdt Small Ep
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/rl/rlhf_sparse_nccl/" class="md-nav__link">
+<span class="md-ellipsis">
+RLHF Sparse NCCL
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/rl/routed_experts_e2e/" class="md-nav__link">
+<span class="md-ellipsis">
+Routed Experts E2E
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/rl/skip_loading_weights_in_engine_init/" class="md-nav__link">
+<span class="md-ellipsis">
+Skip Loading Weights In Engine Init
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_3_13">
+<label class="md-nav__link" for="__nav_2_2_3_13" id="__nav_2_2_3_13_label" tabindex="0">
+<span class="md-ellipsis">
+Scale Out
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_2_3_13_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_3_13">
+<span class="md-nav__icon md-icon"></span>
+Scale Out
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../examples/scale_out/__init__/" class="md-nav__link">
+<span class="md-ellipsis">
+Init
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/scale_out/example_mm_serve/" class="md-nav__link">
+<span class="md-ellipsis">
+Example Mm Serve
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/scale_out/token_generation_client/" class="md-nav__link">
+<span class="md-ellipsis">
+Token Generation Client
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_3_14">
+<label class="md-nav__link" for="__nav_2_2_3_14" id="__nav_2_2_3_14_label" tabindex="0">
+<span class="md-ellipsis">
+Speech To Text
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_2_3_14_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_3_14">
+<span class="md-nav__icon md-icon"></span>
+Speech To Text
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../examples/speech_to_text/openai/" class="md-nav__link">
+<span class="md-ellipsis">
+OpenAI
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/speech_to_text/realtime/" class="md-nav__link">
+<span class="md-ellipsis">
+Realtime
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2_3_15">
+<label class="md-nav__link" for="__nav_2_2_3_15" id="__nav_2_2_3_15_label" tabindex="0">
+<span class="md-ellipsis">
+Tool Calling
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_2_3_15_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_2_3_15">
+<span class="md-nav__icon md-icon"></span>
+Tool Calling
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../examples/tool_calling/chat_with_tools_offline/" class="md-nav__link">
+<span class="md-ellipsis">
+Chat With Tools Offline
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/tool_calling/openai_chat_completion_client_with_tools/" class="md-nav__link">
+<span class="md-ellipsis">
+OpenAI Chat Completion Client With Tools
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/tool_calling/openai_chat_completion_client_with_tools_required/" class="md-nav__link">
+<span class="md-ellipsis">
+OpenAI Chat Completion Client With Tools Required
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/tool_calling/openai_chat_completion_client_with_tools_xlam/" class="md-nav__link">
+<span class="md-ellipsis">
+OpenAI Chat Completion Client With Tools Xlam
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/tool_calling/openai_chat_completion_client_with_tools_xlam_streaming/" class="md-nav__link">
+<span class="md-ellipsis">
+OpenAI Chat Completion Client With Tools Xlam Streaming
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/tool_calling/openai_responses_client_with_mcp_tools/" class="md-nav__link">
+<span class="md-ellipsis">
+OpenAI Responses Client With Mcp Tools
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../examples/tool_calling/openai_responses_client_with_tools/" class="md-nav__link">
+<span class="md-ellipsis">
+OpenAI Responses Client With Tools
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3">
+<label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+<span class="md-ellipsis">
+General
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_3">
+<span class="md-nav__icon md-icon"></span>
+General
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../usage/v1_guide/" class="md-nav__link">
+<span class="md-ellipsis">
+vLLM V1
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../usage/faq/" class="md-nav__link">
+<span class="md-ellipsis">
+Frequently Asked Questions
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../usage/metrics/" class="md-nav__link">
+<span class="md-ellipsis">
+Production Metrics
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../usage/reproducibility/" class="md-nav__link">
+<span class="md-ellipsis">
+Reproducibility
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../usage/security/" class="md-nav__link">
+<span class="md-ellipsis">
+Security
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../usage/troubleshooting/" class="md-nav__link">
+<span class="md-ellipsis">
+Troubleshooting
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../usage/usage_stats/" class="md-nav__link">
+<span class="md-ellipsis">
+Usage Stats Collection
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4">
+<label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+<span class="md-ellipsis">
+Inference and Serving
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_4">
+<span class="md-nav__icon md-icon"></span>
+Inference and Serving
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../serving/offline_inference/" class="md-nav__link">
+<span class="md-ellipsis">
+Offline Inference
+</span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4_2">
+<div class="md-nav__link md-nav__container">
+<a href="../../../../../../serving/online_serving/" class="md-nav__link ">
+<span class="md-ellipsis">
+Online Serving
+</span>
+</a>
+<label class="md-nav__link " for="__nav_2_4_2" id="__nav_2_4_2_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_2_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_4_2">
+<span class="md-nav__icon md-icon"></span>
+Online Serving
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../serving/online_serving/derenderer/" class="md-nav__link">
+<span class="md-ellipsis">
+Derenderer APIs
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../serving/online_serving/generative_scoring/" class="md-nav__link">
+<span class="md-ellipsis">
+Generative Scoring
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../serving/online_serving/openai_compatible_server/" class="md-nav__link">
+<span class="md-ellipsis">
+OpenAI-Compatible Server
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../serving/online_serving/renderer/" class="md-nav__link">
+<span class="md-ellipsis">
+Renderer APIs
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../serving/online_serving/speech_to_text/" class="md-nav__link">
+<span class="md-ellipsis">
+Speech to Text APIs
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../serving/online_serving/token_in_token_out/" class="md-nav__link">
+<span class="md-ellipsis">
+Tokens In &lt;&gt; Tokens Out API
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../serving/online_serving/trace_replay/" class="md-nav__link">
+<span class="md-ellipsis">
+Trace Replay
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../serving/context_parallel_deployment/" class="md-nav__link">
+<span class="md-ellipsis">
+Context Parallel Deployment
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../serving/data_parallel_deployment/" class="md-nav__link">
+<span class="md-ellipsis">
+Data Parallel Deployment
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../serving/distributed_troubleshooting/" class="md-nav__link">
+<span class="md-ellipsis">
+Troubleshooting distributed deployments
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../serving/expert_parallel_deployment/" class="md-nav__link">
+<span class="md-ellipsis">
+Expert Parallel Deployment
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../serving/parallelism_scaling/" class="md-nav__link">
+<span class="md-ellipsis">
+Parallelism and Scaling
+</span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4_8">
+<label class="md-nav__link" for="__nav_2_4_8" id="__nav_2_4_8_label" tabindex="0">
+<span class="md-ellipsis">
+Integrations
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_8_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_4_8">
+<span class="md-nav__icon md-icon"></span>
+Integrations
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../serving/integrations/claude_code/" class="md-nav__link">
+<span class="md-ellipsis">
+Claude Code
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../serving/integrations/codex/" class="md-nav__link">
+<span class="md-ellipsis">
+Codex
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../serving/integrations/langchain/" class="md-nav__link">
+<span class="md-ellipsis">
+LangChain
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../serving/integrations/llamaindex/" class="md-nav__link">
+<span class="md-ellipsis">
+LlamaIndex
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5">
+<label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
+<span class="md-ellipsis">
+Deployment
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_5">
+<span class="md-nav__icon md-icon"></span>
+Deployment
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../deployment/docker/" class="md-nav__link">
+<span class="md-ellipsis">
+Using Docker
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/k8s/" class="md-nav__link">
+<span class="md-ellipsis">
+Using Kubernetes
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/nginx/" class="md-nav__link">
+<span class="md-ellipsis">
+Using Nginx
+</span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5_4">
+<label class="md-nav__link" for="__nav_2_5_4" id="__nav_2_5_4_label" tabindex="0">
+<span class="md-ellipsis">
+Frameworks
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_5_4_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_5_4">
+<span class="md-nav__icon md-icon"></span>
+Frameworks
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../deployment/frameworks/anyscale/" class="md-nav__link">
+<span class="md-ellipsis">
+Anyscale
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/frameworks/anything-llm/" class="md-nav__link">
+<span class="md-ellipsis">
+AnythingLLM
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/frameworks/autogen/" class="md-nav__link">
+<span class="md-ellipsis">
+AutoGen
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/frameworks/bentoml/" class="md-nav__link">
+<span class="md-ellipsis">
+BentoML
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/frameworks/cerebrium/" class="md-nav__link">
+<span class="md-ellipsis">
+Cerebrium
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/frameworks/chatbox/" class="md-nav__link">
+<span class="md-ellipsis">
+Chatbox
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/frameworks/crusoe/" class="md-nav__link">
+<span class="md-ellipsis">
+Crusoe
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/frameworks/dify/" class="md-nav__link">
+<span class="md-ellipsis">
+Dify
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/frameworks/dstack/" class="md-nav__link">
+<span class="md-ellipsis">
+dstack
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/frameworks/haystack/" class="md-nav__link">
+<span class="md-ellipsis">
+Haystack
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/frameworks/helm/" class="md-nav__link">
+<span class="md-ellipsis">
+Helm
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/frameworks/hf_inference_endpoints/" class="md-nav__link">
+<span class="md-ellipsis">
+Hugging Face Inference Endpoints
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/frameworks/litellm/" class="md-nav__link">
+<span class="md-ellipsis">
+LiteLLM
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/frameworks/lobe-chat/" class="md-nav__link">
+<span class="md-ellipsis">
+Lobe Chat
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/frameworks/lws/" class="md-nav__link">
+<span class="md-ellipsis">
+LWS
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/frameworks/modal/" class="md-nav__link">
+<span class="md-ellipsis">
+Modal
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/frameworks/nebius/" class="md-nav__link">
+<span class="md-ellipsis">
+Nebius Serverless AI
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/frameworks/open-webui/" class="md-nav__link">
+<span class="md-ellipsis">
+Open WebUI
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/frameworks/retrieval_augmented_generation/" class="md-nav__link">
+<span class="md-ellipsis">
+Retrieval-Augmented Generation
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/frameworks/runpod/" class="md-nav__link">
+<span class="md-ellipsis">
+RunPod
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/frameworks/skypilot/" class="md-nav__link">
+<span class="md-ellipsis">
+SkyPilot
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/frameworks/streamlit/" class="md-nav__link">
+<span class="md-ellipsis">
+Streamlit
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/frameworks/triton/" class="md-nav__link">
+<span class="md-ellipsis">
+NVIDIA Triton
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5_5">
+<label class="md-nav__link" for="__nav_2_5_5" id="__nav_2_5_5_label" tabindex="0">
+<span class="md-ellipsis">
+Integrations
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_5_5_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_5_5">
+<span class="md-nav__icon md-icon"></span>
+Integrations
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../deployment/integrations/aibrix/" class="md-nav__link">
+<span class="md-ellipsis">
+AIBrix
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/integrations/dynamo/" class="md-nav__link">
+<span class="md-ellipsis">
+NVIDIA Dynamo
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/integrations/k8s-aibom/" class="md-nav__link">
+<span class="md-ellipsis">
+k8s-aibom
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/integrations/kaito/" class="md-nav__link">
+<span class="md-ellipsis">
+KAITO
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/integrations/kserve/" class="md-nav__link">
+<span class="md-ellipsis">
+KServe
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/integrations/kthena/" class="md-nav__link">
+<span class="md-ellipsis">
+Kthena
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/integrations/kubeai/" class="md-nav__link">
+<span class="md-ellipsis">
+KubeAI
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/integrations/kuberay/" class="md-nav__link">
+<span class="md-ellipsis">
+KubeRay
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/integrations/llamastack/" class="md-nav__link">
+<span class="md-ellipsis">
+Llama Stack
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/integrations/llm-d/" class="md-nav__link">
+<span class="md-ellipsis">
+llm-d
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/integrations/llmaz/" class="md-nav__link">
+<span class="md-ellipsis">
+llmaz
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../deployment/integrations/production-stack/" class="md-nav__link">
+<span class="md-ellipsis">
+Production stack
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6">
+<div class="md-nav__link md-nav__container">
+<a href="../../../../../../training/" class="md-nav__link ">
+<span class="md-ellipsis">
+Training
+</span>
+</a>
+<label class="md-nav__link " for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_6">
+<span class="md-nav__icon md-icon"></span>
+Training
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../training/async_rl/" class="md-nav__link">
+<span class="md-ellipsis">
+Async Reinforcement Learning
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../training/trl/" class="md-nav__link">
+<span class="md-ellipsis">
+Transformers Reinforcement Learning
+</span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6_4">
+<div class="md-nav__link md-nav__container">
+<a href="../../../../../../training/rollout_artifacts/" class="md-nav__link ">
+<span class="md-ellipsis">
+Rollout Artifacts
+</span>
+</a>
+<label class="md-nav__link " for="__nav_2_6_4" id="__nav_2_6_4_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_6_4_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_6_4">
+<span class="md-nav__icon md-icon"></span>
+Rollout Artifacts
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../training/rollout_artifacts/prompt_token_id_logprobs/" class="md-nav__link">
+<span class="md-ellipsis">
+Prompt Token ID Logprobs (Teacher Scoring)
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../training/rollout_artifacts/routed_experts/" class="md-nav__link">
+<span class="md-ellipsis">
+Routed Experts Return (MoE Routing Replay / R3)
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../training/rollout_artifacts/sampling_mask/" class="md-nav__link">
+<span class="md-ellipsis">
+Sampling Mask (Distribution Replay)
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6_5">
+<div class="md-nav__link md-nav__container">
+<a href="../../../../../../training/weight_updates/" class="md-nav__link ">
+<span class="md-ellipsis">
+Weight Updates
+</span>
+</a>
+<label class="md-nav__link " for="__nav_2_6_5" id="__nav_2_6_5_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_6_5_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_6_5">
+<span class="md-nav__icon md-icon"></span>
+Weight Updates
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../training/weight_updates/direct_reload/" class="md-nav__link">
+<span class="md-ellipsis">
+Direct Weight Reload
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../training/weight_updates/layerwise/" class="md-nav__link">
+<span class="md-ellipsis">
+What is Layerwise (Re)loading?
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../training/weight_updates/weight_checker/" class="md-nav__link">
+<span class="md-ellipsis">
+Weight Checker
+</span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6_5_5">
+<label class="md-nav__link" for="__nav_2_6_5_5" id="__nav_2_6_5_5_label" tabindex="0">
+<span class="md-ellipsis">
+Engines
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_6_5_5_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_6_5_5">
+<span class="md-nav__icon md-icon"></span>
+Engines
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../training/weight_updates/engines/base/" class="md-nav__link">
+<span class="md-ellipsis">
+Base Classes and Custom Engines
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../training/weight_updates/engines/connex/" class="md-nav__link">
+<span class="md-ellipsis">
+Connex Engine
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../training/weight_updates/engines/ipc/" class="md-nav__link">
+<span class="md-ellipsis">
+IPC Engine
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../training/weight_updates/engines/m2n/" class="md-nav__link">
+<span class="md-ellipsis">
+NCCL M2N Engine
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../training/weight_updates/engines/modelexpress/" class="md-nav__link">
+<span class="md-ellipsis">
+ModelExpress Engine
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../training/weight_updates/engines/nccl/" class="md-nav__link">
+<span class="md-ellipsis">
+NCCL Engine
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../training/weight_updates/engines/sharded_rdt/" class="md-nav__link">
+<span class="md-ellipsis">
+Sharded RDT Engine
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../training/weight_updates/engines/sparse_disk/" class="md-nav__link">
+<span class="md-ellipsis">
+Sparse Disk
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_7">
+<div class="md-nav__link md-nav__container">
+<a href="../../../../../../configuration/" class="md-nav__link ">
+<span class="md-ellipsis">
+Configuration
+</span>
+</a>
+<label class="md-nav__link " for="__nav_2_7" id="__nav_2_7_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_7_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_7">
+<span class="md-nav__icon md-icon"></span>
+Configuration
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../configuration/conserving_memory/" class="md-nav__link">
+<span class="md-ellipsis">
+Conserving Memory
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../configuration/engine_args/" class="md-nav__link">
+<span class="md-ellipsis">
+Engine Arguments
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../configuration/env_vars/" class="md-nav__link">
+<span class="md-ellipsis">
+Environment Variables
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../configuration/model_resolution/" class="md-nav__link">
+<span class="md-ellipsis">
+Model Resolution
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../configuration/optimization/" class="md-nav__link">
+<span class="md-ellipsis">
+Optimization and Tuning
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../configuration/serve_args/" class="md-nav__link">
+<span class="md-ellipsis">
+Server Arguments
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="https://docs.vllm.ai/projects/tpu/en/latest/" class="md-nav__link">
+<span class="md-ellipsis">
+TPU
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_8">
+<label class="md-nav__link" for="__nav_2_8" id="__nav_2_8_label" tabindex="0">
+<span class="md-ellipsis">
+Models
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_8_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_8">
+<span class="md-nav__icon md-icon"></span>
+Models
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../models/supported_models/" class="md-nav__link">
+<span class="md-ellipsis">
+Supported Models
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../models/generative_models/" class="md-nav__link">
+<span class="md-ellipsis">
+Generative Models
+</span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_8_3">
+<div class="md-nav__link md-nav__container">
+<a href="../../../../../../models/pooling_models/" class="md-nav__link ">
+<span class="md-ellipsis">
+Pooling Models
+</span>
+</a>
+<label class="md-nav__link " for="__nav_2_8_3" id="__nav_2_8_3_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_8_3_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_8_3">
+<span class="md-nav__icon md-icon"></span>
+Pooling Models
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../models/pooling_models/classify/" class="md-nav__link">
+<span class="md-ellipsis">
+Classification Usages
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../models/pooling_models/embed/" class="md-nav__link">
+<span class="md-ellipsis">
+Embedding Usages
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../models/pooling_models/reward/" class="md-nav__link">
+<span class="md-ellipsis">
+Reward Usages
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../models/pooling_models/scoring/" class="md-nav__link">
+<span class="md-ellipsis">
+Scoring Usages
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../models/pooling_models/specific_models/" class="md-nav__link">
+<span class="md-ellipsis">
+Specific Model Examples
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../models/pooling_models/token_classify/" class="md-nav__link">
+<span class="md-ellipsis">
+Token Classification Usages
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../models/pooling_models/token_embed/" class="md-nav__link">
+<span class="md-ellipsis">
+Token Embedding Usages
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../models/structured_decisions_models/" class="md-nav__link">
+<span class="md-ellipsis">
+Structured Decisions Models
+</span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_8_5">
+<label class="md-nav__link" for="__nav_2_8_5" id="__nav_2_8_5_label" tabindex="0">
+<span class="md-ellipsis">
+Extensions
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_8_5_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_8_5">
+<span class="md-nav__icon md-icon"></span>
+Extensions
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../models/extensions/fastsafetensor/" class="md-nav__link">
+<span class="md-ellipsis">
+Loading model weights with fastsafetensors
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../models/extensions/instanttensor/" class="md-nav__link">
+<span class="md-ellipsis">
+Loading Model Weights with InstantTensor
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../models/extensions/runai_model_streamer/" class="md-nav__link">
+<span class="md-ellipsis">
+Loading models with Run:ai Model Streamer
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../models/extensions/tensorizer/" class="md-nav__link">
+<span class="md-ellipsis">
+Loading models with CoreWeave's Tensorizer
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_8_6">
+<label class="md-nav__link" for="__nav_2_8_6" id="__nav_2_8_6_label" tabindex="0">
+<span class="md-ellipsis">
+Hardware Supported Models
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_8_6_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_8_6">
+<span class="md-nav__icon md-icon"></span>
+Hardware Supported Models
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../models/hardware_supported_models/cpu/" class="md-nav__link">
+<span class="md-ellipsis">
+CPU - Intel® Xeon®
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../models/hardware_supported_models/xpu/" class="md-nav__link">
+<span class="md-ellipsis">
+XPU - Intel® GPUs
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="https://docs.vllm.ai/projects/tpu/en/latest/recommended_models/" class="md-nav__link">
+<span class="md-ellipsis">
+TPU
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_9">
+<div class="md-nav__link md-nav__container">
+<a href="../../../../../../features/" class="md-nav__link ">
+<span class="md-ellipsis">
+Features
+</span>
+</a>
+<label class="md-nav__link " for="__nav_2_9" id="__nav_2_9_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_9_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_9">
+<span class="md-nav__icon md-icon"></span>
+Features
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../features/automatic_prefix_caching/" class="md-nav__link">
+<span class="md-ellipsis">
+Automatic Prefix Caching
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/batch_invariance/" class="md-nav__link">
+<span class="md-ellipsis">
+Batch Invariance
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/context_extension/" class="md-nav__link">
+<span class="md-ellipsis">
+Context Extension
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/cross_encoder_cache/" class="md-nav__link">
+<span class="md-ellipsis">
+Cross-Encoder Output Reuse
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/custom_arguments/" class="md-nav__link">
+<span class="md-ellipsis">
+Custom Arguments
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/custom_logitsprocs/" class="md-nav__link">
+<span class="md-ellipsis">
+Custom Logits Processors
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/disagg_encoder/" class="md-nav__link">
+<span class="md-ellipsis">
+Disaggregated Encoder
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/disagg_prefill/" class="md-nav__link">
+<span class="md-ellipsis">
+Disaggregated Prefilling (experimental)
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/ec_cpu_connector/" class="md-nav__link">
+<span class="md-ellipsis">
+CPU EC Connector Usage Guide
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/engram/" class="md-nav__link">
+<span class="md-ellipsis">
+Engram: conditional memory via n-gram lookups
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/index_cache/" class="md-nav__link">
+<span class="md-ellipsis">
+IndexCache
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/initialized_snapshots/" class="md-nav__link">
+<span class="md-ellipsis">
+Initialized engine snapshots
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/interleaved_thinking/" class="md-nav__link">
+<span class="md-ellipsis">
+Interleaved Thinking
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/kv_offloading_usage/" class="md-nav__link">
+<span class="md-ellipsis">
+KV Offloading Usage Guide
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/lora/" class="md-nav__link">
+<span class="md-ellipsis">
+LoRA Adapters
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/mooncake_connector_usage/" class="md-nav__link">
+<span class="md-ellipsis">
+MooncakeConnector Usage Guide
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/mooncake_ec_connector_usage/" class="md-nav__link">
+<span class="md-ellipsis">
+ECMooncakeConnector Usage Guide
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/mooncake_store_connector_usage/" class="md-nav__link">
+<span class="md-ellipsis">
+MooncakeStoreConnector Usage Guide
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/moriio_connector_usage/" class="md-nav__link">
+<span class="md-ellipsis">
+MoRIIOConnector Usage Guide
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/multimodal_inputs/" class="md-nav__link">
+<span class="md-ellipsis">
+Multimodal Inputs
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/nixl_connector_compatibility/" class="md-nav__link">
+<span class="md-ellipsis">
+NixlConnector Compatibility Matrix
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/nixl_connector_usage/" class="md-nav__link">
+<span class="md-ellipsis">
+NixlConnector Usage Guide
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/per_request_metrics/" class="md-nav__link">
+<span class="md-ellipsis">
+Per-Request Metrics
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/preload/" class="md-nav__link">
+<span class="md-ellipsis">
+Preload
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/prompt_embeds/" class="md-nav__link">
+<span class="md-ellipsis">
+Prompt Embedding Inputs
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/reasoning_outputs/" class="md-nav__link">
+<span class="md-ellipsis">
+Reasoning Outputs
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/sleep_mode/" class="md-nav__link">
+<span class="md-ellipsis">
+Sleep Mode
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/structured_outputs/" class="md-nav__link">
+<span class="md-ellipsis">
+Structured Outputs
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/tool_calling/" class="md-nav__link">
+<span class="md-ellipsis">
+Tool Calling
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/umbp_store_connector_usage/" class="md-nav__link">
+<span class="md-ellipsis">
+UMBPStoreConnector Usage Guide
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/watermarking/" class="md-nav__link">
+<span class="md-ellipsis">
+Text watermarking
+</span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_9_33">
+<div class="md-nav__link md-nav__container">
+<a href="../../../../../../features/quantization/" class="md-nav__link ">
+<span class="md-ellipsis">
+Quantization
+</span>
+</a>
+<label class="md-nav__link " for="__nav_2_9_33" id="__nav_2_9_33_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_9_33_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_9_33">
+<span class="md-nav__icon md-icon"></span>
+Quantization
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../features/quantization/auto_awq/" class="md-nav__link">
+<span class="md-ellipsis">
+AutoAWQ
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/quantization/b12x/" class="md-nav__link">
+<span class="md-ellipsis">
+b12x Linear and MoE Backends
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/quantization/bnb/" class="md-nav__link">
+<span class="md-ellipsis">
+BitsAndBytes
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/quantization/formats/" class="md-nav__link">
+<span class="md-ellipsis">
+Methods and Schemes
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/quantization/fp8_vit_attn/" class="md-nav__link">
+<span class="md-ellipsis">
+FP8 ViT Encoder Attention
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/quantization/gguf/" class="md-nav__link">
+<span class="md-ellipsis">
+GGUF
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/quantization/gptqmodel/" class="md-nav__link">
+<span class="md-ellipsis">
+GPTQModel
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/quantization/inc/" class="md-nav__link">
+<span class="md-ellipsis">
+Intel Quantization Support
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/quantization/kernels/" class="md-nav__link">
+<span class="md-ellipsis">
+Kernel Backends
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/quantization/modelopt/" class="md-nav__link">
+<span class="md-ellipsis">
+NVIDIA Model Optimizer
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/quantization/online/" class="md-nav__link">
+<span class="md-ellipsis">
+Online Quantization
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/quantization/quantized_kvcache/" class="md-nav__link">
+<span class="md-ellipsis">
+Quantized KV Cache
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/quantization/quark/" class="md-nav__link">
+<span class="md-ellipsis">
+AMD Quark
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/quantization/torchao/" class="md-nav__link">
+<span class="md-ellipsis">
+TorchAO
+</span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_9_33_16">
+<div class="md-nav__link md-nav__container">
+<a href="../../../../../../features/quantization/llm_compressor/" class="md-nav__link ">
+<span class="md-ellipsis">
+LLM Compressor
+</span>
+</a>
+<label class="md-nav__link " for="__nav_2_9_33_16" id="__nav_2_9_33_16_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_2_9_33_16_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_9_33_16">
+<span class="md-nav__icon md-icon"></span>
+LLM Compressor
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../features/quantization/llm_compressor/fp8/" class="md-nav__link">
+<span class="md-ellipsis">
+FP8 W8A8
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/quantization/llm_compressor/int4/" class="md-nav__link">
+<span class="md-ellipsis">
+INT4 W4A16
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/quantization/llm_compressor/int8_w4a8/" class="md-nav__link">
+<span class="md-ellipsis">
+INT8 W4A8
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/quantization/llm_compressor/int8_w8a8/" class="md-nav__link">
+<span class="md-ellipsis">
+INT8 W8A8
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_9_34">
+<div class="md-nav__link md-nav__container">
+<a href="../../../../../../features/speculative_decoding/" class="md-nav__link ">
+<span class="md-ellipsis">
+Speculative Decoding
+</span>
+</a>
+<label class="md-nav__link " for="__nav_2_9_34" id="__nav_2_9_34_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_9_34_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_2_9_34">
+<span class="md-nav__icon md-icon"></span>
+Speculative Decoding
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../features/speculative_decoding/acceptance_metrics/" class="md-nav__link">
+<span class="md-ellipsis">
+Per-Request Acceptance Metrics
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/speculative_decoding/adaptive_verification/" class="md-nav__link">
+<span class="md-ellipsis">
+Adaptive Verification
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/speculative_decoding/dfly/" class="md-nav__link">
+<span class="md-ellipsis">
+DFly
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/speculative_decoding/draft_model/" class="md-nav__link">
+<span class="md-ellipsis">
+Draft Models
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/speculative_decoding/dynamic_speculative_decoding/" class="md-nav__link">
+<span class="md-ellipsis">
+Dynamic Speculative Decoding
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/speculative_decoding/eagle/" class="md-nav__link">
+<span class="md-ellipsis">
+EAGLE Draft Models
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/speculative_decoding/extract_hidden_states/" class="md-nav__link">
+<span class="md-ellipsis">
+Hidden State Extraction
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/speculative_decoding/fly/" class="md-nav__link">
+<span class="md-ellipsis">
+FLy Verification
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/speculative_decoding/lilicorr/" class="md-nav__link">
+<span class="md-ellipsis">
+LiLiCorr
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/speculative_decoding/mtp/" class="md-nav__link">
+<span class="md-ellipsis">
+MTP (Multi-Token Prediction)
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/speculative_decoding/n_gram/" class="md-nav__link">
+<span class="md-ellipsis">
+N-Gram Speculation
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/speculative_decoding/speculators/" class="md-nav__link">
+<span class="md-ellipsis">
+vLLM-Project/Speculators
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../features/speculative_decoding/suffix/" class="md-nav__link">
+<span class="md-ellipsis">
+Suffix Decoding
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3">
+<div class="md-nav__link md-nav__container">
+<a href="../../../../../../contributing/" class="md-nav__link ">
+<span class="md-ellipsis">
+Developer Guide
+</span>
+</a>
+<label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_3">
+<span class="md-nav__icon md-icon"></span>
+Developer Guide
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2">
+<label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+<span class="md-ellipsis">
+General
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_3_2">
+<span class="md-nav__icon md-icon"></span>
+General
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../contributing/deprecation_policy/" class="md-nav__link">
+<span class="md-ellipsis">
+Deprecation Policy
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../contributing/dockerfile/dockerfile/" class="md-nav__link">
+<span class="md-ellipsis">
+Dockerfile
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../contributing/editing-agent-instructions/" class="md-nav__link">
+<span class="md-ellipsis">
+Editing Agent Instructions
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../contributing/incremental_build/" class="md-nav__link">
+<span class="md-ellipsis">
+Incremental Compilation Workflow
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../contributing/jit_kernel_warmup/" class="md-nav__link">
+<span class="md-ellipsis">
+JIT Kernel Warmup
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../contributing/labels/" class="md-nav__link">
+<span class="md-ellipsis">
+Labels
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../contributing/profiling/" class="md-nav__link">
+<span class="md-ellipsis">
+Profiling vLLM
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../contributing/release_process/" class="md-nav__link">
+<span class="md-ellipsis">
+Releasing vLLM
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../contributing/vulnerability_management/" class="md-nav__link">
+<span class="md-ellipsis">
+Vulnerability Management
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3">
+<div class="md-nav__link md-nav__container">
+<a href="../../../../../../contributing/model/" class="md-nav__link ">
+<span class="md-ellipsis">
+Model Implementation
+</span>
+</a>
+<label class="md-nav__link " for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_3_3">
+<span class="md-nav__icon md-icon"></span>
+Model Implementation
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../contributing/model/basic/" class="md-nav__link">
+<span class="md-ellipsis">
+Basic Model
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../contributing/model/registration/" class="md-nav__link">
+<span class="md-ellipsis">
+Registering a Model
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../contributing/model/tests/" class="md-nav__link">
+<span class="md-ellipsis">
+Unit Testing
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../contributing/model/multimodal/" class="md-nav__link">
+<span class="md-ellipsis">
+Multi-Modal Support
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../contributing/model/transcription/" class="md-nav__link">
+<span class="md-ellipsis">
+Speech-to-Text (Transcription/Translation) Support
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4">
+<label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+<span class="md-ellipsis">
+CI
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_3_4">
+<span class="md-nav__icon md-icon"></span>
+CI
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../contributing/ci/dependency_hashes/" class="md-nav__link">
+<span class="md-ellipsis">
+Dependency Hash Pinning
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../contributing/ci/failures/" class="md-nav__link">
+<span class="md-ellipsis">
+CI Failures
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../contributing/ci/nightly_builds/" class="md-nav__link">
+<span class="md-ellipsis">
+Nightly Builds of vLLM Wheels
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../contributing/ci/update_pytorch_version/" class="md-nav__link">
+<span class="md-ellipsis">
+Update PyTorch version on vLLM OSS CI/CD
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5">
+<label class="md-nav__link" for="__nav_3_5" id="__nav_3_5_label" tabindex="0">
+<span class="md-ellipsis">
+Design Documents
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_3_5">
+<span class="md-nav__icon md-icon"></span>
+Design Documents
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5_1">
+<label class="md-nav__link" for="__nav_3_5_1" id="__nav_3_5_1_label" tabindex="0">
+<span class="md-ellipsis">
+Plugins
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_5_1_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_3_5_1">
+<span class="md-nav__icon md-icon"></span>
+Plugins
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../design/endpoint_plugins/" class="md-nav__link">
+<span class="md-ellipsis">
+Endpoint Plugins
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../design/io_processor_plugins/" class="md-nav__link">
+<span class="md-ellipsis">
+IO Processor Plugins
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../design/lora_resolver_plugins/" class="md-nav__link">
+<span class="md-ellipsis">
+LoRA Resolver Plugins
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../design/plugin_system/" class="md-nav__link">
+<span class="md-ellipsis">
+Plugin System
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../design/arch_overview/" class="md-nav__link">
+<span class="md-ellipsis">
+Architecture Overview
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../design/attention_backends/" class="md-nav__link">
+<span class="md-ellipsis">
+Attention Backend Feature Support
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../design/cuda_graphs/" class="md-nav__link">
+<span class="md-ellipsis">
+CUDA Graphs
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../design/cuda_graphs_multimodal/" class="md-nav__link">
+<span class="md-ellipsis">
+Vision Encoder (ViT) CUDA Graphs
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../design/custom_op/" class="md-nav__link">
+<span class="md-ellipsis">
+CustomOp
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../design/dbo/" class="md-nav__link">
+<span class="md-ellipsis">
+Dual Batch Overlap
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../design/debug_vllm_compile/" class="md-nav__link">
+<span class="md-ellipsis">
+How to debug the vLLM-torch.compile integration
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../design/expert_substitution/" class="md-nav__link">
+<span class="md-ellipsis">
+Expert substitution (MoNE)
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../design/fused_moe_modular_kernel/" class="md-nav__link">
+<span class="md-ellipsis">
+Fused MoE Modular Kernel
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../design/fusions/" class="md-nav__link">
+<span class="md-ellipsis">
+Fusion torch.compile passes
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../design/hisparse/" class="md-nav__link">
+<span class="md-ellipsis">
+HiSparse local KV offload architecture
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../design/huggingface_integration/" class="md-nav__link">
+<span class="md-ellipsis">
+Integration with Hugging Face
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../design/hybrid_kv_cache_manager/" class="md-nav__link">
+<span class="md-ellipsis">
+Hybrid KV Cache Manager
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../design/metrics/" class="md-nav__link">
+<span class="md-ellipsis">
+Metrics
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../design/mm_processing/" class="md-nav__link">
+<span class="md-ellipsis">
+Multi-Modal Data Processing
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../design/model_runner_v2/" class="md-nav__link">
+<span class="md-ellipsis">
+Model Runner V2 Design Document
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../design/moe_kernel_features/" class="md-nav__link">
+<span class="md-ellipsis">
+Fused MoE Kernel Features
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../design/multiprocessing/" class="md-nav__link">
+<span class="md-ellipsis">
+Python Multiprocessing
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../design/nixl_kv_cache_lease/" class="md-nav__link">
+<span class="md-ellipsis">
+NIXL KV Cache Lease Renewal
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../design/nixl_kv_push_connector/" class="md-nav__link">
+<span class="md-ellipsis">
+NIXL push-mode KV transfer
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../design/optimization_levels/" class="md-nav__link">
+<span class="md-ellipsis">
+Optimization Levels
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../design/paged_attention/" class="md-nav__link">
+<span class="md-ellipsis">
+Paged Attention
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../design/prefix_caching/" class="md-nav__link">
+<span class="md-ellipsis">
+Automatic Prefix Caching
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../design/rocm_octave/" class="md-nav__link">
+<span class="md-ellipsis">
+Octave KV: a 3-bit KV cache for ROCm
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../design/shm_tensor_arena/" class="md-nav__link">
+<span class="md-ellipsis">
+Zero-Copy Shared-Memory Tensor Arena for MessageQueue
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../design/torch_compile/" class="md-nav__link">
+<span class="md-ellipsis">
+torch.compile integration
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../design/torch_compile_multimodal/" class="md-nav__link">
+<span class="md-ellipsis">
+torch.compile with Multimodal Encoders
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../design/vllm_ir/" class="md-nav__link">
+<span class="md-ellipsis">
+vLLM IR: Functional Intermediate Representation
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4">
+<div class="md-nav__link md-nav__container">
+<a href="../../../../../../benchmarking/" class="md-nav__link ">
+<span class="md-ellipsis">
+Benchmarking
+</span>
+</a>
+<label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_4">
+<span class="md-nav__icon md-icon"></span>
+Benchmarking
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../benchmarking/cli/" class="md-nav__link">
+<span class="md-ellipsis">
+Benchmark CLI
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../benchmarking/sweeps/" class="md-nav__link">
+<span class="md-ellipsis">
+Parameter Sweeps
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../benchmarking/dashboard/" class="md-nav__link">
+<span class="md-ellipsis">
+Performance Dashboard
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked="">
+<div class="md-nav__link md-nav__container">
+<a href="../../../../../" class="md-nav__link ">
+<span class="md-ellipsis">
+API Reference
+</span>
+</a>
+<label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+<label class="md-nav__title" for="__nav_5">
+<span class="md-nav__icon md-icon"></span>
+API Reference
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" checked="">
+<div class="md-nav__link md-nav__container">
+<a href="../../../../" class="md-nav__link ">
+<span class="md-ellipsis">
+vllm
+</span>
+</a>
+<label class="md-nav__link " for="__nav_5_2" id="__nav_5_2_label" tabindex="">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="true">
+<label class="md-nav__title" for="__nav_5_2">
+<span class="md-nav__icon md-icon"></span>
+vllm
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../collect_env/" class="md-nav__link">
+<span class="md-ellipsis">
+collect_env
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../connections/" class="md-nav__link">
+<span class="md-ellipsis">
+connections
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../env_override/" class="md-nav__link">
+<span class="md-ellipsis">
+env_override
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../envs/" class="md-nav__link">
+<span class="md-ellipsis">
+envs
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../exceptions/" class="md-nav__link">
+<span class="md-ellipsis">
+exceptions
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../forward_context/" class="md-nav__link">
+<span class="md-ellipsis">
+forward_context
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../logger/" class="md-nav__link">
+<span class="md-ellipsis">
+logger
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../logits_process/" class="md-nav__link">
+<span class="md-ellipsis">
+logits_process
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../logprobs/" class="md-nav__link">
+<span class="md-ellipsis">
+logprobs
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../model_inspection/" class="md-nav__link">
+<span class="md-ellipsis">
+model_inspection
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../outputs/" class="md-nav__link">
+<span class="md-ellipsis">
+outputs
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../pooling_params/" class="md-nav__link">
+<span class="md-ellipsis">
+pooling_params
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../sampling_params/" class="md-nav__link">
+<span class="md-ellipsis">
+sampling_params
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../scalar_type/" class="md-nav__link">
+<span class="md-ellipsis">
+scalar_type
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../sequence/" class="md-nav__link">
+<span class="md-ellipsis">
+sequence
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../tasks/" class="md-nav__link">
+<span class="md-ellipsis">
+tasks
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../version/" class="md-nav__link">
+<span class="md-ellipsis">
+version
+</span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../assets/" class="md-nav__link">
+<span class="md-ellipsis">
+assets
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../benchmarks/" class="md-nav__link">
+<span class="md-ellipsis">
+benchmarks
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../compilation/" class="md-nav__link">
+<span class="md-ellipsis">
+compilation
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../config/" class="md-nav__link">
+<span class="md-ellipsis">
+config
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../cute_utils/" class="md-nav__link">
+<span class="md-ellipsis">
+cute_utils
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../device_allocator/" class="md-nav__link">
+<span class="md-ellipsis">
+device_allocator
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../distributed/" class="md-nav__link">
+<span class="md-ellipsis">
+distributed
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../engine/" class="md-nav__link">
+<span class="md-ellipsis">
+engine
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../entrypoints/" class="md-nav__link">
+<span class="md-ellipsis">
+entrypoints
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../inputs/" class="md-nav__link">
+<span class="md-ellipsis">
+inputs
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../ir/" class="md-nav__link">
+<span class="md-ellipsis">
+ir
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../kernels/" class="md-nav__link">
+<span class="md-ellipsis">
+kernels
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../logging_utils/" class="md-nav__link">
+<span class="md-ellipsis">
+logging_utils
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../lora/" class="md-nav__link">
+<span class="md-ellipsis">
+lora
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--active md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2_33" checked="">
+<div class="md-nav__link md-nav__container">
+<a href="../../../" class="md-nav__link ">
+<span class="md-ellipsis">
+model_executor
+</span>
+</a>
+<label class="md-nav__link " for="__nav_5_2_33" id="__nav_5_2_33_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_2_33_label" aria-expanded="true">
+<label class="md-nav__title" for="__nav_5_2_33">
+<span class="md-nav__icon md-icon"></span>
+model_executor
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../custom_op/" class="md-nav__link">
+<span class="md-ellipsis">
+custom_op
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../parameter/" class="md-nav__link">
+<span class="md-ellipsis">
+parameter
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../utils/" class="md-nav__link">
+<span class="md-ellipsis">
+utils
+</span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../determinism/" class="md-nav__link">
+<span class="md-ellipsis">
+determinism
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../hw_agnostic/" class="md-nav__link">
+<span class="md-ellipsis">
+hw_agnostic
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--active md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2_33_7" checked="">
+<div class="md-nav__link md-nav__container">
+<a href="../../" class="md-nav__link ">
+<span class="md-ellipsis">
+kernels
+</span>
+</a>
+<label class="md-nav__link " for="__nav_5_2_33_7" id="__nav_5_2_33_7_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_5_2_33_7_label" aria-expanded="true">
+<label class="md-nav__title" for="__nav_5_2_33_7">
+<span class="md-nav__icon md-icon"></span>
+kernels
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../attention/" class="md-nav__link">
+<span class="md-ellipsis">
+attention
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--active md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2_33_7_3" checked="">
+<div class="md-nav__link md-nav__container">
+<a href="../" class="md-nav__link ">
+<span class="md-ellipsis">
+linear
+</span>
+</a>
+<label class="md-nav__link " for="__nav_5_2_33_7_3" id="__nav_5_2_33_7_3_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="5" aria-labelledby="__nav_5_2_33_7_3_label" aria-expanded="true">
+<label class="md-nav__title" for="__nav_5_2_33_7_3">
+<span class="md-nav__icon md-icon"></span>
+linear
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../base/" class="md-nav__link">
+<span class="md-ellipsis">
+base
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../requantization_source/" class="md-nav__link">
+<span class="md-ellipsis">
+requantization_source
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../zentorch_utils/" class="md-nav__link">
+<span class="md-ellipsis">
+zentorch_utils
+</span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../cute_dsl/" class="md-nav__link">
+<span class="md-ellipsis">
+cute_dsl
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--active md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2_33_7_3_6" checked="">
+<div class="md-nav__link md-nav__container">
+<a href="./" class="md-nav__link md-nav__link--active">
+<span class="md-ellipsis">
+mixed_precision
+</span>
+</a>
+<label class="md-nav__link md-nav__link--active" for="__nav_5_2_33_7_3_6" id="__nav_5_2_33_7_3_6_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="6" aria-labelledby="__nav_5_2_33_7_3_6_label" aria-expanded="true">
+<label class="md-nav__title" for="__nav_5_2_33_7_3_6">
+<span class="md-nav__icon md-icon"></span>
+mixed_precision
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="conch/" class="md-nav__link">
+<span class="md-ellipsis">
+conch
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="cpu/" class="md-nav__link">
+<span class="md-ellipsis">
+cpu
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="cutlass/" class="md-nav__link">
+<span class="md-ellipsis">
+cutlass
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="dynamic_4bit/" class="md-nav__link">
+<span class="md-ellipsis">
+dynamic_4bit
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="exllama/" class="md-nav__link">
+<span class="md-ellipsis">
+exllama
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="humming/" class="md-nav__link">
+<span class="md-ellipsis">
+humming
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="MPLinearKernel/" class="md-nav__link">
+<span class="md-ellipsis">
+MPLinearKernel
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="machete/" class="md-nav__link">
+<span class="md-ellipsis">
+machete
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="marlin/" class="md-nav__link">
+<span class="md-ellipsis">
+marlin
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="rdna3_w4a16/" class="md-nav__link">
+<span class="md-ellipsis">
+rdna3_w4a16
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="rdna_hybrid_w4a16/" class="md-nav__link">
+<span class="md-ellipsis">
+rdna_hybrid_w4a16
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="triton_w4a16/" class="md-nav__link">
+<span class="md-ellipsis">
+triton_w4a16
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="xpu/" class="md-nav__link">
+<span class="md-ellipsis">
+xpu
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="zentorch/" class="md-nav__link">
+<span class="md-ellipsis">
+zentorch
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../mxfp4/" class="md-nav__link">
+<span class="md-ellipsis">
+mxfp4
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../mxfp6/" class="md-nav__link">
+<span class="md-ellipsis">
+mxfp6
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../mxfp8/" class="md-nav__link">
+<span class="md-ellipsis">
+mxfp8
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../nvfp4/" class="md-nav__link">
+<span class="md-ellipsis">
+nvfp4
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../scaled_mm/" class="md-nav__link">
+<span class="md-ellipsis">
+scaled_mm
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../mhc/" class="md-nav__link">
+<span class="md-ellipsis">
+mhc
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../layers/" class="md-nav__link">
+<span class="md-ellipsis">
+layers
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../model_loader/" class="md-nav__link">
+<span class="md-ellipsis">
+model_loader
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../models/" class="md-nav__link">
+<span class="md-ellipsis">
+models
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../offloader/" class="md-nav__link">
+<span class="md-ellipsis">
+offloader
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../warmup/" class="md-nav__link">
+<span class="md-ellipsis">
+warmup
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../multimodal/" class="md-nav__link">
+<span class="md-ellipsis">
+multimodal
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../parser/" class="md-nav__link">
+<span class="md-ellipsis">
+parser
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../platforms/" class="md-nav__link">
+<span class="md-ellipsis">
+platforms
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../plugins/" class="md-nav__link">
+<span class="md-ellipsis">
+plugins
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../profiler/" class="md-nav__link">
+<span class="md-ellipsis">
+profiler
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../ray/" class="md-nav__link">
+<span class="md-ellipsis">
+ray
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../reasoning/" class="md-nav__link">
+<span class="md-ellipsis">
+reasoning
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../renderers/" class="md-nav__link">
+<span class="md-ellipsis">
+renderers
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../snapshot/" class="md-nav__link">
+<span class="md-ellipsis">
+snapshot
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../tilelang_utils/" class="md-nav__link">
+<span class="md-ellipsis">
+tilelang_utils
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../tokenizers/" class="md-nav__link">
+<span class="md-ellipsis">
+tokenizers
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../tool_parsers/" class="md-nav__link">
+<span class="md-ellipsis">
+tool_parsers
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../tracing/" class="md-nav__link">
+<span class="md-ellipsis">
+tracing
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../transformers_utils/" class="md-nav__link">
+<span class="md-ellipsis">
+transformers_utils
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../triton_utils/" class="md-nav__link">
+<span class="md-ellipsis">
+triton_utils
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../usage/" class="md-nav__link">
+<span class="md-ellipsis">
+usage
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../utils/" class="md-nav__link">
+<span class="md-ellipsis">
+utils
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--pruned md-nav__item--nested">
+<a href="../../../../v1/" class="md-nav__link">
+<span class="md-ellipsis">
+v1
+</span>
+<span class="md-nav__icon md-icon"></span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6">
+<div class="md-nav__link md-nav__container">
+<a href="../../../../../../cli/" class="md-nav__link ">
+<span class="md-ellipsis">
+CLI Reference
+</span>
+</a>
+<label class="md-nav__link " for="__nav_6" id="__nav_6_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_6">
+<span class="md-nav__icon md-icon"></span>
+CLI Reference
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2">
+<label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+<span class="md-ellipsis">
+vllm
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_6_2">
+<span class="md-nav__icon md-icon"></span>
+vllm
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../cli/chat/" class="md-nav__link">
+<span class="md-ellipsis">
+chat
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../cli/complete/" class="md-nav__link">
+<span class="md-ellipsis">
+complete
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../cli/download-kernels/" class="md-nav__link">
+<span class="md-ellipsis">
+download-kernels
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../cli/preload/" class="md-nav__link">
+<span class="md-ellipsis">
+preload
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../cli/run-batch/" class="md-nav__link">
+<span class="md-ellipsis">
+run-batch
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../cli/serve/" class="md-nav__link">
+<span class="md-ellipsis">
+serve
+</span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2_7">
+<div class="md-nav__link md-nav__container">
+<a href="../../../../../../cli/bench/" class="md-nav__link ">
+<span class="md-ellipsis">
+bench
+</span>
+</a>
+<label class="md-nav__link " for="__nav_6_2_7" id="__nav_6_2_7_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_6_2_7_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_6_2_7">
+<span class="md-nav__icon md-icon"></span>
+bench
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../cli/bench/forward/" class="md-nav__link">
+<span class="md-ellipsis">
+forward
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../cli/bench/latency/" class="md-nav__link">
+<span class="md-ellipsis">
+latency
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../cli/bench/mm_processor/" class="md-nav__link">
+<span class="md-ellipsis">
+mm-processor
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../cli/bench/serve/" class="md-nav__link">
+<span class="md-ellipsis">
+serve
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../cli/bench/startup/" class="md-nav__link">
+<span class="md-ellipsis">
+startup
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../cli/bench/throughput/" class="md-nav__link">
+<span class="md-ellipsis">
+throughput
+</span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2_7_8">
+<div class="md-nav__link md-nav__container">
+<a href="../../../../../../cli/bench/sweep/" class="md-nav__link ">
+<span class="md-ellipsis">
+sweep
+</span>
+</a>
+<label class="md-nav__link " for="__nav_6_2_7_8" id="__nav_6_2_7_8_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="4" aria-labelledby="__nav_6_2_7_8_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_6_2_7_8">
+<span class="md-nav__icon md-icon"></span>
+sweep
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../cli/bench/sweep/plot/" class="md-nav__link">
+<span class="md-ellipsis">
+plot
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../cli/bench/sweep/plot_pareto/" class="md-nav__link">
+<span class="md-ellipsis">
+plot_pareto
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../cli/bench/sweep/serve/" class="md-nav__link">
+<span class="md-ellipsis">
+serve
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../cli/bench/sweep/serve_workload/" class="md-nav__link">
+<span class="md-ellipsis">
+serve_workload
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../cli/bench/sweep/startup/" class="md-nav__link">
+<span class="md-ellipsis">
+startup
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2_8">
+<div class="md-nav__link md-nav__container">
+<a href="../../../../../../cli/launch/" class="md-nav__link ">
+<span class="md-ellipsis">
+launch
+</span>
+</a>
+<label class="md-nav__link " for="__nav_6_2_8" id="__nav_6_2_8_label" tabindex="0">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav class="md-nav" data-md-level="3" aria-labelledby="__nav_6_2_8_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_6_2_8">
+<span class="md-nav__icon md-icon"></span>
+launch
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../cli/launch/render/" class="md-nav__link">
+<span class="md-ellipsis">
+render
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7">
+<label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+<span class="md-ellipsis">
+Community
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_7">
+<span class="md-nav__icon md-icon"></span>
+Community
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../community/contact_us/" class="md-nav__link">
+<span class="md-ellipsis">
+Contact Us
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../community/meetups/" class="md-nav__link">
+<span class="md-ellipsis">
+Meetups
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../community/reviewers/" class="md-nav__link">
+<span class="md-ellipsis">
+Reviewers
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../community/sponsors/" class="md-nav__link">
+<span class="md-ellipsis">
+Sponsors
+</span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_5">
+<label class="md-nav__link" for="__nav_7_5" id="__nav_7_5_label" tabindex="0">
+<span class="md-ellipsis">
+Governance
+</span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_5_label" aria-expanded="false">
+<label class="md-nav__title" for="__nav_7_5">
+<span class="md-nav__icon md-icon"></span>
+Governance
+</label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a href="../../../../../../governance/collaboration/" class="md-nav__link">
+<span class="md-ellipsis">
+Collaboration Policy
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../governance/committers/" class="md-nav__link">
+<span class="md-ellipsis">
+Committers
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="../../../../../../governance/process/" class="md-nav__link">
+<span class="md-ellipsis">
+Governance Process
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item">
+<a href="https://blog.vllm.ai" class="md-nav__link">
+<span class="md-ellipsis">
+Blog
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="https://discuss.vllm.ai" class="md-nav__link">
+<span class="md-ellipsis">
+Forum
+</span>
+</a>
+</li>
+<li class="md-nav__item">
+<a href="https://slack.vllm.ai" class="md-nav__link">
+<span class="md-ellipsis">
+Slack
+</span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</div>
+</div>
+</div>
+<div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+<div class="md-sidebar__scrollwrap">
+<div class="md-sidebar__inner">
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+<label class="md-nav__title" for="__toc">
+<span class="md-nav__icon md-icon"></span>
+Table of contents
+</label>
+<ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#vllm.model_executor.kernels.linear.mixed_precision.RDNAHybridW4A16LinearKernel" class="md-nav__link">
+<span class="md-ellipsis">
+<code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;RDNAHybridW4A16LinearKernel
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#vllm.model_executor.kernels.linear.mixed_precision.TritonW4A16LinearKernel" class="md-nav__link">
+<span class="md-ellipsis">
+<code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;TritonW4A16LinearKernel
+</span>
+</a>
+<!-- Table of contents list -->
+<nav class="md-nav" aria-label="&nbsp;TritonW4A16LinearKernel">
+<ul class="md-nav__list">
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#vllm.model_executor.kernels.linear.mixed_precision.TritonW4A16LinearKernel.process_weights_after_loading" class="md-nav__link">
+<span class="md-ellipsis">
+<code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;process_weights_after_loading
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+</ul>
+</nav>
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#vllm.model_executor.kernels.linear.mixed_precision.XPUW4A8IntLinearKernel" class="md-nav__link">
+<span class="md-ellipsis">
+<code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;XPUW4A8IntLinearKernel
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#vllm.model_executor.kernels.linear.mixed_precision.ZentorchWNA16LinearKernel" class="md-nav__link">
+<span class="md-ellipsis">
+<code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;ZentorchWNA16LinearKernel
+</span>
+</a>
+<!-- Table of contents list -->
+<nav class="md-nav" aria-label="&nbsp;ZentorchWNA16LinearKernel">
+<ul class="md-nav__list">
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#vllm.model_executor.kernels.linear.mixed_precision.ZentorchWNA16LinearKernel._maybe_process_da8w4_weights" class="md-nav__link">
+<span class="md-ellipsis">
+<code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;_maybe_process_da8w4_weights
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#vllm.model_executor.kernels.linear.mixed_precision.ZentorchWNA16LinearKernel._zentorch_woq_eligible" class="md-nav__link">
+<span class="md-ellipsis">
+<code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;_zentorch_woq_eligible
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+<!-- Enables the use of toc_depth in document frontmatter https://github.com/squidfunk/mkdocs-material/issues/4827#issuecomment-1869812019 -->
+<li class="md-nav__item">
+<a href="#vllm.model_executor.kernels.linear.mixed_precision.ZentorchWNA16LinearKernel.process_weights_after_loading" class="md-nav__link">
+<span class="md-ellipsis">
+<code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;process_weights_after_loading
+</span>
+</a>
+<!-- Table of contents list -->
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</div>
+</div>
+</div>
+<div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation">
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../../../../../.." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../../../../" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    API Reference
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../../../" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    vllm
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../../" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    model_executor
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../../" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    kernels
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    linear
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="./" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    mixed_precision
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<div class="doc doc-object doc-module">
+
+
+
+<h1 id="vllm.model_executor.kernels.linear.mixed_precision" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-module"></code>            <code>vllm.model_executor.kernels.linear.mixed_precision</code>
+
+
+<a href="#vllm.model_executor.kernels.linear.mixed_precision" class="headerlink" title="Permanent link">¶</a></h1>
+
+    <div class="doc doc-contents first">
+
+
+
+
+
+
+<p><span class="doc-section-title">Modules:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+          <b><code><a class="autorefs autorefs-internal" title="            vllm.model_executor.kernels.linear.mixed_precision.MPLinearKernel" href="MPLinearKernel/#vllm.model_executor.kernels.linear.mixed_precision.MPLinearKernel">MPLinearKernel</a></code></b>
+          –
+          <div class="doc-md-description">
+            
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><a class="autorefs autorefs-internal" title="            vllm.model_executor.kernels.linear.mixed_precision.conch" href="conch/#vllm.model_executor.kernels.linear.mixed_precision.conch">conch</a></code></b>
+          –
+          <div class="doc-md-description">
+            
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><a class="autorefs autorefs-internal" title="            vllm.model_executor.kernels.linear.mixed_precision.humming" href="humming/#vllm.model_executor.kernels.linear.mixed_precision.humming">humming</a></code></b>
+          –
+          <div class="doc-md-description">
+            <p>Humming GEMM as a mixed-precision WNA16Int linear kernel.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><a class="autorefs autorefs-internal" title="            vllm.model_executor.kernels.linear.mixed_precision.rdna3_w4a16" href="rdna3_w4a16/#vllm.model_executor.kernels.linear.mixed_precision.rdna3_w4a16">rdna3_w4a16</a></code></b>
+          –
+          <div class="doc-md-description">
+            <p>W4A16 GPTQ kernel for AMD RDNA3 (gfx1100) — fp16 + bf16.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><a class="autorefs autorefs-internal" title="            vllm.model_executor.kernels.linear.mixed_precision.rdna_hybrid_w4a16" href="rdna_hybrid_w4a16/#vllm.model_executor.kernels.linear.mixed_precision.rdna_hybrid_w4a16">rdna_hybrid_w4a16</a></code></b>
+          –
+          <div class="doc-md-description">
+            <p>Hybrid W4A16 kernel: Triton for prefill, HIP skinny for decode.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><a class="autorefs autorefs-internal" title="            vllm.model_executor.kernels.linear.mixed_precision.triton_w4a16" href="triton_w4a16/#vllm.model_executor.kernels.linear.mixed_precision.triton_w4a16">triton_w4a16</a></code></b>
+          –
+          <div class="doc-md-description">
+            <p>Triton-based W4A16 and W8A16 GEMM kernel for ROCm MI300.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><a class="autorefs autorefs-internal" title="            vllm.model_executor.kernels.linear.mixed_precision.xpu" href="xpu/#vllm.model_executor.kernels.linear.mixed_precision.xpu">xpu</a></code></b>
+          –
+          <div class="doc-md-description">
+            
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><a class="autorefs autorefs-internal" title="            vllm.model_executor.kernels.linear.mixed_precision.zentorch" href="zentorch/#vllm.model_executor.kernels.linear.mixed_precision.zentorch">zentorch</a></code></b>
+          –
+          <div class="doc-md-description">
+            <p>Zentorch int4 weight-quantized linear kernels for AMD Zen CPUs.</p>
+          </div>
+        </li>
+    </ul>
+
+
+
+
+
+
+<p><span class="doc-section-title">Classes:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+          <b><code><a class="autorefs autorefs-internal" title="            RDNAHybridW4A16LinearKernel (vllm.model_executor.kernels.linear.mixed_precision.RDNAHybridW4A16LinearKernel)" href="#vllm.model_executor.kernels.linear.mixed_precision.RDNAHybridW4A16LinearKernel">RDNAHybridW4A16LinearKernel</a></code></b>
+          –
+          <div class="doc-md-description">
+            <p>Hybrid W4A16 kernel: HIP skinny for decode, Triton for prefill.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><a class="autorefs autorefs-internal" title="            TritonW4A16LinearKernel (vllm.model_executor.kernels.linear.mixed_precision.TritonW4A16LinearKernel)" href="#vllm.model_executor.kernels.linear.mixed_precision.TritonW4A16LinearKernel">TritonW4A16LinearKernel</a></code></b>
+          –
+          <div class="doc-md-description">
+            <p>Triton-based W4A16 GEMM kernel for ROCm (MI300 and newer).</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><a class="autorefs autorefs-internal" title="            XPUW4A8IntLinearKernel (vllm.model_executor.kernels.linear.mixed_precision.XPUW4A8IntLinearKernel)" href="#vllm.model_executor.kernels.linear.mixed_precision.XPUW4A8IntLinearKernel">XPUW4A8IntLinearKernel</a></code></b>
+          –
+          <div class="doc-md-description">
+            <p>XPU kernel for W4A8 integer quantization using oneDNN int4_gemm_w4a8.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+          <b><code><a class="autorefs autorefs-internal" title="            ZentorchWNA16LinearKernel (vllm.model_executor.kernels.linear.mixed_precision.ZentorchWNA16LinearKernel)" href="#vllm.model_executor.kernels.linear.mixed_precision.ZentorchWNA16LinearKernel">ZentorchWNA16LinearKernel</a></code></b>
+          –
+          <div class="doc-md-description">
+            <p>Int4 kernel backed by <code>zentorch_dynamic_qlinear</code> (DA8W4) or</p>
+          </div>
+        </li>
+    </ul>
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="vllm.model_executor.kernels.linear.mixed_precision.RDNAHybridW4A16LinearKernel" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>RDNAHybridW4A16LinearKernel</code>
+
+
+<a href="#vllm.model_executor.kernels.linear.mixed_precision.RDNAHybridW4A16LinearKernel" class="headerlink" title="Permanent link">¶</a></h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="vllm.model_executor.kernels.linear.mixed_precision.MPLinearKernel.MPLinearKernel">MPLinearKernel</span></code></p>
+
+
+
+        <p>Hybrid W4A16 kernel: HIP skinny for decode, Triton for prefill.</p>
+<p>Stores the weights once as int8 [N, K//2] (ExLlama shuffle packed). The
+HIP skinny kernel reads it directly; the triton kernel reinterprets the
+same buffer as int32 [N, K//8] via a view, so there is no dual weight
+storage unless <code>rdna_hybrid_w4a16_prefill_dequant</code> caches a dense prefill
+copy.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="vllm.model_executor.kernels.linear.mixed_precision.TritonW4A16LinearKernel" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>TritonW4A16LinearKernel</code>
+
+
+<a href="#vllm.model_executor.kernels.linear.mixed_precision.TritonW4A16LinearKernel" class="headerlink" title="Permanent link">¶</a></h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="vllm.model_executor.kernels.linear.mixed_precision.MPLinearKernel.MPLinearKernel">MPLinearKernel</span></code></p>
+
+
+
+        <p>Triton-based W4A16 GEMM kernel for ROCm (MI300 and newer).</p>
+<p>Supports GPTQ-format int4 weights (uint4b8 symmetric, uint4 asymmetric)
+and, on ROCm, symmetric int8 weights (uint8b128) with grouped quantization.
+Weight tensors are transposed from the compressed-tensors checkpoint layout
+to the kernel's [K, N//pack] layout.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+<p><span class="doc-section-title">Methods:</span></p>
+    <ul>
+          <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="            process_weights_after_loading(layer) (vllm.model_executor.kernels.linear.mixed_precision.TritonW4A16LinearKernel.process_weights_after_loading)" href="#vllm.model_executor.kernels.linear.mixed_precision.TritonW4A16LinearKernel.process_weights_after_loading">process_weights_after_loading</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Convert compressed-tensors checkpoint layout to kernel layout.</p>
+            </div>
+          </li>
+    </ul>
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="vllm.model_executor.kernels.linear.mixed_precision.TritonW4A16LinearKernel.process_weights_after_loading" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">process_weights_after_loading</span><span class="p">(</span><span class="n">layer</span><span class="p">)</span></code>
+
+<a href="#vllm.model_executor.kernels.linear.mixed_precision.TritonW4A16LinearKernel.process_weights_after_loading" class="headerlink" title="Permanent link">¶</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Convert compressed-tensors checkpoint layout to kernel layout.</p>
+<p>Checkpoint (from compressed_tensors_wNa16.create_weights):
+  weight_packed:     [N, K//8]  int32   input_dim=1, output_dim=0, packed_dim=1
+  weight_scale:      [N, K//G]  fp16    input_dim=1, output_dim=0
+  weight_zero_point: [N//8, K//G] int32  output_dim=0, packed_dim=0</p>
+
+
+<details class="kernel-needs" open="">
+  <summary>Kernel needs</summary>
+  <p>qweight: [K, N//8]  int32   (transpose weight_packed)
+scales:  [K//G, N]  fp16    (transpose weight_scale)
+qzeros:  [K//G, N//8] int32 (transpose weight_zero_point)</p>
+</details>
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="vllm.model_executor.kernels.linear.mixed_precision.XPUW4A8IntLinearKernel" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>XPUW4A8IntLinearKernel</code>
+
+
+<a href="#vllm.model_executor.kernels.linear.mixed_precision.XPUW4A8IntLinearKernel" class="headerlink" title="Permanent link">¶</a></h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="vllm.model_executor.kernels.linear.mixed_precision.MPLinearKernel.MPLinearKernel">MPLinearKernel</span></code></p>
+
+
+
+        <p>XPU kernel for W4A8 integer quantization using oneDNN int4_gemm_w4a8.</p>
+<p>Weights are symmetric group-quantized int4 packed as uint4.
+Activations are dynamically quantized per-token to symmetric int8.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="vllm.model_executor.kernels.linear.mixed_precision.ZentorchWNA16LinearKernel" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <code>ZentorchWNA16LinearKernel</code>
+
+
+<a href="#vllm.model_executor.kernels.linear.mixed_precision.ZentorchWNA16LinearKernel" class="headerlink" title="Permanent link">¶</a></h2>
+
+
+    <div class="doc doc-contents ">
+            <p class="doc doc-class-bases">
+              Bases: <code><span title="vllm.model_executor.kernels.linear.mixed_precision.cpu.CPUWNA16LinearKernel">CPUWNA16LinearKernel</span></code></p>
+
+
+
+        <p>Int4 kernel backed by <code>zentorch_dynamic_qlinear</code> (DA8W4) or
+<code>zentorch_woq_linear</code> (W4A16).</p>
+
+
+
+
+
+
+
+
+
+
+
+
+<p><span class="doc-section-title">Methods:</span></p>
+    <ul>
+          <li class="doc-section-item field-body">
+            <b><code><a class="autorefs autorefs-internal" title="            process_weights_after_loading(layer) (vllm.model_executor.kernels.linear.mixed_precision.ZentorchWNA16LinearKernel.process_weights_after_loading)" href="#vllm.model_executor.kernels.linear.mixed_precision.ZentorchWNA16LinearKernel.process_weights_after_loading">process_weights_after_loading</a></code></b>
+            –
+            <div class="doc-md-description">
+              <p>Repack CT GPTQ weights into the zentorch DA8W4 or WOQ layout.</p>
+            </div>
+          </li>
+    </ul>
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="vllm.model_executor.kernels.linear.mixed_precision.ZentorchWNA16LinearKernel._maybe_process_da8w4_weights" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">_maybe_process_da8w4_weights</span><span class="p">(</span><span class="n">layer</span><span class="p">)</span></code>
+
+<a href="#vllm.model_executor.kernels.linear.mixed_precision.ZentorchWNA16LinearKernel._maybe_process_da8w4_weights" class="headerlink" title="Permanent link">¶</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Repack <code>layer</code> into the DA8W4 layout, or leave it untouched.</p>
+<p>Returns False without mutating the layer when it is not eligible, so
+the caller falls through to the W4A16 paths.</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="vllm.model_executor.kernels.linear.mixed_precision.ZentorchWNA16LinearKernel._zentorch_woq_eligible" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">_zentorch_woq_eligible</span><span class="p">(</span><span class="n">layer</span><span class="p">)</span></code>
+
+<a href="#vllm.model_executor.kernels.linear.mixed_precision.ZentorchWNA16LinearKernel._zentorch_woq_eligible" class="headerlink" title="Permanent link">¶</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Eligibility predicate for the zentorch W4A16 GPTQ fast path.</p>
+<p>Constraints (any failure -&gt; <code>cpu_gemm_wna16</code> path via <code>super()</code>
+with <code>layer</code> untouched).</p>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h3 id="vllm.model_executor.kernels.linear.mixed_precision.ZentorchWNA16LinearKernel.process_weights_after_loading" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <code class="highlight language-python"><span class="n">process_weights_after_loading</span><span class="p">(</span><span class="n">layer</span><span class="p">)</span></code>
+
+<a href="#vllm.model_executor.kernels.linear.mixed_precision.ZentorchWNA16LinearKernel.process_weights_after_loading" class="headerlink" title="Permanent link">¶</a></h3>
+
+
+    <div class="doc doc-contents ">
+
+        <p>Repack CT GPTQ weights into the zentorch DA8W4 or WOQ layout.</p>
+<p>Falls back to <code>CPUWNA16LinearKernel.process_weights_after_loading</code>
+via <code>super()</code> when the layer doesn't satisfy
+<code>_zentorch_woq_eligible</code>.</p>
+<p>On success, <code>layer._zentorch_processed_weights</code> is set to <code>True</code></p>
+
+
+    </div>
+
+</div>
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+
+  
+    
+  
+  
+
+
+  <aside class="md-source-file">
+    
+      
+  <span class="md-source-file__fact">
+    <span class="md-icon" title="Last update">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"></path></svg>
+    </span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="November 28, 2026 09:58:24 UTC">November 28, 2026</span>
+  </span>
+
+    
+    
+    
+    
+  </aside>
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+      <div class="md-progress" data-md-component="progress" role="progressbar"></div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../../../..", "features": ["content.action.edit", "content.code.copy", "content.tabs.link", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.indexes", "navigation.top", "navigation.path", "search.highlight", "search.share", "toc.follow"], "search": "../../../../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="../../../../../../mkdocs/javascript/ask_ai_widget.js"></script>
+      
+        <script src="../../../../../../mkdocs/javascript/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+      
+        <script src="../../../../../../mkdocs/javascript/edit_and_feedback.js"></script>
+      
+        <script src="../../../../../../mkdocs/javascript/slack_and_forum.js"></script>
+      
+        <script src="../../../../../../mkdocs/javascript/reo.js"></script>
+      
+    
+  
+<script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>

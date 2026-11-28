@@ -1,0 +1,23 @@
+# Dependency policy (adopted 2026-11-28)
+Principle: we prefer native code we write and statically link, but only on evidence. Every third-party library on a hot path must win a head-to-head benchmark against a native implementation of the same operation, with correctness compared bit-for-bit (integer paths) or against a float64 reference (float paths). Results go in experiments/conclusions with raw output in results/.
+
+## Rules
+1. Each candidate dependency gets an entry below: purpose, version, licence, what native alternative we wrote, benchmark result, decision.
+2. Decisions are revisited when hardware, toolchain or shapes change.
+3. Static linking for our own code and anything we keep; the HIP runtime/driver stack is the unavoidable dynamic dependency.
+4. Benchmarks use the model's real shapes (C002) and report best-of-N and spread; GPU numbers only from a planned GPU window.
+5. A library may still be kept as a correctness oracle even when it loses on speed.
+
+## Inventory
+| Area | Candidate library | Native alternative | Evidence | Decision |
+|---|---|---|---|---|
+| safetensors/JSON reading | safetensors-cpp, nlohmann/json | mref/safetensors.hpp (mmap, tiny JSON) | works on all shards; no benchmark needed (I/O-bound) | native |
+| CPU INT8 GEMM (reference/analysis) | torch._int_mm (oneDNN in torch) | mref gemm_i8_nt_avx2 | C021: native 1.1-1.45 TOPS vs 7-28 GOPS | native; TODO also test oneDNN/FBGEMM standalone |
+| CPU FP32 GEMM | torch/oneDNN/OpenBLAS | not written yet | torch fp32 0.87-1.22 TFLOPS (C021) | open |
+| Threading (CPU) | OpenMP (libgomp) | own thread pool | not compared | open (OpenMP for now; can link libgomp statically) |
+| Hadamard transform | comfy-kitchen kernels, fast-hadamard-transform | mref hadamard (CPU); HIP version TBD | CPU only so far | native on CPU |
+| GPU dense W8A8 linear | hipBLASLt (torch), comfy-kitchen HIP int8_linear | own: g8::rotq8 + g8::gemm_i8_v3 (engine/hip/gemm) | C036/C038/C050: torch bf16 117-126 TFLOPS, torch INT8 ~70 TOPS, ck 0.58-10.1 ms vs ours 0.35-9.8 ms on the same cases (ours faster in 7 of 8), bit-exact | native; ck kept as oracle |
+| GPU grouped expert GEMM | fork Triton kernel (weight-only int8, bf16 hi/lo) | own HIP pipeline moe8 (engine/hip/gemm/moe_i8_k.hpp) | C051: fork 364 ms per head at 540p (1.9 TOPS-eq) vs ours 6.8-7.6 ms (89-100 TOPS-eq) | native |
+| GPU attention | torch SDPA (aotriton), comfy-kitchen int8_attention | own HIP kernels: bf16 v2, INT8 v4/v5 (engine/hip/attn) | C039/C043/C045: SDPA ~48 TFLOPS; ours bf16 84 TFLOPS (0.23%); ours INT8 ~150 TOPS-eq = ck at 540p (1.58% vs 1.59%) | native (adds sink + LSE that ck lacks); ck kept as oracle |
+| Multi-GPU comms | RCCL | own P2P/host-staged copies via HIP | none yet (topology C010) | to benchmark |
+| Matrix-core intrinsics | rocWMMA | direct __builtin_amdgcn_wmma_* in one header | compile-only C013 | native |

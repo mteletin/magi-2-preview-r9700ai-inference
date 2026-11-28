@@ -1,0 +1,8 @@
+layer 20 head 0: T=57651 tokens, 345906 routed rows in 2851 tiles of 128 (5.2% padding), rows/expert min 839 max 2807
+  quantise x 0.077 ms | gate/up+SwiGLU 3.543 ms (128 TOPS) | rotate+quantise hid 2.372 ms | down 1.285 ms (176 TOPS) | scatter 0.354 ms | TOTAL 7.632 ms = 89.1 TOPS-eq
+  check: gate/up+SwiGLU vs host emulation rel 1.65e-03 (max abs 7.80e-03); down vs exact integer reference: 0 mismatches of 19712
+  check: end to end (W8A8) vs fp32-activation reference, 48 tokens: rel 0.903%
+layer 5 head 7: T=57651 tokens, 345906 routed rows in 2851 tiles of 128 (5.2% padding), rows/expert min 839 max 2807
+  quantise x 0.077 ms | gate/up+SwiGLU 3.543 ms (128 TOPS) | rotate+quantise hid 2.371 ms | down 1.284 ms (177 TOPS) | scatter 0.353 ms | TOTAL 7.627 ms = 89.2 TOPS-eq
+layer 20 head 0: T=14643 tokens, 87858 routed rows in 776 tiles of 128 (11.5% padding), rows/expert min 194 max 722
+  quantise x 0.025 ms | gate/up+SwiGLU 0.981 ms (117 TOPS) | rotate+quantise hid 0.658 ms | down 0.463 ms (124 TOPS) | scatter 0.080 ms | TOTAL 2.206 ms = 78.3 TOPS-eq

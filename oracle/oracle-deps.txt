@@ -1,0 +1,17 @@
+comfy-aimdo==0.6.0
+opentelemetry-distro==0.65b0
+opentelemetry-sdk==1.44.0
+opentelemetry-exporter-otlp==1.44.0
+opentelemetry-propagator-jaeger==1.44.0
+opentelemetry-instrumentation==0.65b0
+opentelemetry-util-http==0.65b0
+opentelemetry-instrumentation-aio-pika==0.65b0
+opentelemetry-instrumentation-requests==0.65b0
+opentelemetry-instrumentation-aiohttp-server==0.65b0
+opentelemetry-instrumentation-aiohttp-client==0.65b0
+configargparse==1.7.7
+frozendict==2.4.7
+humanize==4.16.0
+natsort==8.4.0
+pebble==5.2.2
+gguf==0.19.0

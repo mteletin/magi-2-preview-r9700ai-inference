@@ -1,0 +1,6 @@
+# Compile-only dev image for the engine: ROCm 7.2.4 toolchain from the existing comfyui-rocm:h3 image + cmake.
+# No GPU access is needed (or given) when building/compiling. Run with --device flags only for explicit GPU windows.
+FROM comfyui-rocm:h3
+RUN pip install --no-cache-dir cmake==3.31.6 && cmake --version | head -1
+ENV ROCM_PATH=/opt/rocm PATH=/opt/rocm/bin:/opt/rocm/lib/llvm/bin:$PATH
+WORKDIR /work

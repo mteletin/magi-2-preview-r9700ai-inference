@@ -1,0 +1,33 @@
+baseline forward 41.8s (float activations, INT8 weights; = oracle semantics)
+
+== input perturbation, relative 1e-04 (gain of the network itself)
+ audio tokens: stream rel err after layer 39 2.948e-02, routing changes 2.228%
+ routing changes total: 18467 of 145152 selections (12.723%)
+ OUTPUT rel err: video 3.286e-01  audio 8.048e-02
+
+== routing margin key(6th)-key(7th), 24192 decisions: p1 5.25e-05  p10 5.53e-04  median 4.02e-03  p90 1.64e-02 ; fraction < 1e-3: 16.87%, < 1e-4: 1.86%
+
+== BF16 activations into every linear + expert (official-reference-like numerics = intrinsic noise floor)
+ audio tokens: stream rel err after layer 39 4.592e-02, routing changes 3.954%
+ routing changes total: 18731 of 145152 selections (12.904%)
+ OUTPUT rel err: video 3.185e-01  audio 1.235e-01
+
+== W8A8: INT8 activations in every linear + expert (all layers)
+ audio tokens: stream rel err after layer 39 4.867e-02, routing changes 5.676%
+ routing changes total: 21510 of 145152 selections (14.819%)
+ OUTPUT rel err: video 3.585e-01  audio 1.302e-01
+
+== W8A8 on video+text tokens, AUDIO tokens kept fp32 (audio precision lane)
+ audio tokens: stream rel err after layer 39 4.418e-02, routing changes 3.646%
+ routing changes total: 19618 of 145152 selections (13.515%)
+ OUTPUT rel err: video 3.275e-01  audio 1.196e-01
+
+== W8A8 on video tokens only, AUDIO+TEXT tokens fp32
+ audio tokens: stream rel err after layer 39 3.315e-02, routing changes 2.971%
+ routing changes total: 18974 of 145152 selections (13.072%)
+ OUTPUT rel err: video 2.998e-01  audio 8.697e-02
+
+== W8A8 on audio+text tokens only, VIDEO fp32 (control)
+ audio tokens: stream rel err after layer 39 6.671e-02, routing changes 6.814%
+ routing changes total: 20176 of 145152 selections (13.900%)
+ OUTPUT rel err: video 3.030e-01  audio 1.861e-01

@@ -1,0 +1,8 @@
+20.attention.linear_qkv      M= 4096 N= 9216 K= 3072 | ck total   1.306 ms | core(int8_gemm_a_tiled128)   1.047 ms =  221.4 TOPS | prep+rest  0.259 ms
+20.attention.linear_qkv      M=32768 N= 9216 K= 3072 | ck total  10.080 ms | core(int8_gemm_a_tiled128)   8.734 ms =  212.4 TOPS | prep+rest  1.346 ms
+20.attention.linear_proj     M= 4096 N= 3072 K= 3072 | ck total   0.622 ms | core(int8_gemm_a_tiled128)   0.387 ms =  199.9 TOPS | prep+rest  0.235 ms
+20.attention.linear_proj     M=32768 N= 3072 K= 3072 | ck total   4.290 ms | core(int8_gemm_a_tiled128)   2.803 ms =  220.6 TOPS | prep+rest  1.487 ms
+20.mlp.shared_expert_fc1     M= 4096 N= 2560 K= 3072 | ck total   0.583 ms | core(int8_gemm_a_tiled128)   0.317 ms =  203.4 TOPS | prep+rest  0.266 ms
+20.mlp.shared_expert_fc1     M=32768 N= 2560 K= 3072 | ck total   3.452 ms | core(int8_gemm_a_tiled128)   2.202 ms =  234.1 TOPS | prep+rest  1.250 ms
+0.mlp.down_proj.0            M= 4096 N= 3072 K= 8192 | ck total   1.371 ms | core(int8_gemm_a_tiled128)   0.913 ms =  225.9 TOPS | prep+rest  0.458 ms
+0.mlp.down_proj.0            M=32768 N= 3072 K= 8192 | ck total   9.184 ms | core(int8_gemm_a_tiled128)   6.829 ms =  241.5 TOPS | prep+rest  2.354 ms

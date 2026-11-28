@@ -1,0 +1,50 @@
+# API contract for the MAGI-2 worker (agreed with the ai-tlt side on 2026-11-28; server NOT built yet)
+Source: the Claude session working in the ai-tlt workspace read this from its current code (workers/generation/H3ComfyClient.cs, H3DispatchService.cs, H3ProgressListener.cs) and relayed the operator's decisions. Recorded here so the last phase (PLAN.md "Final phase") builds the right thing.
+
+## Shape
+A small server on the box that speaks the subset of the ComfyUI HTTP/WebSocket API the dispatcher already uses. ONE worker = the whole box (all 4 GPUs), one base URL, no path prefix, one job at a time. The box is either 4 ComfyUI workers (8188-8191) or 1 MAGI worker, never both.
+Who talks to it: one dispatcher (the ai-tlt-workers "generation" worker). The queue, users, references and fairness live in ai-tlt-tools (Postgres, per-user round robin, max in flight per user). The box is a plain executor and must keep no queue of its own for this traffic.
+Network: the dispatcher reaches the box through a TCP relay; a new port has to be opened there by the ai-tlt side. Proposed port 8192 (free on the box). No auth except the cleanup token.
+
+## Calls, in the order the dispatcher makes them
+- GET /prompt (every 30 s): reads exec_info.queue_remaining. Non-2xx = unreachable.
+- GET /queue (before every claim): any item in queue_running or queue_pending = busy. Items are [number, prompt_id, graph, {"client_id":..}, outputs]; the graph must be echoed, because the dispatcher re-adopts a running job after ITS restart by finding the first node with class_type "SaveVideo" and reading inputs.filename_prefix.
+- POST /upload/image (multipart: image, subfolder=mvh3/<32hex>, overwrite=true): accept; unused by MAGI for now.
+- POST /prompt {"client_id":"aitlt-h3-<host>","prompt":{graph}} -> {"prompt_id":..}. A non-2xx answer or a missing prompt_id is a FINAL rejection (reads error.message / node_errors). Never accept a prompt that cannot start immediately.
+- GET /ws?clientId=<client_id>: text frames {"type":"progress","data":{"prompt_id":..,"node":"12","value":v,"max":m}}; only node "12" counts; send one per sampler step, nothing during text encoding or decoding, never max 0. Progress goes only to the client that queued the prompt.
+- GET /history/<prompt_id> (every 3 s): <id>.status.status_str ("success" or not), <id>.status.messages (["execution_error",{"exception_message","node_type"}]), <id>.outputs. Missing entry + not in /queue = LOST (requeued). Keep the entry until cleanup.
+- Result: first .mp4/.webm/.mkv with type "output" in outputs.<node>.{images|videos|gifs}[] (fields filename, subfolder, type); GET /view?filename=..&subfolder=..&type=output, whole body in one request (10 min timeout per request).
+- POST /mobvision/cleanup {"job":"<32hex>"} with header X-Mobvision-Token (same token file as the ComfyUI node): removes the output and the mvh3/<32hex> input folder.
+- POST /interrupt {"prompt_id":..}: stop that prompt only. POST /queue {"delete":[prompt_id]} for a pending one.
+- GET /gpu_temps?all=1 (every 5 s): MUST be served by the MAGI server with the same JSON as the existing ComfyUI custom node (/root/comfy/custom_nodes/gpu_stats): {"gpus":[{"pci","render_node","temp_junction_c","temp_junction_limit_c","busy_percent","vram_used_mb","vram_total_mb","power_w","perf_level","thermal_throttling"}, ... all 4 cards, real PCI addresses, null for unreadable sensors, thermal_throttling a JSON boolean]}. The dispatcher refuses to start ANY job when this is older than 60 s and holds back on hot or throttling cards; the GPU strip in Mobvision and studio is drawn from it.
+- While the GPUs belong to another profile: 503 on /queue and /prompt (or be down); jobs then wait on their side.
+
+## Graph and result
+{"12":{"class_type":"Magi2Sampler","inputs":{"prompt":"...","seed":123,"steps":100,"width":896,"height":512,"seconds":10}},
+ "16":{"class_type":"SaveVideo","inputs":{"filename_prefix":"mvh3/<32hex>","format":"mp4","codec":"h264"}}}
+History on success: {"<prompt_id>":{"status":{"status_str":"success","completed":true,"messages":[]},"outputs":{"16":{"videos":[{"filename":"<32hex>_00001_.mp4","subfolder":"mvh3","type":"output"}]}}}}
+Job id = Guid as 32 hex digits. Dispatcher rules: heartbeat refreshed every 3 s; stale after 15 min of the box not answering (requeue, max 2 attempts); a failed run is final.
+
+## Parameters sent to the ai-tlt side (proposals marked *)
+Port 8192*; model id "magi-2", label "MAGI-2 Preview"*; sizes 896x512 (256x144 only as a smoke test); steps default 100, accept 10-100; seconds 10 only; seed 0..2^53-1; no negative prompt input (fixed built-in), guidance fixed (video 5, audio 7); English prompts, suggested cap 2000 characters (tokenizer truncates at 7000 tokens); no references; output H.264 896x512 125 frames at 12.5 fps + AAC stereo; optional WAV under a non-video key; cancel at the next step boundary.
+
+## Not ready on the box
+1. The server itself (last phase). 2. Text encoding of arbitrary prompts (engine runs from precomputed embeddings today). 3. A MAGI profile in the gpu-profiles switcher and the rule for who switches.
+Open point for the operator: a legacy dispatcher with client id prefix "mobvision-h3-" may still share the box.
+
+## Feature requests from the ai-tlt side (2026-11-28, later message) and what the fork's code says. Not agreed, not built; operator to prioritise.
+1. Reference images, 1..N, mapped to "<Figure 1>".."<Figure N>" written by the caller into the prompt.
+   Fork facts (comfy/ldm/magi2/model.py Magi2Layout/_forward, comfy_extras/nodes/nodes_magi2.py): the forward takes a LIST of references. Per reference: Wan 2.2 fp32 encoder mean of the image (letterboxed on white to the clip's long edge, floored to multiples of 32, one latent frame, normalised) appended to the video rows; one 5120-wide vector appended to the text rows = mean of the text encoder's hidden states over the prompt tokens overlapping "<Figure k>". Layout [video, reference images | audio | text, reference tokens]; references sit at time offset T+2+index, carry timestep 0, and go on both positive and negative conditioning. The node exposes one image and appends "The first frame refers to <Figure 1>".
+   Engine impact: new work (layout with reference rows, positions, per-token time, Wan 2.2 encode step; weights are in the checkpoint's vae folder). 1,792 extra tokens per 896x512 reference (~6% more attention time each). Requested rule: append the first-frame hint only for a plain single-image request without "<Figure" in the prompt.
+   Proposed graph input: node "12" inputs.images = ["mvh3/<32hex>/a.png", ...] in Figure order.
+2. Negative prompt as a per-request string (may be empty): no engine change; node "12" inputs.negative_prompt (absent = built-in default). Needs the text encoder on the box. Their reason: the default negative list (deadpan, flat delivery, multiple speakers, music, ...) fights dialogue/comedy prompts.
+3. Enhancer-schema JSON prompts through SandAI's full renderer (pe_markdown.render_markdown): the fork converts JSON with "global_layer" through json_to_compact_markdown ("the training-time text form" per its docstring) and passes any other string unchanged; the full renderer is not in the fork. Offered: they render to text and send plain text, or supply the renderer source to port.
+4. Sizes: 896x512 yes; 448x256 (fork's 272p preset) supported in principle, not run yet; 1920x1088 needs the refiner (not implemented).
+
+## Status update 2026-11-29 (box side)
+- Text encoding of arbitrary prompts: READY on the box (our C++ encoder on the CPU, 2-5 s per prompt, 25 s for a 429-token negative prompt; the default negative is cached). Per-request negative prompts (feature request 2) therefore need no further engine work.
+- Reference images (feature request 1): IMPLEMENTED and validated (experiments/conclusions/C065). 1..N images in Figure order; each 896x512 reference adds ~5% to the sampling time. Entry point today: scripts/generate.sh <name> <prompt> --image a.png [--image b.png] [--hint always|auto|never].
+  Hint rule: SandAI's own pipeline ALWAYS appends "The first frame refers to <Figure 1>" when a job has images (plain text: glued to the end as "reference_layer:The first frame refers to <Figure 1>"; JSON-object prompt: reference_layer = [that sentence]). Default on the box = always (what the model's pipeline does). The rule requested by the ai-tlt side (only for a single image and a prompt without "<Figure") exists as hint=auto. Which one the API uses is the operator's decision.
+  SandAI orders several images by the sorted key strings of {"<Figure N>": path}; the box takes them in Figure-number order (identical up to 9 images).
+- Structured prompts (feature request 3): the box flattens enhancer-schema JSON exactly as SandAI's json_to_compact_markdown (417 test cases identical to the fork). SandAI's fuller renderer (prompt_enhancement/pe_markdown.py) is now cached at docs-cache/sandai-src but is not ported; it belongs to their prompt-enhancement step (an LLM rewriting the prompt), which the box does not run.
+- Tokenizer note for anyone comparing token counts: MAGI-2's tokenizer isolates digits and capitals A-U (C064), so counts are higher than stock Qwen tokenisation.

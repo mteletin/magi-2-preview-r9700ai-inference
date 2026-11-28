@@ -1,0 +1,4 @@
+ gpu0: 112.7 TFLOPS sustained
+ gpu1: 115.2 TFLOPS sustained
+ gpu2: 116.2 TFLOPS sustained
+ gpu3: 114.4 TFLOPS sustained

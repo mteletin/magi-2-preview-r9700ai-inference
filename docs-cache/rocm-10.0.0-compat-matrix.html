@@ -1,0 +1,1031 @@
+
+<!DOCTYPE html>
+
+<html data-content_root="../" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>ROCm 10.0.0 compatibility matrix — AMD ROCm 10.0.0</title>
+<script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+<!-- Loaded before other Sphinx assets -->
+<link href="../_static/styles/theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet"/>
+<link href="../_static/styles/bootstrap.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet"/>
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet"/>
+<link href="../_static/vendor/fontawesome/6.5.2/css/all.min.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet"/>
+<link as="font" crossorigin="" href="../_static/vendor/fontawesome/6.5.2/webfonts/fa-solid-900.woff2" rel="preload" type="font/woff2"/>
+<link as="font" crossorigin="" href="../_static/vendor/fontawesome/6.5.2/webfonts/fa-brands-400.woff2" rel="preload" type="font/woff2"/>
+<link as="font" crossorigin="" href="../_static/vendor/fontawesome/6.5.2/webfonts/fa-regular-400.woff2" rel="preload" type="font/woff2"/>
+<link href="../_static/pygments.css?v=8f2a1f02" rel="stylesheet" type="text/css"/>
+<link href="../_static/styles/sphinx-book-theme.css?v=eba8b062" rel="stylesheet" type="text/css"/>
+<link href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" rel="stylesheet" type="text/css"/>
+<link href="../_static/copybutton.css?v=76b2166b" rel="stylesheet" type="text/css"/>
+<link href="../_static/table.css?v=7b5a1142" rel="stylesheet" type="text/css"/>
+<link href="../_static/custom.css?v=b2ee8c1d" rel="stylesheet" type="text/css"/>
+<link href="../_static/rocm_header.css?v=037afccf" rel="stylesheet" type="text/css"/>
+<link href="../_static/rocm_footer.css?v=7095035a" rel="stylesheet" type="text/css"/>
+<link href="../_static/fonts.css?v=fcff5274" rel="stylesheet" type="text/css"/>
+<link href="../_static/sphinx-design.min.css?v=95c83b7e" rel="stylesheet" type="text/css"/>
+<link href="../_static/vendor/tom-select.bootstrap5.min.css?v=12aab911" rel="stylesheet" type="text/css"/>
+<link href="../_static/selector.css?v=8235d37d" rel="stylesheet" type="text/css"/>
+<link href="../_static/legacy/vllm-benchmark.css?v=c8832c9d" rel="stylesheet" type="text/css"/>
+<!-- Pre-loaded scripts that we'll load fully later -->
+<link as="script" href="../_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b" rel="preload"/>
+<link as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b" rel="preload"/>
+<script src="../_static/vendor/fontawesome/6.5.2/js/all.min.js?digest=dfe6caa3a7d634c4db9b"></script>
+<script src="../_static/documentation_options.js?v=92735041"></script>
+<script src="../_static/doctools.js?v=9bcbadda"></script>
+<script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+<script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+<script src="../_static/copybutton.js?v=f281be69"></script>
+<script async="async" src="../_static/code_word_breaks.js?v=327952c4"></script>
+<script async="async" src="../_static/renameVersionLinks.js?v=929fe5e4"></script>
+<script async="async" src="../_static/rdcMisc.js?v=01f88d96"></script>
+<script async="async" src="../_static/theme_mode_captions.js?v=15f4ec5d"></script>
+<script async="async" src="../_static/bannerLatestLink.js?v=8a66ec6d"></script>
+<script defer="defer" src="../_static/search.js?v=604f4efb"></script>
+<script src="../_static/scripts/sphinx-book-theme.js?v=887ef09a"></script>
+<script src="../_static/design-tabs.js?v=f930bc37"></script>
+<script src="../_static/vendor/tom-select.base.min.js?v=c17f19ed"></script>
+<script defer="defer" src="../_static/selector.js?v=dec6442a" type="module"></script>
+<script>DOCUMENTATION_OPTIONS.pagename = 'compatibility/compatibility-matrix';</script>
+<script src="../_static/setup-toc-install-headings.js?v=2d3be8c6"></script>
+<script src="../_static/legacy/vllm-benchmark.js?v=3d63f29f"></script>
+<script async="async" src="https://download.amd.com/js/analytics/analyticsinit.js"></script>
+<link href="https://rocm.docs.amd.com/en/docs-10.0.0/compatibility/compatibility-matrix.html" rel="canonical"/>
+<link href="https://www.amd.com/content/dam/code/images/favicon/favicon.ico" rel="icon"/>
+<link href="../genindex.html" rel="index" title="Index"/>
+<link href="../search.html" rel="search" title="Search"/>
+<link href="../install/rocm.html" rel="next" title="Install AMD ROCm 10.0.0"/>
+<link href="../about/what-is-rocm.html" rel="prev" title="What is ROCm?"/>
+<meta content="vo35SZt_GASsTHAEmdww7AYKPCvZyzLvOXBl8guBME4" name="google-site-verification"/>
+<script async type="text/javascript" src="/_/static/javascript/readthedocs-addons.js"></script><meta name="readthedocs-project-slug" content="advanced-micro-devices-demo" /><meta name="readthedocs-version-slug" content="docs-10.0.0" /><meta name="readthedocs-resolver-filename" content="/compatibility/compatibility-matrix.html" /><meta name="readthedocs-http-status" content="200" /></head>
+<body data-bs-root-margin="0px 0px -60%" data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-default-mode="" data-offset="180">
+<div class="skip-link d-print-none" id="pst-skip-link"><a href="#main-content">Skip to main content</a></div>
+<div id="pst-scroll-pixel-helper"></div>
+<button class="btn rounded-pill" id="pst-back-to-top" type="button">
+<i class="fa-solid fa-arrow-up"></i>Back to top</button>
+<input class="sidebar-toggle" id="pst-primary-sidebar-checkbox" type="checkbox"/>
+<label class="overlay overlay-primary" for="pst-primary-sidebar-checkbox"></label>
+<input class="sidebar-toggle" id="pst-secondary-sidebar-checkbox" type="checkbox"/>
+<label class="overlay overlay-secondary" for="pst-secondary-sidebar-checkbox"></label>
+<div class="search-button__wrapper">
+<div class="search-button__overlay"></div>
+<div class="search-button__search-container">
+<form action="../search.html" class="bd-search d-flex align-items-center" method="get">
+<i class="fa-solid fa-magnifying-glass"></i>
+<input aria-label="Search..." autocapitalize="off" autocomplete="off" autocorrect="off" class="form-control" id="search-input" name="q" placeholder="Search..." spellcheck="false" type="search"/>
+<span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form></div>
+</div>
+<div class="pst-async-banner-revealer d-none">
+<aside aria-label="Version warning" class="d-none d-print-none" id="bd-header-version-warning"></aside>
+</div>
+<aside aria-label="Announcement" class="bd-header-announcement">
+<div class="bd-header-announcement__content">This is not the latest version of ROCm documentation. See <a data-rocm-banner-latest-link="" href="https://rocm.docs.amd.com/en/latest/" id="rocm-banner">ROCm documentation</a> for the latest version.</div>
+</aside>
+<header class="common-header">
+<nav class="navbar navbar-expand-xl">
+<div class="container-fluid main-nav rocm-header">
+<div class="header-logo">
+<div class="header-logo-title">
+<button aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation" class="navbar-toggler collapsed" data-bs-target="#navbarSupportedContent" data-bs-toggle="collapse" data-tracking-information="mainMenuToggle" id="nav-icon" type="button">
+<span></span>
+<span></span>
+<span></span>
+</button>
+<a class="navbar-brand" href="https://www.amd.com/">
+<img alt="AMD Logo" class="d-inline-block align-text-top hover-opacity" src="../_static/images/amd-header-logo.svg" title="AMD Logo" width="90"/>
+</a>
+<div class="vr mx-40 my-25"></div>
+<a class="klavika-font hover-opacity" href="https://rocm.docs.amd.com/en/docs-10.0.0">ROCm™ Core SDK 10.0.0</a>
+</div>
+<a class="header-all-versions hover-opacity" href="https://rocm.docs.amd.com/en/latest/release/versions.html">Version List</a>
+</div>
+<div class="icon-nav text-center d-flex ms-auto"></div>
+</div>
+</nav>
+<nav class="navbar navbar-expand-xl second-level-nav">
+<div class="container-fluid main-nav">
+<div class="navbar-nav-container collapse navbar-collapse" id="navbarSupportedContent">
+<div class="d-flex w-100 align-items-stretch">
+<ul class="navbar-nav nav-mega mb-2 mb-lg-0">
+<li class="nav-item">
+<a aria-expanded="false" class="nav-link top-level header-menu-links fw-bold" href="https://rocm.docs.amd.com" id="navcore-sdk" role="button" target="_blank">Core SDK</a>
+</li>
+<li class="nav-item">
+<a aria-expanded="false" class="nav-link top-level header-menu-links" href="https://rocm.docs.amd.com/projects/ai-ecosystem" id="navai-ecosystem" role="button" target="_blank">AI Ecosystem</a>
+</li>
+<li class="nav-item">
+<a aria-expanded="false" class="nav-link top-level header-menu-links" href="https://instinct.docs.amd.com" id="navgpu-systems-and-infrastructure" role="button" target="_blank">GPU Systems and Infrastructure</a>
+</li>
+<li class="nav-item dropdown">
+<a aria-expanded="false" class="nav-link top-level header-menu-links dropdown-toggle header-nav-dropdown-toggle" data-bs-toggle="dropdown" href="#" id="navtoolkits" role="button">Toolkits</a>
+<ul aria-labelledby="navtoolkits" class="dropdown-menu header-nav-dropdown-menu">
+<li><a class="dropdown-item" href="https://rocm.docs.amd.com/projects/datascience/en/latest/index.html" target="_blank">AMD Data Science</a></li>
+<li><a class="dropdown-item" href="https://rocm.docs.amd.com/projects/finance/en/latest/index.html" target="_blank">AMD Finance</a></li>
+<li><a class="dropdown-item" href="https://rocm.docs.amd.com/projects/lifescience/en/latest/index.html" target="_blank">AMD Life Science</a></li>
+<li><a class="dropdown-item" href="https://rocm.docs.amd.com/projects/llmextension/en/latest/index.html" target="_blank">AMD LLM Extension</a></li>
+<li><a class="dropdown-item" href="https://rocm.docs.amd.com/projects/simulation/en/latest/index.html" target="_blank">AMD Simulation</a></li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<a aria-expanded="false" class="nav-link top-level header-menu-links dropdown-toggle header-nav-dropdown-toggle" data-bs-toggle="dropdown" href="#" id="navrocm.ai" role="button">ROCm.AI</a>
+<ul aria-labelledby="navrocm.ai" class="dropdown-menu header-nav-dropdown-menu">
+<li><a class="dropdown-item" href="https://rocm.docs.amd.com/projects/amd-skills/en/latest/" target="_blank">AMD Skills</a></li>
+<li><a class="dropdown-item" href="https://rocm.docs.amd.com/projects/hyperloom/en/latest/" target="_blank">Hyperloom</a></li>
+<li><a class="dropdown-item" href="https://rocm.docs.amd.com/projects/rocm-cli/en/latest/" target="_blank">ROCm CLI</a></li>
+</ul>
+</li>
+</ul>
+<div class="nav-group-separator"></div>
+<ul class="navbar-nav nav-mega mb-2 mb-lg-0">
+<li class="nav-item">
+<a aria-expanded="false" class="nav-link top-level header-menu-links" href="https://rocm.blogs.amd.com/" id="navblogs" role="button" target="_blank">Blogs</a>
+</li>
+<li class="nav-item">
+<a aria-expanded="false" class="nav-link top-level header-menu-links" href="https://www.amd.com/en/developer/resources/rocm-hub.html" id="navdeveloper-hub" role="button" target="_blank">Developer Hub</a>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</nav>
+</header>
+<div class="bd-container">
+<div class="bd-container__inner bd-page-width">
+<div class="bd-sidebar-primary bd-sidebar">
+<div class="sidebar-header-items sidebar-primary__section">
+</div>
+<div class="sidebar-primary-items__start sidebar-primary__section">
+<div class="sidebar-primary-item">
+<a class="navbar-brand logo" href="../index.html">
+<p class="title logo__title">AMD ROCm 10.0.0</p>
+</a></div>
+<div class="sidebar-primary-item">
+<script>
+ document.write(`
+   <button class="btn search-button-field search-button__button" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <span class="search-button__default-text">Search</span>
+    <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+   </button>
+ `);
+ </script></div>
+<div class="sidebar-primary-item"><nav aria-label="Main" class="bd-links bd-docs-nav">
+<div class="bd-toc-item navbar-nav active">
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../about/release-notes.html">Release notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about/transition-guide-TheRock.html">Transition guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about/what-is-rocm.html">What is ROCm?</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Compatibility matrix</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Install</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../install/rocm.html">Install ROCm</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../install/redirect/_prerequisites.html">Prerequisites</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../install/redirect/_install.html">Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../install/redirect/_post-install.html">Post-installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../install/redirect/_uninstall.html">Uninstalling</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../install/rocm-runfile-installer.html">ROCm Runfile Installer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../install/build-from-source.html">Build ROCm from source</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../install/spack.html">Install ROCm packages using Spack</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../install/asan.html">Install ROCm with ASAN</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../install/docker-containers.html">Docker containers</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../ai-ecosystem.html">Install AI frameworks</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference external" href="https://rocm.docs.amd.com/projects/ai-ecosystem/en/latest/frameworks/pytorch/install.html">PyTorch</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://rocm.docs.amd.com/projects/ai-ecosystem/en/latest/frameworks/jax/install.html">JAX</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://rocm.docs.amd.com/projects/ai-ecosystem/en/latest/inference/vllm.html">vLLM</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://rocm.docs.amd.com/projects/ai-ecosystem/en/latest/inference/sglang.html">SGLang</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Components</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../components/core.html">ROCm Core SDK</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../components/math-and-compute-libs.html">Math and compute libraries</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/composable_kernel/en/docs-10.0.0">Composable Kernel</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/hipBLAS/en/docs-10.0.0">hipBLAS</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/hipBLASLt/en/docs-10.0.0">hipBLASLt</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/hipCUB/en/docs-10.0.0">hipCUB</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/hipFFT/en/docs-10.0.0">hipFFT</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/hipRAND/en/docs-10.0.0">hipRAND</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/hipSOLVER/en/docs-10.0.0">hipSOLVER</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/hipSPARSE/en/docs-10.0.0">hipSPARSE</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/hipSPARSELt/en/docs-10.0.0">hipSPARSELt</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/MIOpen/en/docs-10.0.0">MIOpen</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/rocBLAS/en/docs-10.0.0">rocBLAS</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/rocFFT/en/docs-10.0.0">rocFFT</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/rocPRIM/en/docs-10.0.0">rocPRIM</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/rocRAND/en/docs-10.0.0">rocRAND</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/rocSOLVER/en/docs-10.0.0">rocSOLVER</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/rocSPARSE/en/docs-10.0.0">rocSPARSE</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/rocThrust/en/docs-10.0.0">rocThrust</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/rocWMMA/en/docs-10.0.0">rocWMMA</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../components/communication-libs.html">Communication libraries</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/rccl/en/docs-10.0.0">RCCL</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/rocSHMEM/en/docs-10.0.0">rocSHMEM</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../components/media-libs.html">Media libraries</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/rocDecode/en/docs-10.0.0">rocDecode</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/rocJPEG/en/docs-10.0.0">rocJPEG</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../components/storage-libs.html">Storage libraries</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/hipFile/en/docs-10.0.0">hipFile</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../components/runtimes-and-compilers.html">Runtime and compilers</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/HIP/en/docs-10.0.0">HIP</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/HIPIFY/en/docs-10.0.0">HIPIFY</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/llvm-project/en/docs-10.0.0">LLVM</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../components/profilers-and-debuggers.html">Profiling and debugging tools</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/rocprofiler-compute/en/docs-10.0.0">ROCm Compute Profiler (rocprofiler-compute)</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/rocprofiler-systems/en/docs-10.0.0">ROCm Systems Profiler (rocprofiler-systems)</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/rocprofiler-sdk/en/docs-10.0.0">ROCprofiler-SDK</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/ROCdbgapi/en/docs-10.0.0">ROCdbgapi</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/ROCgdb/en/docs-10.0.0">ROCm Debugger (ROCgdb)</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/rocr_debug_agent/en/docs-10.0.0">ROCR Debug Agent</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../components/control-and-monitoring-tools.html">Control and monitoring tools</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/amdsmi/en/docs-10.0.0">AMD SMI</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/rdc/en/docs-10.0.0">ROCm Data Center Tool (RDC)</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://rocm.docs.amd.com/projects/rocminfo/en/docs-10.0.0">rocminfo</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../components/hpc-sdk/index.html">ROCm HPC SDK</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../components/hpc-sdk/install.html">Install HPC SDK</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../components/extras.html">ROCm Extras</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference external" href="https://rocm.docs.amd.com/projects/ROCmValidationSuite/en/latest/index.html">ROCm Validation Suite (RVS)</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://rocm.docs.amd.com/projects/TransferBench/en/latest/index.html">TransferBench</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://rocm.docs.amd.com/projects/roc-optiq/en/latest/index.html">ROCm Optiq</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference external" href="https://rocm.docs.amd.com/projects/ai-developer-hub/en/latest/">AI Developer Hub</a></li>
+<li class="toctree-l1"><a class="reference external" href="https://github.com/ROCm/rocm-examples/tree/release/therock-10.0">ROCm examples</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../reference/gpu-specs.html">AMD GPU specifications</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../reference/gpu-arch/index.html">AMD GPU architectures</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../reference/gpu-arch/mi350.html">MI350 microarchitecture</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference external" href="https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/instruction-set-architectures/amd-instinct-cdna4-instruction-set-architecture.pdf">CDNA4 ISA reference</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-4-architecture-whitepaper.pdf">CDNA4 white paper</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/gpu-arch/mi350-performance-counters.html">Instinct MI350 Series performance counters</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../reference/gpu-arch/mi300.html">MI300 microarchitecture</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference external" href="https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/instruction-set-architectures/amd-instinct-mi300-cdna3-instruction-set-architecture.pdf">CDNA3 ISA reference</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-3-white-paper.pdf">CDNA3 white paper</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/gpu-arch/mi300-mi200-performance-counters.html">Instinct MI300 and MI200 Series performance counters</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../reference/gpu-arch/mi250.html">MI250 microarchitecture</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference external" href="https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/instruction-set-architectures/instinct-mi200-cdna2-instruction-set-architecture.pdf">CDNA2 ISA reference</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://www.amd.com/content/dam/amd/en/documents/instinct-business-docs/white-papers/amd-cdna2-white-paper.pdf">CDNA2 white paper</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../reference/gpu-arch/mi100.html">MI100 microarchitecture</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference external" href="https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/instruction-set-architectures/instinct-mi100-cdna1-shader-instruction-set-architecture.pdf">CDNA1 ISA reference</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://www.amd.com/content/dam/amd/en/documents/instinct-business-docs/white-papers/amd-cdna-white-paper.pdf">CDNA1 white paper</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../reference/gpu-arch/rdna.html">RDNA architecture</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference external" href="https://gpuopen.com/download/rdna4-instruction-set-architecture.pdf">RDNA 4 ISA reference</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://gpuopen.com/download/rdna35_instruction_set_architecture.pdf">RDNA 3.5 ISA reference</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://gpuopen.com/download/rdna3-shader-instruction-set-architecture-feb-2023.pdf">RDNA 3 ISA reference</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://gpuopen.com/download/rdna2-shader-instruction-set-architecture.pdf">RDNA 2 ISA reference</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://gpuopen.com/download/RDNA_Shader_ISA_25September2020.pdf">RDNA ISA reference</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../reference/gpu-arch/gcn-vega.html">GCN and Vega architectures</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference external" href="https://www.amd.com/system/files/TechDocs/vega-7nm-shader-instruction-set-architecture.pdf">Vega 7nm (Instinct MI50) ISA reference</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://www.amd.com/system/files/TechDocs/vega-shader-instruction-set-architecture.pdf">Vega (Instinct MI25) ISA reference</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://www.amd.com/system/files/TechDocs/gcn3-instruction-set-architecture.pdf">GCN 3 ISA reference</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../reference/system-optimization/index.html">AMD GPU system optimization</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../reference/system-optimization/cdna.html">AMD Instinct GPUs</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference external" href="https://instinct.docs.amd.com/projects/system-acceptance/en/latest/gpus/mi355x.html">AMD MI355X</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://instinct.docs.amd.com/projects/system-acceptance/en/latest/gpus/mi350x.html">AMD MI350X</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://instinct.docs.amd.com/projects/system-acceptance/en/latest/gpus/mi325x.html">AMD MI325X</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://instinct.docs.amd.com/projects/system-acceptance/en/latest/gpus/mi300x.html">AMD MI300X</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://instinct.docs.amd.com/projects/system-acceptance/en/latest/gpus/mi300a.html">AMD MI300A</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://instinct.docs.amd.com/projects/system-acceptance/en/latest/gpus/mi250.html">AMD MI250 / MI250X</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://instinct.docs.amd.com/projects/system-acceptance/en/latest/gpus/mi210.html">AMD MI210</a></li>
+<li class="toctree-l3"><a class="reference external" href="https://instinct.docs.amd.com/projects/system-acceptance/en/latest/gpus/mi100.html">AMD MI100</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../reference/system-optimization/rdna.html">AMD Radeon and Ryzen GPUs</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../reference/system-optimization/rdna3-5.html">RDNA3.5</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/system-optimization/rdna2.html">RDNA2</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="../reference/system-optimization/common.html">Common system settings</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="../reference/system-optimization/gpu-isolation.html">GPU isolation techniques</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../reference/system-optimization/bar-access-limits.html">BAR access limits</a></li>
+</ul>
+</details></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/precision-support.html">AMD GPU and ROCm components data types and precision support</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/graph-safe-support.html">ROCm libraries graph-safe support</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/gpu-atomics-operation.html">AMD GPU atomics operation support</a></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../reference/environment-variables/index.html">ROCm environment variables</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../reference/environment-variables/setting-cus.html">Set the number of CUs</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../reference/hip-programming.html">AMD GPU programming on ROCm</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Contribute</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../contribute/contributing.html">Contributing to the ROCm documentation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../contribute/toolchain.html">ROCm documentation toolchain</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../contribute/building.html">Building documentation</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1"><a class="reference internal" href="../contribute/feedback.html">Providing feedback about the ROCm documentation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../about/license.html">ROCm licenses</a></li>
+</ul>
+</div>
+</nav></div>
+</div>
+<div class="sidebar-primary-items__end sidebar-primary__section">
+<div class="sidebar-primary-item">
+<div class="flat" data-ea-manual="true" data-ea-publisher="readthedocs" data-ea-type="readthedocs-sidebar" id="ethical-ad-placement">
+</div>
+</div>
+</div>
+<div id="rtd-footer-container"></div>
+</div>
+<main class="bd-main" id="main-content" role="main">
+<div class="sbt-scroll-pixel-helper"></div>
+<div class="bd-content">
+<div class="bd-article-container">
+<div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+<div class="header-article-items__start">
+<div class="header-article-item"><label class="sidebar-toggle primary-toggle btn btn-sm" data-bs-placement="bottom" data-bs-toggle="tooltip" for="__primary" title="Toggle primary sidebar">
+<span class="fa-solid fa-angle-right"></span>
+</label></div>
+<div class="header-article-item">
+<nav aria-label="Breadcrumb" class="d-print-none">
+<ul class="bd-breadcrumbs">
+<li class="breadcrumb-item breadcrumb-home">
+<a aria-label="Home" class="nav-link" href="../index.html">
+<i class="fa-solid fa-home"></i>
+</a>
+</li>
+<li aria-current="page" class="breadcrumb-item active">ROCm 10.0.0...</li>
+</ul>
+</nav>
+</div>
+</div>
+<div class="header-article-items__end">
+<div class="header-article-item">
+<div class="article-header-buttons">
+<div class="dropdown dropdown-source-buttons">
+<button aria-expanded="false" aria-label="Source repositories" class="btn dropdown-toggle" data-bs-toggle="dropdown" type="button">
+<i class="fab fa-github"></i>
+</button>
+<ul class="dropdown-menu">
+<li><a class="btn btn-sm btn-source-repository-button dropdown-item" data-bs-placement="left" data-bs-toggle="tooltip" href="https://github.com/ROCm/rocm-docs" target="_blank" title="Source repository">
+<span class="btn__icon-container">
+<i class="fab fa-github"></i>
+</span>
+<span class="btn__text-container">Repository</span>
+</a>
+</li>
+<li><a class="btn btn-sm btn-source-issues-button dropdown-item" data-bs-placement="left" data-bs-toggle="tooltip" href="https://github.com/ROCm/rocm-docs/issues/new?title=Issue%20on%20page%20%2Fcompatibility/compatibility-matrix.html&amp;body=Your%20issue%20content%20here." target="_blank" title="Open an issue">
+<span class="btn__icon-container">
+<i class="fas fa-lightbulb"></i>
+</span>
+<span class="btn__text-container">Open issue</span>
+</a>
+</li>
+</ul>
+</div>
+<div class="dropdown dropdown-download-buttons">
+<button aria-expanded="false" aria-label="Download this page" class="btn dropdown-toggle" data-bs-toggle="dropdown" type="button">
+<i class="fas fa-download"></i>
+</button>
+<ul class="dropdown-menu">
+<li><a class="btn btn-sm btn-download-source-button dropdown-item" data-bs-placement="left" data-bs-toggle="tooltip" href="../_sources/compatibility/compatibility-matrix.rst" target="_blank" title="Download source file">
+<span class="btn__icon-container">
+<i class="fas fa-file"></i>
+</span>
+<span class="btn__text-container">.rst</span>
+</a>
+</li>
+<li>
+<button class="btn btn-sm btn-download-pdf-button dropdown-item" data-bs-placement="left" data-bs-toggle="tooltip" onclick="window.print()" title="Print to PDF">
+<span class="btn__icon-container">
+<i class="fas fa-file-pdf"></i>
+</span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+</ul>
+</div>
+<script>
+document.write(`
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button" title="light/dark" aria-label="light/dark" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"></i>
+  </button>
+`);
+</script>
+<script>
+document.write(`
+  <button class="btn btn-sm pst-navbar-icon search-button search-button__button" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+  </button>
+`);
+</script>
+<button class="sidebar-toggle secondary-toggle btn btn-sm" data-bs-placement="bottom" data-bs-toggle="tooltip" title="Toggle secondary sidebar">
+<span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+</div>
+</div>
+</div>
+<div class="onlyprint" id="jb-print-docs-body">
+<h1>ROCm 10.0.0 compatibility matrix</h1>
+<!-- Table of contents -->
+<div id="print-main-content">
+<div id="jb-print-toc">
+<div>
+<h2> Contents </h2>
+</div>
+<nav aria-label="Page">
+<ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#system-requirements-and-information">System requirements and information</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#rocm-core-sdk-components">ROCm Core SDK components</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#ai-ecosystem-compatibility">AI ecosystem compatibility</a></li>
+</ul>
+</nav>
+</div>
+</div>
+</div>
+<div id="searchbox"></div>
+<article class="bd-article">
+<section id="rocm-rocm-version-compatibility-matrix">
+<span id="compat-matrix"></span><h1>ROCm 10.0.0 compatibility matrix<a class="headerlink" href="#rocm-rocm-version-compatibility-matrix" title="Link to this heading">#</a></h1><div class="sd-container-fluid sd-sphinx-override sd-p-0 sd-mt-2 sd-mb-4 sd-p-2 sd-rounded-1 docutils" id="rocm-docs-core-article-info">
+<div class="sd-row sd-row-cols-2 sd-gx-2 sd-gy-1 docutils">
+<div class="sd-col sd-d-flex-row sd-align-minor-center docutils">
+<div class="sd-container-fluid sd-sphinx-override docutils">
+<div class="sd-row sd-row-cols-2 sd-row-cols-xs-2 sd-row-cols-sm-3 sd-row-cols-md-3 sd-row-cols-lg-3 sd-gx-3 sd-gy-1 docutils">
+<div class="sd-col sd-col-auto sd-d-flex-row sd-align-minor-center docutils">
+<p class="sd-p-0 sd-m-0" style="color:gray;">
+<span class="sd-pr-2 article-info-date-svg">
+<svg aria-hidden="true" class="sd-octicon sd-octicon-calendar" height="16.0px" version="1.1" viewbox="0 0 16 16" width="16.0px">
+<path d="M4.75 0a.75.75 0 01.75.75V2h5V.75a.75.75 0 011.5 0V2h1.25c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0113.25 16H2.75A1.75 1.75 0 011 14.25V3.75C1 2.784 1.784 2 2.75 2H4V.75A.75.75 0 014.75 0zm0 3.5h8.5a.25.25 0 01.25.25V6h-11V3.75a.25.25 0 01.25-.25h2zm-2.25 4v6.75c0 .138.112.25.25.25h10.5a.25.25 0 00.25-.25V7.5h-11z" fill-rule="evenodd"></path>
+</svg>
+</span>
+                            2026-08-26
+                        </p>
+</div>
+<div class="sd-col sd-col-auto sd-d-flex-row sd-align-minor-center docutils">
+<p class="sd-p-0 sd-m-0" style="color:gray;">
+<span class="sd-pr-2 article-info-read-time-svg">
+<svg aria-hidden="true" class="sd-octicon sd-octicon-clock" height="16.0px" version="1.1" viewbox="0 0 16 16" width="16.0px">
+<path d="M1.5 8a6.5 6.5 0 1113 0 6.5 6.5 0 01-13 0zM8 0a8 8 0 100 16A8 8 0 008 0zm.5 4.75a.75.75 0 00-1.5 0v3.5a.75.75 0 00.471.696l2.5 1a.75.75 0 00.557-1.392L8.5 7.742V4.75z" fill-rule="evenodd"></path>
+</svg>
+</span>
+                            13 min read time
+                        </p>
+</div>
+<div class="sd-col sd-col-auto sd-d-flex-row sd-align-minor-center docutils" style="color:gray;">
+                        Applies to Linux and Windows
+                    </div>
+<div class="sd-col sd-col-auto sd-d-flex-row sd-align-minor-center docutils">
+<p class="sd-p-0 sd-m-0" style="color:gray;"></p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<p>To plan your ROCm 10.0.0 installation, use the following selector to
+view ROCm compatibility and system requirements information for your AMD
+hardware configuration and system environment. For installation instructions,
+see <a class="reference internal" href="../install/rocm.html"><span class="doc">Install AMD ROCm 10.0.0</span></a>.</p>
+<div aria-label="Device family" class="rocm-docs-selector-group row pt-2" data-selector-key="fam" id="device-family" role="radiogroup">
+<div class="col-3 me-1 px-2 rocm-docs-selector-group-heading">
+<span class="rocm-docs-selector-group-heading-text">Device family</span>
+</div>
+<div class="row col-9 pe-0"><div aria-checked="false" class="rocm-docs-selector-option rocm-docs-selector-option-default col-4 px-2" data-selector-key="fam" data-selector-value="instinct" data-toc-label="AMD Instinct" role="radio" tabindex="0">
+<span>AMD Instinct™</span></div><div aria-checked="false" class="rocm-docs-selector-option col-4 px-2" data-selector-key="fam" data-selector-value="radeon" data-toc-label="AMD Radeon" role="radio" tabindex="0">
+<span>AMD Radeon™</span></div><div aria-checked="false" class="rocm-docs-selector-option col-4 px-2" data-selector-key="fam" data-selector-value="ryzen" data-toc-label="AMD Ryzen" role="radio" tabindex="0">
+<span>AMD Ryzen™</span></div>
+</div>
+</div>
+<div aria-hidden="true" class="rocm-docs-selected-content" data-show-cond='{"fam": ["instinct", "radeon", "ryzen"]}' id=""><div aria-label="Instinct GPU" class="rocm-docs-selector-group row pt-2" data-selector-key="gpu" data-show-cond='{"fam": ["instinct"]}' id="instinct-gpu">
+<div class="col-3 me-1 px-2 rocm-docs-selector-group-heading">
+<span class="rocm-docs-selector-group-heading-text">Instinct GPU</span>
+</div>
+<div class="row col-9 pe-0">
+<select aria-label="Instinct GPU" class="form-select rocm-docs-selector-dropdown-input" data-selector-key="gpu"><option class="rocm-docs-selector-option rocm-docs-selector-option-default" data-selector-extra-bindings='{"gfx": "gfx950"}' data-selector-key="gpu" data-selector-value="amd-instinct-mi355x" selected="" value="amd-instinct-mi355x">AMD Instinct MI355X (gfx950)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx950"}' data-selector-key="gpu" data-selector-value="amd-instinct-mi350x" value="amd-instinct-mi350x">AMD Instinct MI350X (gfx950)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx950"}' data-selector-key="gpu" data-selector-value="amd-instinct-mi350p" value="amd-instinct-mi350p">AMD Instinct MI350P (gfx950)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx942"}' data-selector-key="gpu" data-selector-value="amd-instinct-mi325x" value="amd-instinct-mi325x">AMD Instinct MI325X (gfx942)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx942"}' data-selector-key="gpu" data-selector-value="amd-instinct-mi300x" value="amd-instinct-mi300x">AMD Instinct MI300X (gfx942)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx942"}' data-selector-key="gpu" data-selector-value="amd-instinct-mi300a" value="amd-instinct-mi300a">AMD Instinct MI300A (gfx942)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx90a"}' data-selector-key="gpu" data-selector-value="amd-instinct-mi250x" value="amd-instinct-mi250x">AMD Instinct MI250X (gfx90a)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx90a"}' data-selector-key="gpu" data-selector-value="amd-instinct-mi250" value="amd-instinct-mi250">AMD Instinct MI250 (gfx90a)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx90a"}' data-selector-key="gpu" data-selector-value="amd-instinct-mi210" value="amd-instinct-mi210">AMD Instinct MI210 (gfx90a)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx908"}' data-selector-key="gpu" data-selector-value="amd-instinct-mi100" value="amd-instinct-mi100">AMD Instinct MI100 (gfx908)</option>
+</select>
+</div>
+</div>
+<div aria-label="Radeon GPU" class="rocm-docs-selector-group row pt-2" data-selector-key="gpu" data-show-cond='{"fam": ["radeon"]}' id="radeon-gpu">
+<div class="col-3 me-1 px-2 rocm-docs-selector-group-heading">
+<span class="rocm-docs-selector-group-heading-text">Radeon GPU</span>
+</div>
+<div class="row col-9 pe-0">
+<select aria-label="Radeon GPU" class="form-select rocm-docs-selector-dropdown-input" data-selector-key="gpu"><option class="rocm-docs-selector-option rocm-docs-selector-option-default" data-selector-extra-bindings='{"gfx": "gfx1201"}' data-selector-key="gpu" data-selector-value="amd-radeon-rx-9070-xt" selected="" value="amd-radeon-rx-9070-xt">AMD Radeon RX 9070 XT (gfx1201)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1201"}' data-selector-key="gpu" data-selector-value="amd-radeon-rx-9070-gre" value="amd-radeon-rx-9070-gre">AMD Radeon RX 9070 GRE (gfx1201)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1201"}' data-selector-key="gpu" data-selector-value="amd-radeon-rx-9070" value="amd-radeon-rx-9070">AMD Radeon RX 9070 (gfx1201)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1200"}' data-selector-key="gpu" data-selector-value="amd-radeon-rx-9060-xt-lp" value="amd-radeon-rx-9060-xt-lp">AMD Radeon RX 9060 XT LP (gfx1200)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1200"}' data-selector-key="gpu" data-selector-value="amd-radeon-rx-9060-xt" value="amd-radeon-rx-9060-xt">AMD Radeon RX 9060 XT (gfx1200)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1200"}' data-selector-key="gpu" data-selector-value="amd-radeon-rx-9060" value="amd-radeon-rx-9060">AMD Radeon RX 9060 (gfx1200)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1200"}' data-selector-key="gpu" data-selector-value="amd-radeon-rx-9050" value="amd-radeon-rx-9050">AMD Radeon RX 9050 (gfx1200)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1200"}' data-selector-key="gpu" data-selector-value="amd-radeon-rx-9050-(4gb)" value="amd-radeon-rx-9050-(4gb)">AMD Radeon RX 9050 (4GB) (gfx1200)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1100"}' data-selector-key="gpu" data-selector-value="amd-radeon-rx-7900-xtx" value="amd-radeon-rx-7900-xtx">AMD Radeon RX 7900 XTX (gfx1100)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1100"}' data-selector-key="gpu" data-selector-value="amd-radeon-rx-7900-xt" value="amd-radeon-rx-7900-xt">AMD Radeon RX 7900 XT (gfx1100)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1100"}' data-selector-key="gpu" data-selector-value="amd-radeon-rx-7900-gre" value="amd-radeon-rx-7900-gre">AMD Radeon RX 7900 GRE (gfx1100)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1101"}' data-selector-key="gpu" data-selector-value="amd-radeon-rx-7800-xt" value="amd-radeon-rx-7800-xt">AMD Radeon RX 7800 XT (gfx1101)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1101"}' data-selector-key="gpu" data-selector-value="amd-radeon-rx-7700-xt" value="amd-radeon-rx-7700-xt">AMD Radeon RX 7700 XT (gfx1101)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1101"}' data-selector-key="gpu" data-selector-value="amd-radeon-rx-7700" value="amd-radeon-rx-7700">AMD Radeon RX 7700 (gfx1101)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1102"}' data-selector-key="gpu" data-selector-value="amd-radeon-rx-7600" value="amd-radeon-rx-7600">AMD Radeon RX 7600 (gfx1102)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1100"}' data-selector-key="gpu" data-selector-value="amd-radeon-pro-w7900-dual-slot" value="amd-radeon-pro-w7900-dual-slot">AMD Radeon PRO W7900 Dual Slot (gfx1100)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1100"}' data-selector-key="gpu" data-selector-value="amd-radeon-pro-w7900" value="amd-radeon-pro-w7900">AMD Radeon PRO W7900 (gfx1100)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1100"}' data-selector-key="gpu" data-selector-value="amd-radeon-pro-w7800-48gb" value="amd-radeon-pro-w7800-48gb">AMD Radeon PRO W7800 48GB (gfx1100)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1100"}' data-selector-key="gpu" data-selector-value="amd-radeon-pro-w7800" value="amd-radeon-pro-w7800">AMD Radeon PRO W7800 (gfx1100)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1101"}' data-selector-key="gpu" data-selector-value="amd-radeon-pro-w7700" value="amd-radeon-pro-w7700">AMD Radeon PRO W7700 (gfx1101)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1030"}' data-selector-key="gpu" data-selector-value="amd-radeon-pro-w6800" value="amd-radeon-pro-w6800">AMD Radeon PRO W6800 (gfx1030)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1101"}' data-selector-key="gpu" data-selector-value="amd-radeon-pro-v710" value="amd-radeon-pro-v710">AMD Radeon PRO V710 (gfx1101)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1030"}' data-selector-key="gpu" data-selector-value="amd-radeon-pro-v620" value="amd-radeon-pro-v620">AMD Radeon PRO V620 (gfx1030)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1201"}' data-selector-key="gpu" data-selector-value="amd-radeon-ai-pro-r9700s" value="amd-radeon-ai-pro-r9700s">AMD Radeon AI PRO R9700S (gfx1201)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1201"}' data-selector-key="gpu" data-selector-value="amd-radeon-ai-pro-r9700" value="amd-radeon-ai-pro-r9700">AMD Radeon AI PRO R9700 (gfx1201)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1201"}' data-selector-key="gpu" data-selector-value="amd-radeon-ai-pro-r9600d" value="amd-radeon-ai-pro-r9600d">AMD Radeon AI PRO R9600D (gfx1201)</option>
+</select>
+</div>
+</div>
+<div aria-label="Ryzen APU" class="rocm-docs-selector-group row pt-2" data-selector-key="gpu" data-show-cond='{"fam": ["ryzen"]}' id="ryzen-apu">
+<div class="col-3 me-1 px-2 rocm-docs-selector-group-heading">
+<span class="rocm-docs-selector-group-heading-text">Ryzen APU</span>
+</div>
+<div class="row col-9 pe-0">
+<select aria-label="Ryzen APU" class="form-select rocm-docs-selector-dropdown-input" data-selector-key="gpu"><option class="rocm-docs-selector-option rocm-docs-selector-option-default" data-selector-extra-bindings='{"gfx": "gfx1151"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-max-pro-495" selected="" value="amd-ryzen-ai-max-pro-495">AMD Ryzen AI Max+ PRO 495 (Radeon 8065S) (gfx1151)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1151"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-max-pro-395" value="amd-ryzen-ai-max-pro-395">AMD Ryzen AI Max+ PRO 395 (Radeon 8060S) (gfx1151)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1151"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-max-395" value="amd-ryzen-ai-max-395">AMD Ryzen AI Max+ 395 (Radeon 8060S) (gfx1151)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1151"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-max-392" value="amd-ryzen-ai-max-392">AMD Ryzen AI Max+ 392 (Radeon 8060S) (gfx1151)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1151"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-max-388" value="amd-ryzen-ai-max-388">AMD Ryzen AI Max+ 388 (Radeon 8060S) (gfx1151)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1151"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-max-pro-490" value="amd-ryzen-ai-max-pro-490">AMD Ryzen AI Max PRO 490 (Radeon 8050S) (gfx1151)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1151"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-max-pro-485" value="amd-ryzen-ai-max-pro-485">AMD Ryzen AI Max PRO 485 (Radeon 8050S) (gfx1151)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1151"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-max-pro-390" value="amd-ryzen-ai-max-pro-390">AMD Ryzen AI Max PRO 390 (Radeon 8050S) (gfx1151)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1151"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-max-pro-385" value="amd-ryzen-ai-max-pro-385">AMD Ryzen AI Max PRO 385 (Radeon 8050S) (gfx1151)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1151"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-max-pro-380" value="amd-ryzen-ai-max-pro-380">AMD Ryzen AI Max PRO 380 (Radeon 8040S) (gfx1151)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1151"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-max-390" value="amd-ryzen-ai-max-390">AMD Ryzen AI Max 390 (Radeon 8050S) (gfx1151)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1151"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-max-385" value="amd-ryzen-ai-max-385">AMD Ryzen AI Max 385 (Radeon 8050S) (gfx1151)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1150"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-9-pro-465" value="amd-ryzen-ai-9-pro-465">AMD Ryzen AI 9 PRO 465 (Radeon 880M) (gfx1150)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1150"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-9-hx-pro-475" value="amd-ryzen-ai-9-hx-pro-475">AMD Ryzen AI 9 HX PRO 475 (Radeon 890M) (gfx1150)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1150"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-9-hx-pro-470" value="amd-ryzen-ai-9-hx-pro-470">AMD Ryzen AI 9 HX PRO 470 (Radeon 890M) (gfx1150)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1150"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-9-hx-pro-375" value="amd-ryzen-ai-9-hx-pro-375">AMD Ryzen AI 9 HX PRO 375 (Radeon 890M) (gfx1150)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1150"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-9-hx-pro-370" value="amd-ryzen-ai-9-hx-pro-370">AMD Ryzen AI 9 HX PRO 370 (Radeon 890M) (gfx1150)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1150"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-9-hx-475" value="amd-ryzen-ai-9-hx-475">AMD Ryzen AI 9 HX 475 (Radeon 890M) (gfx1150)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1150"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-9-hx-470" value="amd-ryzen-ai-9-hx-470">AMD Ryzen AI 9 HX 470 (Radeon 890M) (gfx1150)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1150"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-9-hx-375" value="amd-ryzen-ai-9-hx-375">AMD Ryzen AI 9 HX 375 (Radeon 890M) (gfx1150)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1150"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-9-hx-370" value="amd-ryzen-ai-9-hx-370">AMD Ryzen AI 9 HX 370 (Radeon 890M) (gfx1150)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1150"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-9-465" value="amd-ryzen-ai-9-465">AMD Ryzen AI 9 465 (Radeon 880M) (gfx1150)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1150"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-9-365" value="amd-ryzen-ai-9-365">AMD Ryzen AI 9 365 (Radeon 880M) (gfx1150)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1152"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-7-pro-450" value="amd-ryzen-ai-7-pro-450">AMD Ryzen AI 7 PRO 450 (Radeon 860M) (gfx1152)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1152"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-7-pro-350" value="amd-ryzen-ai-7-pro-350">AMD Ryzen AI 7 PRO 350 (Radeon 860M) (gfx1152)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1152"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-7-450" value="amd-ryzen-ai-7-450">AMD Ryzen AI 7 450 (Radeon 860M) (gfx1152)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1153"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-7-445" value="amd-ryzen-ai-7-445">AMD Ryzen AI 7 445 (Radeon 840M) (gfx1153)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1152"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-7-350" value="amd-ryzen-ai-7-350">AMD Ryzen AI 7 350 (Radeon 860M) (gfx1152)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1152"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-7-345" value="amd-ryzen-ai-7-345">AMD Ryzen AI 7 345 (Radeon 840M) (gfx1152)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1152"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-5-pro-440" value="amd-ryzen-ai-5-pro-440">AMD Ryzen AI 5 PRO 440 (Radeon 840M) (gfx1152)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1153"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-5-pro-435" value="amd-ryzen-ai-5-pro-435">AMD Ryzen AI 5 PRO 435 (Radeon 840M) (gfx1153)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1152"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-5-pro-340" value="amd-ryzen-ai-5-pro-340">AMD Ryzen AI 5 PRO 340 (Radeon 840M) (gfx1152)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1153"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-5-435" value="amd-ryzen-ai-5-435">AMD Ryzen AI 5 435 (Radeon 840M) (gfx1153)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1153"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-5-430" value="amd-ryzen-ai-5-430">AMD Ryzen AI 5 430 (Radeon 840M) (gfx1153)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1152"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-5-340" value="amd-ryzen-ai-5-340">AMD Ryzen AI 5 340 (Radeon 840M) (gfx1152)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1152"}' data-selector-key="gpu" data-selector-value="amd-ryzen-ai-5-330" value="amd-ryzen-ai-5-330">AMD Ryzen AI 5 330 (Radeon 820M) (gfx1152)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1103"}' data-selector-key="gpu" data-selector-value="amd-ryzen-9-270" value="amd-ryzen-9-270">AMD Ryzen 9 270 (Radeon 780M) (gfx1103)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1103"}' data-selector-key="gpu" data-selector-value="amd-ryzen-7-pro-250" value="amd-ryzen-7-pro-250">AMD Ryzen 7 PRO 250 (Radeon 780M) (gfx1103)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1103"}' data-selector-key="gpu" data-selector-value="amd-ryzen-7-260" value="amd-ryzen-7-260">AMD Ryzen 7 260 (Radeon 780M) (gfx1103)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1103"}' data-selector-key="gpu" data-selector-value="amd-ryzen-7-250" value="amd-ryzen-7-250">AMD Ryzen 7 250 (Radeon 780M) (gfx1103)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1103"}' data-selector-key="gpu" data-selector-value="amd-ryzen-5-pro-230" value="amd-ryzen-5-pro-230">AMD Ryzen 5 PRO 230 (Radeon 760M) (gfx1103)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1103"}' data-selector-key="gpu" data-selector-value="amd-ryzen-5-pro-220" value="amd-ryzen-5-pro-220">AMD Ryzen 5 PRO 220 (Radeon 740M) (gfx1103)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1103"}' data-selector-key="gpu" data-selector-value="amd-ryzen-5-pro-215" value="amd-ryzen-5-pro-215">AMD Ryzen 5 PRO 215 (Radeon 740M) (gfx1103)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1103"}' data-selector-key="gpu" data-selector-value="amd-ryzen-5-240" value="amd-ryzen-5-240">AMD Ryzen 5 240 (Radeon 760M) (gfx1103)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1103"}' data-selector-key="gpu" data-selector-value="amd-ryzen-5-230" value="amd-ryzen-5-230">AMD Ryzen 5 230 (Radeon 760M) (gfx1103)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1103"}' data-selector-key="gpu" data-selector-value="amd-ryzen-5-220" value="amd-ryzen-5-220">AMD Ryzen 5 220 (Radeon 740M) (gfx1103)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1103"}' data-selector-key="gpu" data-selector-value="amd-ryzen-3-pro-210" value="amd-ryzen-3-pro-210">AMD Ryzen 3 PRO 210 (Radeon 740M) (gfx1103)</option><option class="rocm-docs-selector-option" data-selector-extra-bindings='{"gfx": "gfx1103"}' data-selector-key="gpu" data-selector-value="amd-ryzen-3-210" value="amd-ryzen-3-210">AMD Ryzen 3 210 (Radeon 740M) (gfx1103)</option>
+</select>
+</div>
+</div>
+</div><div aria-hidden="true" class="rocm-docs-selected-content" data-show-cond='{"fam": ["instinct"]}' id=""><div aria-label="Linux distribution" class="rocm-docs-selector-group row pt-2" data-selector-key="os" data-show-cond='{"gpu": ["amd-instinct-mi355x", "amd-instinct-mi350x", "amd-instinct-mi325x"]}' id="linux-distribution" role="radiogroup">
+<div class="col-3 me-1 px-2 rocm-docs-selector-group-heading">
+<span class="rocm-docs-selector-group-heading-text">Linux distribution</span>
+</div>
+<div class="row col-9 pe-0"><div aria-checked="false" class="rocm-docs-selector-option rocm-docs-selector-option-default px-2" data-selector-key="os" data-selector-value="ubuntu" role="radio" style="width: 20%" tabindex="0">
+<span>Ubuntu</span></div><div aria-checked="false" class="rocm-docs-selector-option px-2" data-selector-key="os" data-selector-value="debian" role="radio" style="width: 20%" tabindex="0">
+<span>Debian</span></div><div aria-checked="false" class="rocm-docs-selector-option px-2" data-selector-key="os" data-selector-value="rhel" data-toc-label="Red Hat Enterprise Linux" role="radio" style="width: 20%" tabindex="0">
+<span>RHEL</span></div><div aria-checked="false" class="rocm-docs-selector-option px-2" data-selector-key="os" data-selector-value="oracle-linux" role="radio" style="width: 20%" tabindex="0">
+<span>Oracle Linux</span></div><div aria-checked="false" class="rocm-docs-selector-option px-2" data-selector-key="os" data-selector-value="sles" data-toc-label="SUSE Linux Enterprise Server" role="radio" style="width: 20%" tabindex="0">
+<span>SLES</span></div>
+</div>
+</div>
+<div aria-label="Linux distribution" class="rocm-docs-selector-group row pt-2" data-selector-key="os" data-show-cond='{"gpu": ["amd-instinct-mi350p", "amd-instinct-mi250x", "amd-instinct-mi250"]}' id="linux-distribution-2" role="radiogroup">
+<div class="col-3 me-1 px-2 rocm-docs-selector-group-heading">
+<span class="rocm-docs-selector-group-heading-text">Linux distribution</span>
+</div>
+<div class="row col-9 pe-0"><div aria-checked="false" class="rocm-docs-selector-option rocm-docs-selector-option-default col-3 px-2" data-selector-key="os" data-selector-value="ubuntu" role="radio" tabindex="0">
+<span>Ubuntu</span></div><div aria-checked="false" class="rocm-docs-selector-option col-3 px-2" data-selector-key="os" data-selector-value="debian" role="radio" tabindex="0">
+<span>Debian</span></div><div aria-checked="false" class="rocm-docs-selector-option col-3 px-2" data-selector-key="os" data-selector-value="rhel" data-toc-label="Red Hat Enterprise Linux" role="radio" tabindex="0">
+<span>RHEL</span></div><div aria-checked="false" class="rocm-docs-selector-option col-3 px-2" data-selector-key="os" data-selector-value="sles" data-toc-label="SUSE Linux Enterprise Server" role="radio" tabindex="0">
+<span>SLES</span></div>
+</div>
+</div>
+<div aria-label="Linux distribution" class="rocm-docs-selector-group row pt-2" data-selector-key="os" data-show-cond='{"gpu": ["amd-instinct-mi300x"]}' id="linux-distribution-3" role="radiogroup">
+<div class="col-3 me-1 px-2 rocm-docs-selector-group-heading">
+<span class="rocm-docs-selector-group-heading-text">Linux distribution</span>
+</div>
+<div class="row col-9 pe-0"><div aria-checked="false" class="rocm-docs-selector-option rocm-docs-selector-option-default col-4 px-2" data-selector-key="os" data-selector-value="ubuntu" role="radio" tabindex="0">
+<span>Ubuntu</span></div><div aria-checked="false" class="rocm-docs-selector-option col-4 px-2" data-selector-key="os" data-selector-value="debian" role="radio" tabindex="0">
+<span>Debian</span></div><div aria-checked="false" class="rocm-docs-selector-option col-4 px-2" data-selector-key="os" data-selector-value="rhel" data-toc-label="Red Hat Enterprise Linux" role="radio" tabindex="0">
+<span>RHEL</span></div><div aria-checked="false" class="rocm-docs-selector-option col-4 px-2" data-selector-key="os" data-selector-value="oracle-linux" role="radio" tabindex="0">
+<span>Oracle Linux</span></div><div aria-checked="false" class="rocm-docs-selector-option col-4 px-2" data-selector-key="os" data-selector-value="rocky-linux" role="radio" tabindex="0">
+<span>Rocky Linux</span></div><div aria-checked="false" class="rocm-docs-selector-option col-4 px-2" data-selector-key="os" data-selector-value="sles" data-toc-label="SUSE Linux Enterprise Server" role="radio" tabindex="0">
+<span>SLES</span></div>
+</div>
+</div>
+<div aria-label="Linux distribution" class="rocm-docs-selector-group row pt-2" data-selector-key="os" data-show-cond='{"gpu": ["amd-instinct-mi300a"]}' id="linux-distribution-4" role="radiogroup">
+<div class="col-3 me-1 px-2 rocm-docs-selector-group-heading">
+<span class="rocm-docs-selector-group-heading-text">Linux distribution</span>
+</div>
+<div class="row col-9 pe-0"><div aria-checked="false" class="rocm-docs-selector-option rocm-docs-selector-option-default px-2" data-selector-key="os" data-selector-value="ubuntu" role="radio" style="width: 20%" tabindex="0">
+<span>Ubuntu</span></div><div aria-checked="false" class="rocm-docs-selector-option px-2" data-selector-key="os" data-selector-value="debian" role="radio" style="width: 20%" tabindex="0">
+<span>Debian</span></div><div aria-checked="false" class="rocm-docs-selector-option px-2" data-selector-key="os" data-selector-value="rhel" data-toc-label="Red Hat Enterprise Linux" role="radio" style="width: 20%" tabindex="0">
+<span>RHEL</span></div><div aria-checked="false" class="rocm-docs-selector-option px-2" data-selector-key="os" data-selector-value="rocky-linux" role="radio" style="width: 20%" tabindex="0">
+<span>Rocky Linux</span></div><div aria-checked="false" class="rocm-docs-selector-option px-2" data-selector-key="os" data-selector-value="sles" data-toc-label="SUSE Linux Enterprise Server" role="radio" style="width: 20%" tabindex="0">
+<span>SLES</span></div>
+</div>
+</div>
+<div aria-label="Linux distribution" class="rocm-docs-selector-group row pt-2" data-selector-key="os" data-show-cond='{"gpu": ["amd-instinct-mi210", "amd-instinct-mi100"]}' id="linux-distribution-5" role="radiogroup">
+<div class="col-3 me-1 px-2 rocm-docs-selector-group-heading">
+<span class="rocm-docs-selector-group-heading-text">Linux distribution</span>
+</div>
+<div class="row col-9 pe-0"><div aria-checked="false" class="rocm-docs-selector-option rocm-docs-selector-option-default col-4 px-2" data-selector-key="os" data-selector-value="ubuntu" role="radio" tabindex="0">
+<span>Ubuntu</span></div><div aria-checked="false" class="rocm-docs-selector-option col-4 px-2" data-selector-key="os" data-selector-value="rhel" data-toc-label="Red Hat Enterprise Linux" role="radio" tabindex="0">
+<span>RHEL</span></div><div aria-checked="false" class="rocm-docs-selector-option col-4 px-2" data-selector-key="os" data-selector-value="sles" data-toc-label="SUSE Linux Enterprise Server" role="radio" tabindex="0">
+<span>SLES</span></div>
+</div>
+</div>
+</div><div aria-hidden="true" class="rocm-docs-selected-content" data-show-cond='{"fam": ["radeon"]}' id=""><div aria-label="Operating system" class="rocm-docs-selector-group row pt-2" data-selector-key="os" data-show-cond='{"gpu": ["amd-radeon-ai-pro-r9700s", "amd-radeon-ai-pro-r9700", "amd-radeon-rx-9070-xt", "amd-radeon-rx-9070-gre", "amd-radeon-rx-9070", "amd-radeon-rx-9060-xt", "amd-radeon-rx-9060", "amd-radeon-pro-w7900-dual-slot", "amd-radeon-pro-w7900", "amd-radeon-pro-w7800-48gb", "amd-radeon-pro-w7800", "amd-radeon-pro-w7700", "amd-radeon-rx-7900-xtx", "amd-radeon-rx-7900-xt", "amd-radeon-rx-7900-gre", "amd-radeon-rx-7800-xt"]}' id="operating-system" role="radiogroup">
+<div class="col-3 me-1 px-2 rocm-docs-selector-group-heading">
+<span class="rocm-docs-selector-group-heading-text">Operating system</span>
+</div>
+<div class="row col-9 pe-0"><div aria-checked="false" class="rocm-docs-selector-option rocm-docs-selector-option-default col-3 px-2" data-selector-key="os" data-selector-value="ubuntu" role="radio" tabindex="0">
+<span>Ubuntu</span></div><div aria-checked="false" class="rocm-docs-selector-option col-3 px-2" data-selector-key="os" data-selector-value="rhel" data-toc-label="Red Hat Enterprise Linux" role="radio" tabindex="0">
+<span>RHEL</span></div><div aria-checked="false" class="rocm-docs-selector-option col-3 px-2" data-selector-key="os" data-selector-value="windows" role="radio" tabindex="0">
+<span>Windows</span></div><div aria-checked="false" class="rocm-docs-selector-option col-3 px-2" data-selector-extra-bindings='{"i": "pkgman"}' data-selector-key="os" data-selector-value="wsl" role="radio" tabindex="0">
+<span>WSL2</span></div>
+</div>
+</div>
+<div aria-label="Operating system" class="rocm-docs-selector-group row pt-2" data-selector-key="os" data-show-cond='{"gpu": ["amd-radeon-ai-pro-r9600d", "amd-radeon-rx-9060-xt-lp", "amd-radeon-rx-9050", "amd-radeon-rx-9050-(4gb)", "amd-radeon-rx-7700-xt", "amd-radeon-rx-7700", "amd-radeon-rx-7600"]}' id="operating-system-2" role="radiogroup">
+<div class="col-3 me-1 px-2 rocm-docs-selector-group-heading">
+<span class="rocm-docs-selector-group-heading-text">Operating system</span>
+</div>
+<div class="row col-9 pe-0"><div aria-checked="false" class="rocm-docs-selector-option rocm-docs-selector-option-default col-4 px-2" data-selector-key="os" data-selector-value="ubuntu" role="radio" tabindex="0">
+<span>Ubuntu</span></div><div aria-checked="false" class="rocm-docs-selector-option col-4 px-2" data-selector-key="os" data-selector-value="rhel" data-toc-label="Red Hat Enterprise Linux" role="radio" tabindex="0">
+<span>RHEL</span></div><div aria-checked="false" class="rocm-docs-selector-option col-4 px-2" data-selector-key="os" data-selector-value="windows" role="radio" tabindex="0">
+<span>Windows</span></div>
+</div>
+</div>
+<div aria-label="Operating system" class="rocm-docs-selector-group row pt-2" data-selector-key="os" data-show-cond='{"gpu": ["amd-radeon-pro-v710", "amd-radeon-pro-v620", "amd-radeon-pro-w6800"]}' id="operating-system-3" role="radiogroup">
+<div class="col-3 me-1 px-2 rocm-docs-selector-group-heading">
+<span class="rocm-docs-selector-group-heading-text">Operating system</span>
+</div>
+<div class="row col-9 pe-0"><div aria-checked="false" class="rocm-docs-selector-option rocm-docs-selector-option-default col-6 px-2" data-selector-key="os" data-selector-value="ubuntu" role="radio" tabindex="0">
+<span>Ubuntu</span></div><div aria-checked="false" class="rocm-docs-selector-option col-6 px-2" data-selector-key="os" data-selector-value="rhel" data-toc-label="Red Hat Enterprise Linux" role="radio" tabindex="0">
+<span>RHEL</span></div>
+</div>
+</div>
+</div><div aria-hidden="true" class="rocm-docs-selected-content" data-show-cond='{"fam": ["ryzen"]}' id=""><div aria-label="Operating system" class="rocm-docs-selector-group row pt-2" data-selector-key="os" data-show-cond='{"gpu": ["amd-ryzen-ai-max-pro-495", "amd-ryzen-ai-max-pro-490", "amd-ryzen-ai-max-pro-485", "amd-ryzen-ai-max-pro-395", "amd-ryzen-ai-max-pro-390", "amd-ryzen-ai-max-pro-385", "amd-ryzen-ai-max-pro-380", "amd-ryzen-ai-max-395", "amd-ryzen-ai-max-392", "amd-ryzen-ai-max-388", "amd-ryzen-ai-max-390", "amd-ryzen-ai-max-385", "amd-ryzen-ai-9-hx-pro-475", "amd-ryzen-ai-9-hx-pro-470", "amd-ryzen-ai-9-pro-465", "amd-ryzen-ai-7-pro-450", "amd-ryzen-ai-5-pro-440", "amd-ryzen-ai-5-pro-435", "amd-ryzen-ai-9-hx-475", "amd-ryzen-ai-9-hx-470", "amd-ryzen-ai-9-465", "amd-ryzen-ai-7-450", "amd-ryzen-ai-5-435", "amd-ryzen-ai-5-430", "amd-ryzen-ai-7-445", "amd-ryzen-ai-9-hx-pro-375", "amd-ryzen-ai-9-hx-pro-370", "amd-ryzen-ai-9-hx-375", "amd-ryzen-ai-9-hx-370", "amd-ryzen-ai-9-365"]}' id="operating-system-4" role="radiogroup">
+<div class="col-3 me-1 px-2 rocm-docs-selector-group-heading">
+<span class="rocm-docs-selector-group-heading-text">Operating system</span>
+</div>
+<div class="row col-9 pe-0"><div aria-checked="false" class="rocm-docs-selector-option rocm-docs-selector-option-default col-4 px-2" data-selector-key="os" data-selector-value="ubuntu" role="radio" tabindex="0">
+<span>Ubuntu</span></div><div aria-checked="false" class="rocm-docs-selector-option col-4 px-2" data-selector-key="os" data-selector-value="windows" role="radio" tabindex="0">
+<span>Windows</span></div><div aria-checked="false" class="rocm-docs-selector-option col-4 px-2" data-selector-extra-bindings='{"i": "pkgman"}' data-selector-key="os" data-selector-value="wsl" role="radio" tabindex="0">
+<span>WSL2</span></div>
+</div>
+</div>
+<div aria-label="Operating system" class="rocm-docs-selector-group row pt-2" data-selector-key="os" data-show-cond='{"gpu": ["amd-ryzen-ai-7-pro-350", "amd-ryzen-ai-5-pro-340", "amd-ryzen-ai-7-350", "amd-ryzen-ai-7-345", "amd-ryzen-ai-5-340", "amd-ryzen-ai-5-330", "amd-ryzen-7-pro-250", "amd-ryzen-5-pro-230", "amd-ryzen-5-pro-220", "amd-ryzen-5-pro-215", "amd-ryzen-3-pro-210", "amd-ryzen-9-270", "amd-ryzen-7-260", "amd-ryzen-7-250", "amd-ryzen-5-240", "amd-ryzen-5-230", "amd-ryzen-5-220", "amd-ryzen-3-210"]}' id="operating-system-5" role="radiogroup">
+<div class="col-3 me-1 px-2 rocm-docs-selector-group-heading">
+<span class="rocm-docs-selector-group-heading-text">Operating system</span>
+</div>
+<div class="row col-9 pe-0"><div aria-checked="false" class="rocm-docs-selector-option rocm-docs-selector-option-default col-6 px-2" data-selector-key="os" data-selector-value="ubuntu" role="radio" tabindex="0">
+<span>Ubuntu</span></div><div aria-checked="false" class="rocm-docs-selector-option col-6 px-2" data-selector-key="os" data-selector-value="windows" role="radio" tabindex="0">
+<span>Windows</span></div>
+</div>
+</div>
+</div><div aria-hidden="true" class="rocm-docs-selected-content" data-show-cond='{"fam": ["all"]}' id=""><div aria-label="Operating system" class="rocm-docs-selector-group row pt-2" data-selector-key="os" id="operating-system-6" role="radiogroup">
+<div class="col-3 me-1 px-2 rocm-docs-selector-group-heading">
+<span class="rocm-docs-selector-group-heading-text">Operating system</span>
+</div>
+<div class="row col-9 pe-0"><div aria-checked="false" class="rocm-docs-selector-option rocm-docs-selector-option-default col-3 px-2" data-selector-key="os" data-selector-value="ubuntu" role="radio" tabindex="0">
+<span>Ubuntu</span></div><div aria-checked="false" class="rocm-docs-selector-option col-3 px-2" data-selector-key="os" data-selector-value="debian" role="radio" tabindex="0">
+<span>Debian</span></div><div aria-checked="false" class="rocm-docs-selector-option col-3 px-2" data-selector-key="os" data-selector-value="rhel" data-toc-label="Red Hat Enterprise Linux" role="radio" tabindex="0">
+<span>RHEL</span></div><div aria-checked="false" class="rocm-docs-selector-option col-3 px-2" data-selector-key="os" data-selector-value="oracle-linux" role="radio" tabindex="0">
+<span>Oracle Linux</span></div><div aria-checked="false" class="rocm-docs-selector-option col-4 px-2" data-selector-key="os" data-selector-value="rocky-linux" role="radio" tabindex="0">
+<span>Rocky Linux</span></div><div aria-checked="false" class="rocm-docs-selector-option col-4 px-2" data-selector-key="os" data-selector-value="sles" data-toc-label="SUSE Linux Enterprise Server" role="radio" tabindex="0">
+<span>SLES</span></div><div aria-checked="false" class="rocm-docs-selector-option col-4 px-2" data-selector-key="os" data-selector-value="windows" role="radio" tabindex="0">
+<span>Windows</span></div>
+</div>
+</div>
+</div><hr class="docutils"/>
+<section id="system-requirements-and-information">
+<span id="system-requirements"></span><h2>System requirements and information<a class="headerlink" href="#system-requirements-and-information" title="Link to this heading">#</a></h2>
+<p>ROCm depends on a coordinated stack of compatible firmware, driver, and user
+space components. Maintaining version alignment between these layers ensures
+expected GPU operation and performance, especially for AMD data center
+products. This table lists GPU details followed by supported operating systems,
+kernel driver, and firmware versions.</p>
+<!-- start custom-table --><table class="rocm-docs-table table" data-show-cond='{"fam": ["instinct"]}'><!-- start tbody --><tbody><!-- start custom-table row --><tr><th>AMD GPU series</th><td data-show-cond='{"gpu": ["amd-instinct-mi355x", "amd-instinct-mi350x", "amd-instinct-mi350p"]}'><p><a class="reference external" href="https://www.amd.com/en/products/accelerators/instinct/mi350.html">AMD Instinct MI350 Series</a></p>
+</td><td data-show-cond='{"gpu": ["amd-instinct-mi325x", "amd-instinct-mi300x", "amd-instinct-mi300a"]}'><p><a class="reference external" href="https://www.amd.com/en/products/accelerators/instinct/mi300.html">AMD Instinct MI300 Series</a></p>
+</td><td data-show-cond='{"gpu": ["amd-instinct-mi250x", "amd-instinct-mi250", "amd-instinct-mi210"]}'><p><a class="reference external" href="https://www.amd.com/en/products/accelerators/instinct/mi200.html">AMD Instinct MI200 Series</a></p>
+</td><td data-show-cond='{"gpu": ["amd-instinct-mi100"]}'><p><a class="reference external" href="https://www.amd.com/en/products/accelerators/instinct/mi100.html">AMD Instinct MI100 Series</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><th>Architecture</th><td data-show-cond='{"gpu": ["amd-instinct-mi355x", "amd-instinct-mi350x", "amd-instinct-mi350p"]}'>CDNA 4</td><td data-show-cond='{"gpu": ["amd-instinct-mi325x", "amd-instinct-mi300x", "amd-instinct-mi300a"]}'>CDNA 3</td><td data-show-cond='{"gpu": ["amd-instinct-mi250x", "amd-instinct-mi250", "amd-instinct-mi210"]}'>CDNA 2</td><td data-show-cond='{"gpu": ["amd-instinct-mi100"]}'>CDNA</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><th>LLVM target</th><td data-show-cond='{"gpu": ["amd-instinct-mi355x", "amd-instinct-mi350x", "amd-instinct-mi350p"]}'>gfx950</td><td data-show-cond='{"gpu": ["amd-instinct-mi325x", "amd-instinct-mi300x", "amd-instinct-mi300a"]}'>gfx942</td><td data-show-cond='{"gpu": ["amd-instinct-mi250x", "amd-instinct-mi250", "amd-instinct-mi210"]}'>gfx90a</td><td data-show-cond='{"gpu": ["amd-instinct-mi100"]}'>gfx908</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"os": ["ubuntu"]}'><th>Supported Ubuntu versions</th><td data-show-cond='{"gpu": ["amd-instinct-mi355x", "amd-instinct-mi350x", "amd-instinct-mi325x", "amd-instinct-mi300x", "amd-instinct-mi300a", "amd-instinct-mi250x", "amd-instinct-mi250", "amd-instinct-mi210", "amd-instinct-mi100"]}'><p>Ubuntu 26.04 (kernel: GA 7.0)</p>
+<p>Ubuntu 24.04.4 (kernel: GA 6.8)</p>
+<p>Ubuntu 22.04.5 (kernel: GA 5.15)</p>
+</td><td data-show-cond='{"gpu": ["amd-instinct-mi350p"]}'><p>Ubuntu 26.04 (kernel: GA 7.0)</p>
+<p>Ubuntu 24.04.4 (kernel: GA 6.8)</p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"os": ["rhel"]}'><th>Supported Red Hat Enterprise Linux versions</th><td data-show-cond='{"gpu": ["amd-instinct-mi355x", "amd-instinct-mi350x", "amd-instinct-mi300x", "amd-instinct-mi300a", "amd-instinct-mi250x", "amd-instinct-mi250", "amd-instinct-mi210", "amd-instinct-mi100"]}'><p>RHEL 10.2 (kernel: 6.12.0-211)</p>
+<p>RHEL 10.0 (kernel: 6.12.0-55)</p>
+<p>RHEL 9.8 (kernel: 5.14.0-687)</p>
+<p>RHEL 9.6 (kernel: 5.14.0-570)</p>
+<p>RHEL 9.4 (kernel: 5.14.0-427)</p>
+<p>RHEL 8.10 (kernel: 4.18.0-553)</p>
+</td><td data-show-cond='{"gpu": ["amd-instinct-mi350p"]}'><p>RHEL 10.2 (kernel: 6.12.0-211)</p>
+<p>RHEL 9.8 (kernel: 5.14.0-687)</p>
+<p>RHEL 9.6 (kernel: 5.14.0-570)</p>
+</td><td data-show-cond='{"gpu": ["amd-instinct-mi325x"]}'><p>RHEL 10.2 (kernel: 6.12.0-211)</p>
+<p>RHEL 10.0 (kernel: 6.12.0-55)</p>
+<p>RHEL 9.8 (kernel: 5.14.0-687)</p>
+<p>RHEL 9.6 (kernel: 5.14.0-570)</p>
+<p>RHEL 9.4 (kernel: 5.14.0-427)</p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"os": ["debian"]}'><th>Supported Debian version</th><td data-show-cond='{"gpu": ["amd-instinct-mi355x", "amd-instinct-mi350x", "amd-instinct-mi325x", "amd-instinct-mi300x"]}'><p>Debian 13 (kernel: 6.12)</p>
+<p>Debian 12 (kernel: 6.1.0)</p>
+</td><td data-show-cond='{"gpu": ["amd-instinct-mi350p"]}'><p>Debian 13 (kernel: 6.12)</p>
+</td><td data-show-cond='{"gpu": ["amd-instinct-mi300a", "amd-instinct-mi250x", "amd-instinct-mi250"]}'><p>Debian 12 (kernel: 6.1.0)</p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"os": ["oracle-linux"]}'><th>Supported Oracle Linux versions</th><td data-show-cond='{"gpu": ["amd-instinct-mi355x", "amd-instinct-mi350x", "amd-instinct-mi325x"]}'><p>Oracle Linux 10 (kernel: UEK 8.1)</p>
+<p>Oracle Linux 9 (kernel: UEK 8)</p>
+</td><td data-show-cond='{"gpu": ["amd-instinct-mi300x"]}'><p>Oracle Linux 10 (kernel: UEK 8.1)</p>
+<p>Oracle Linux 9 (kernel: UEK 8)</p>
+<p>Oracle Linux 8 (kernel: UEK 7)</p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"os": ["rocky-linux"]}'><th>Supported Rocky Linux versions</th><td data-show-cond='{"gpu": ["amd-instinct-mi300x", "amd-instinct-mi300a"]}'><p>Rocky Linux 9 (kernel: 5.14.0-570)</p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"os": ["sles"]}'><th>Supported SUSE Linux Enterprise Server versions</th><td data-show-cond='{"gpu": ["amd-instinct-mi355x", "amd-instinct-mi350x", "amd-instinct-mi350p", "amd-instinct-mi325x", "amd-instinct-mi300x", "amd-instinct-mi300a", "amd-instinct-mi250x", "amd-instinct-mi250", "amd-instinct-mi210"]}'><p>SLES 16.0 (kernel: 6.12)</p>
+<p>SLES 15.7 (kernel: 6.4.0-150700.51)</p>
+</td><td data-show-cond='{"gpu": ["amd-instinct-mi100"]}'><p>SLES 15.7 (kernel: 6.4.0-150700.51)</p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><th>Supported AMD GPU Driver (amdgpu) versions</th><td><p><a class="reference external" href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-31.50.0/documentation/release-notes.html">31.50.0</a></p>
+<p><a class="reference external" href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-31.40.1/documentation/release-notes.html">31.40.1</a></p>
+<p><a class="reference external" href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-31.40.0/documentation/release-notes.html">31.40.0</a></p>
+<p><a class="reference external" href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/31.30.0-preview/documentation/release-notes.html">31.30.0</a></p>
+<p><a class="reference external" href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/31.20.0-preview/documentation/release-notes.html">31.20.0</a></p>
+<p><a class="reference external" href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/31.10.0-preview/documentation/release-notes.html">31.10.0</a></p>
+<p><a class="reference external" href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-30.30.3/documentation/release-notes.html">30.30.3</a></p>
+<p><a class="reference external" href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-30.30.2/documentation/release-notes.html">30.30.2</a></p>
+<p><a class="reference external" href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-30.30.1/documentation/release-notes.html">30.30.1</a></p>
+<p><a class="reference external" href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-30.30.0/documentation/release-notes.html">30.30.0</a></p>
+<p><a class="reference external" href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-30.20.1/documentation/release-notes.html">30.20.1</a></p>
+<p><a class="reference external" href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-30.20.0/documentation/release-notes.html">30.20.0</a></p>
+<p><a class="reference external" href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-30.10.2/documentation/release-notes.html">30.10.2</a></p>
+<p><a class="reference external" href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-30.10.1/documentation/release-notes.html">30.10.1</a></p>
+<p><a class="reference external" href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-30.10/documentation/release-notes.html">30.10.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><th>Supported PLDM bundle (firmware) versions</th><td data-show-cond='{"gpu": ["amd-instinct-mi355x", "amd-instinct-mi350x"]}'><p>01.26.01.03 (or later)</p>
+<p>01.26.00.02</p>
+</td><td data-show-cond='{"gpu": ["amd-instinct-mi350p"]}'><p>BKC12.0 (IFWI PRD1000A) or later</p>
+<p>IFWI 00189939</p>
+</td><td data-show-cond='{"gpu": ["amd-instinct-mi325x"]}'><p>01.26.01.03 (or later)</p>
+<p>01.25.06.08</p>
+</td><td data-show-cond='{"gpu": ["amd-instinct-mi300x"]}'><p>01.26.00.04 (or later)</p>
+<p>01.25.06.05</p>
+</td><td data-show-cond='{"gpu": ["amd-instinct-mi300a"]}'><p>PI100D​</p>
+<p>PI100C​</p>
+</td><td data-show-cond='{"gpu": ["amd-instinct-mi250x", "amd-instinct-mi250", "amd-instinct-mi210"]}'><p>Maintenance update (MU) 5 with IFWI 75 (or later)</p>
+</td><td data-show-cond='{"gpu": ["amd-instinct-mi100"]}'><p>VBIOS D3430401-037</p>
+</td></tr><!-- end custom-table row --></tbody></table><!-- end custom-table --><!-- start custom-table --><table class="rocm-docs-table table" data-show-cond='{"fam": ["radeon"]}'><!-- start tbody --><tbody><!-- start custom-table row --><tr><th>AMD GPU series</th><td data-show-cond='{"gpu": ["amd-radeon-ai-pro-r9700s", "amd-radeon-ai-pro-r9700", "amd-radeon-ai-pro-r9600d"]}'><p><a class="reference external" href="https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro.html#tabs-95fa144b96-item-b95ec9e1ca-tab">AMD Radeon AI PRO R9000 Series</a></p>
+</td><td data-show-cond='{"gpu": ["amd-radeon-rx-9070-xt", "amd-radeon-rx-9070-gre", "amd-radeon-rx-9070", "amd-radeon-rx-9060-xt-lp", "amd-radeon-rx-9060-xt", "amd-radeon-rx-9060", "amd-radeon-rx-9050", "amd-radeon-rx-9050-(4gb)"]}'><p><a class="reference external" href="https://www.amd.com/en/products/graphics/desktops/radeon.html#tabs-ff9c5c3863-item-37fb38a236-tab">AMD Radeon RX 9000 Series</a></p>
+</td><td data-show-cond='{"gpu": ["amd-radeon-pro-w7900-dual-slot", "amd-radeon-pro-w7900", "amd-radeon-pro-w7800-48gb", "amd-radeon-pro-w7800", "amd-radeon-pro-w7700"]}'><p><a class="reference external" href="https://www.amd.com/en/products/graphics/workstations/radeon-pro.html#tabs-990fdead92-item-20daa37284-tab">AMD Radeon PRO W7000 Series</a></p>
+</td><td data-show-cond='{"gpu": ["amd-radeon-rx-7900-xtx", "amd-radeon-rx-7900-xt", "amd-radeon-rx-7900-gre", "amd-radeon-rx-7800-xt", "amd-radeon-rx-7700-xt", "amd-radeon-rx-7700", "amd-radeon-rx-7600"]}'><p><a class="reference external" href="https://www.amd.com/en/products/graphics/desktops/radeon.html#tabs-ff9c5c3863-item-b55a56bf12-tab">AMD Radeon RX 7000 Series</a></p>
+</td><td data-show-cond='{"gpu": ["amd-radeon-pro-v710", "amd-radeon-pro-v620"]}'><p><a class="reference external" href="https://www.amd.com/en/products/accelerators/radeon-pro.html">AMD Radeon PRO V Series</a></p>
+</td><td data-show-cond='{"gpu": ["amd-radeon-pro-w6800"]}'><p><a class="reference external" href="https://www.amd.com/en/products/graphics/workstations/radeon-pro/w6800.html">AMD Radeon PRO W6000 Series</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><th>Architecture</th><td data-show-cond='{"gpu": ["amd-radeon-ai-pro-r9700s", "amd-radeon-ai-pro-r9700", "amd-radeon-ai-pro-r9600d", "amd-radeon-rx-9070-xt", "amd-radeon-rx-9070-gre", "amd-radeon-rx-9070", "amd-radeon-rx-9060-xt-lp", "amd-radeon-rx-9060-xt", "amd-radeon-rx-9060", "amd-radeon-rx-9050", "amd-radeon-rx-9050-(4gb)"]}'>RDNA 4</td><td data-show-cond='{"gpu": ["amd-radeon-pro-w7900-dual-slot", "amd-radeon-pro-w7900", "amd-radeon-pro-w7800-48gb", "amd-radeon-pro-w7800", "amd-radeon-pro-w7700", "amd-radeon-rx-7900-xtx", "amd-radeon-rx-7900-xt", "amd-radeon-rx-7900-gre", "amd-radeon-rx-7800-xt", "amd-radeon-rx-7700-xt", "amd-radeon-rx-7700", "amd-radeon-rx-7600", "amd-radeon-pro-v710"]}'>RDNA 3</td><td data-show-cond='{"gpu": ["amd-radeon-pro-v620", "amd-radeon-pro-w6800"]}'>RDNA 2</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><th>LLVM target</th><td data-show-cond='{"gpu": ["amd-radeon-ai-pro-r9700s", "amd-radeon-ai-pro-r9700", "amd-radeon-ai-pro-r9600d", "amd-radeon-rx-9070-xt", "amd-radeon-rx-9070-gre", "amd-radeon-rx-9070"]}'>gfx1201</td><td data-show-cond='{"gpu": ["amd-radeon-rx-9060-xt-lp", "amd-radeon-rx-9060-xt", "amd-radeon-rx-9060", "amd-radeon-rx-9050", "amd-radeon-rx-9050-(4gb)"]}'>gfx1200</td><td data-show-cond='{"gpu": ["amd-radeon-pro-w7900-dual-slot", "amd-radeon-pro-w7900", "amd-radeon-pro-w7800-48gb", "amd-radeon-pro-w7800", "amd-radeon-rx-7900-xtx", "amd-radeon-rx-7900-xt", "amd-radeon-rx-7900-gre"]}'>gfx1100</td><td data-show-cond='{"gpu": ["amd-radeon-pro-w7700", "amd-radeon-rx-7800-xt", "amd-radeon-rx-7700-xt", "amd-radeon-rx-7700", "amd-radeon-pro-v710"]}'>gfx1101</td><td data-show-cond='{"gpu": ["amd-radeon-rx-7600"]}'>gfx1102</td><td data-show-cond='{"gpu": ["amd-radeon-pro-v620", "amd-radeon-pro-w6800"]}'>gfx1030</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"os": ["ubuntu"]}'><th>Supported Ubuntu versions</th><td data-show-cond='{"gpu": ["amd-radeon-ai-pro-r9700s", "amd-radeon-ai-pro-r9700", "amd-radeon-ai-pro-r9600d", "amd-radeon-rx-9070-xt", "amd-radeon-rx-9070-gre", "amd-radeon-rx-9070", "amd-radeon-rx-9060-xt-lp", "amd-radeon-rx-9060-xt", "amd-radeon-rx-9060", "amd-radeon-rx-9050", "amd-radeon-rx-9050-(4gb)", "amd-radeon-pro-w7900-dual-slot", "amd-radeon-pro-w7900", "amd-radeon-pro-w7800-48gb", "amd-radeon-pro-w7800", "amd-radeon-pro-w7700", "amd-radeon-rx-7900-xtx", "amd-radeon-rx-7900-xt", "amd-radeon-rx-7900-gre", "amd-radeon-rx-7800-xt", "amd-radeon-rx-7700-xt", "amd-radeon-rx-7700", "amd-radeon-rx-7600", "amd-radeon-pro-v710", "amd-radeon-pro-v620", "amd-radeon-pro-w6800"]}'><p>Ubuntu 26.04 (kernel: GA 7.0)</p>
+<p>Ubuntu 24.04.4 (kernel: HWE 6.17)</p>
+<p>Ubuntu 22.04.5 (kernel: HWE 6.8)</p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"os": ["rhel"]}'><th>Supported RHEL versions</th><td data-show-cond='{"gpu": ["amd-radeon-ai-pro-r9700s", "amd-radeon-ai-pro-r9700", "amd-radeon-ai-pro-r9600d", "amd-radeon-rx-9070-xt", "amd-radeon-rx-9070-gre", "amd-radeon-rx-9070", "amd-radeon-rx-9060-xt-lp", "amd-radeon-rx-9060-xt", "amd-radeon-rx-9060", "amd-radeon-rx-9050", "amd-radeon-rx-9050-(4gb)", "amd-radeon-pro-w7900-dual-slot", "amd-radeon-pro-w7900", "amd-radeon-pro-w7800-48gb", "amd-radeon-pro-w7800", "amd-radeon-pro-w7700", "amd-radeon-rx-7900-xtx", "amd-radeon-rx-7900-xt", "amd-radeon-rx-7900-gre", "amd-radeon-rx-7800-xt", "amd-radeon-rx-7700-xt", "amd-radeon-rx-7700", "amd-radeon-rx-7600", "amd-radeon-pro-v710", "amd-radeon-pro-v620", "amd-radeon-pro-w6800"]}'><p>RHEL 10.2 (kernel: 6.12.0-211)</p>
+<p>RHEL 9.8 (kernel: 5.14.0-687)</p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"os": ["windows"]}'><th>Supported Windows version</th><td>Windows 11 25H2</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"os": ["ubuntu", "rhel"]}'><th>Supported AMD GPU Driver (amdgpu) versions</th><td><p><a class="reference external" href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-31.50.0/documentation/release-notes.html">31.50.0</a></p>
+<p><a class="reference external" href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-31.40.1/documentation/release-notes.html">31.40.1</a></p>
+<p><a class="reference external" href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-31.40.0/documentation/release-notes.html">31.40.0</a></p>
+<p><a class="reference external" href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/31.30.0-preview/documentation/release-notes.html">31.30.0</a></p>
+<p><a class="reference external" href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/31.20.0-preview/documentation/release-notes.html">31.20.0</a></p>
+<p><a class="reference external" href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/31.10.0-preview/documentation/release-notes.html">31.10.0</a></p>
+<p><a class="reference external" href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-30.30.3/documentation/release-notes.html">30.30.3</a></p>
+<p><a class="reference external" href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-30.30.2/documentation/release-notes.html">30.30.2</a></p>
+<p><a class="reference external" href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-30.30.1/documentation/release-notes.html">30.30.1</a></p>
+<p><a class="reference external" href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-30.30.0/documentation/release-notes.html">30.30.0</a></p>
+<p><a class="reference external" href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-30.20.1/documentation/release-notes.html">30.20.1</a></p>
+<p><a class="reference external" href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-30.20.0/documentation/release-notes.html">30.20.0</a></p>
+<p><a class="reference external" href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-30.10.2/documentation/release-notes.html">30.10.2</a></p>
+<p><a class="reference external" href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-30.10.1/documentation/release-notes.html">30.10.1</a></p>
+<p><a class="reference external" href="https://instinct.docs.amd.com/projects/amdgpu-docs/en/docs-30.10/documentation/release-notes.html">30.10.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"os": ["windows"]}'><th>Supported Adrenalin Driver version</th><td><p><a class="reference external" href="https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-8-1.html">26.8.1</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"os": ["windows"]}'><th>Supported Windows CDE CPR driver version</th><td><p>26.10.32</p>
+</td></tr><!-- end custom-table row --></tbody></table><!-- end custom-table --><!-- start custom-table --><table class="rocm-docs-table table" data-show-cond='{"fam": ["ryzen"]}'><!-- start tbody --><tbody><!-- start custom-table row --><tr><th>AMD APU series</th><td data-show-cond='{"gpu": ["amd-ryzen-ai-max-pro-495", "amd-ryzen-ai-max-pro-490", "amd-ryzen-ai-max-pro-485"]}'><p><a class="reference external" href="https://www.amd.com/en/products/processors/workstations/mobile.html#tabs-7f0c432fb2-item-296e08633e-tab">AMD Ryzen AI Max PRO 400 Series</a></p>
+</td><td data-show-cond='{"gpu": ["amd-ryzen-ai-max-pro-395", "amd-ryzen-ai-max-pro-390", "amd-ryzen-ai-max-pro-385", "amd-ryzen-ai-max-pro-380"]}'><p><a class="reference external" href="https://www.amd.com/en/products/processors/workstations/mobile.html#tabs-7f0c432fb2-item-5116ab7a74-tab">AMD Ryzen AI Max PRO 300 Series</a></p>
+</td><td data-show-cond='{"gpu": ["amd-ryzen-ai-max-395", "amd-ryzen-ai-max-392", "amd-ryzen-ai-max-388", "amd-ryzen-ai-max-390", "amd-ryzen-ai-max-385"]}'><p><a class="reference external" href="https://www.amd.com/en/products/processors/laptop/ryzen.html#tabs-1181ea0b44-item-6ccfea5f65-tab">AMD Ryzen AI Max 300 Series</a></p>
+</td><td data-show-cond='{"gpu": ["amd-ryzen-ai-9-hx-pro-475", "amd-ryzen-ai-9-hx-pro-470", "amd-ryzen-ai-9-pro-465", "amd-ryzen-ai-7-pro-450", "amd-ryzen-ai-5-pro-440", "amd-ryzen-ai-5-pro-435"]}'><p><a class="reference external" href="https://www.amd.com/en/products/processors/laptop/ryzen-for-business.html#tabs-0d174caf43-item-87690677fc-tab">AMD Ryzen AI PRO 400 Series</a></p>
+</td><td data-show-cond='{"gpu": ["amd-ryzen-ai-9-hx-475", "amd-ryzen-ai-9-hx-470", "amd-ryzen-ai-9-465", "amd-ryzen-ai-7-450", "amd-ryzen-ai-5-435", "amd-ryzen-ai-5-430", "amd-ryzen-ai-7-445"]}'><p><a class="reference external" href="https://www.amd.com/en/products/processors/consumer/ryzen-ai.html#tabs-f556098628-item-808b56dca3-tab">AMD Ryzen AI 400 Series</a></p>
+</td><td data-show-cond='{"gpu": ["amd-ryzen-ai-9-hx-pro-375", "amd-ryzen-ai-9-hx-pro-370", "amd-ryzen-ai-7-pro-350", "amd-ryzen-ai-5-pro-340"]}'><p><a class="reference external" href="https://www.amd.com/en/products/processors/workstations/mobile.html#tabs-7f0c432fb2-item-387526c6cc-tab">AMD Ryzen AI PRO 300 Series</a></p>
+</td><td data-show-cond='{"gpu": ["amd-ryzen-ai-9-hx-375", "amd-ryzen-ai-9-hx-370", "amd-ryzen-ai-9-365", "amd-ryzen-ai-7-350", "amd-ryzen-ai-7-345", "amd-ryzen-ai-5-340", "amd-ryzen-ai-5-330"]}'><p><a class="reference external" href="https://www.amd.com/en/products/processors/consumer/ryzen-ai.html#tabs-f556098628-item-54e149d850-tab">AMD Ryzen AI 300 Series</a></p>
+</td><td data-show-cond='{"gpu": ["amd-ryzen-7-pro-250", "amd-ryzen-5-pro-230", "amd-ryzen-5-pro-220", "amd-ryzen-5-pro-215", "amd-ryzen-3-pro-210"]}'><p><a class="reference external" href="https://www.amd.com/en/products/processors/laptop/ryzen-for-business.html#tabs-0d174caf43-item-a8ec88d07e-tab">AMD Ryzen PRO 200 Series</a></p>
+</td><td data-show-cond='{"gpu": ["amd-ryzen-9-270", "amd-ryzen-7-260", "amd-ryzen-7-250", "amd-ryzen-5-240", "amd-ryzen-5-230", "amd-ryzen-5-220", "amd-ryzen-3-210"]}'><p><a class="reference external" href="https://www.amd.com/en/products/processors/laptop/ryzen.html#tabs-1181ea0b44-item-895d56feed-tab">AMD Ryzen 200 Series</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><th>Graphics model (iGPU)</th><td data-show-cond='{"gpu": ["amd-ryzen-ai-max-pro-495"]}'>Radeon 8065S</td><td data-show-cond='{"gpu": ["amd-ryzen-ai-max-pro-490", "amd-ryzen-ai-max-pro-485", "amd-ryzen-ai-max-pro-390", "amd-ryzen-ai-max-pro-385", "amd-ryzen-ai-max-390", "amd-ryzen-ai-max-385"]}'>Radeon 8050S</td><td data-show-cond='{"gpu": ["amd-ryzen-ai-max-pro-395", "amd-ryzen-ai-max-395", "amd-ryzen-ai-max-392", "amd-ryzen-ai-max-388"]}'>Radeon 8060S</td><td data-show-cond='{"gpu": ["amd-ryzen-ai-max-pro-380"]}'>Radeon 8040S</td><td data-show-cond='{"gpu": ["amd-ryzen-ai-9-hx-pro-475", "amd-ryzen-ai-9-hx-pro-470", "amd-ryzen-ai-9-hx-475", "amd-ryzen-ai-9-hx-470", "amd-ryzen-ai-9-hx-pro-375", "amd-ryzen-ai-9-hx-pro-370", "amd-ryzen-ai-9-hx-375", "amd-ryzen-ai-9-hx-370"]}'>Radeon 890M</td><td data-show-cond='{"gpu": ["amd-ryzen-ai-9-pro-465", "amd-ryzen-ai-9-465", "amd-ryzen-ai-9-365"]}'>Radeon 880M</td><td data-show-cond='{"gpu": ["amd-ryzen-ai-7-pro-450", "amd-ryzen-ai-7-450", "amd-ryzen-ai-7-pro-350", "amd-ryzen-ai-7-350"]}'>Radeon 860M</td><td data-show-cond='{"gpu": ["amd-ryzen-ai-5-pro-440", "amd-ryzen-ai-5-pro-435", "amd-ryzen-ai-5-435", "amd-ryzen-ai-5-430", "amd-ryzen-ai-7-445", "amd-ryzen-ai-5-pro-340", "amd-ryzen-ai-7-345", "amd-ryzen-ai-5-340"]}'>Radeon 840M</td><td data-show-cond='{"gpu": ["amd-ryzen-ai-5-330"]}'>Radeon 820M</td><td data-show-cond='{"gpu": ["amd-ryzen-7-pro-250", "amd-ryzen-9-270", "amd-ryzen-7-260", "amd-ryzen-7-250"]}'>Radeon 780M</td><td data-show-cond='{"gpu": ["amd-ryzen-5-pro-230", "amd-ryzen-5-240", "amd-ryzen-5-230"]}'>Radeon 760M</td><td data-show-cond='{"gpu": ["amd-ryzen-5-pro-220", "amd-ryzen-5-pro-215", "amd-ryzen-3-pro-210", "amd-ryzen-5-220", "amd-ryzen-3-210"]}'>Radeon 740M</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><th>Architecture</th><td data-show-cond='{"gfx": ["gfx1151", "gfx1150", "gfx1152", "gfx1153"]}'>RDNA 3.5</td><td data-show-cond='{"gfx": ["gfx1103"]}'>RDNA 3</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><th>LLVM target</th><td data-show-cond='{"gfx": ["gfx1151"]}'>gfx1151</td><td data-show-cond='{"gfx": ["gfx1150"]}'>gfx1150</td><td data-show-cond='{"gfx": ["gfx1152"]}'>gfx1152</td><td data-show-cond='{"gfx": ["gfx1153"]}'>gfx1153</td><td data-show-cond='{"gfx": ["gfx1103"]}'>gfx1103</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><th>Codename</th><td data-show-cond='{"gpu": ["amd-ryzen-ai-max-pro-495", "amd-ryzen-ai-max-pro-490", "amd-ryzen-ai-max-pro-485"]}'>Gorgon Halo</td><td data-show-cond='{"gpu": ["amd-ryzen-ai-max-pro-395", "amd-ryzen-ai-max-pro-390", "amd-ryzen-ai-max-pro-385", "amd-ryzen-ai-max-pro-380", "amd-ryzen-ai-max-395", "amd-ryzen-ai-max-392", "amd-ryzen-ai-max-388", "amd-ryzen-ai-max-390", "amd-ryzen-ai-max-385"]}'>Strix Halo</td><td data-show-cond='{"gpu": ["amd-ryzen-ai-9-hx-pro-475", "amd-ryzen-ai-9-hx-pro-470", "amd-ryzen-ai-9-pro-465", "amd-ryzen-ai-7-pro-450", "amd-ryzen-ai-5-pro-440", "amd-ryzen-ai-5-pro-435", "amd-ryzen-ai-9-hx-475", "amd-ryzen-ai-9-hx-470", "amd-ryzen-ai-9-465", "amd-ryzen-ai-7-450", "amd-ryzen-ai-5-435", "amd-ryzen-ai-5-430", "amd-ryzen-ai-7-445"]}'>Gorgon Point</td><td data-show-cond='{"gpu": ["amd-ryzen-ai-9-hx-pro-375", "amd-ryzen-ai-9-hx-pro-370", "amd-ryzen-ai-9-hx-375", "amd-ryzen-ai-9-hx-370", "amd-ryzen-ai-9-365"]}'>Strix Point</td><td data-show-cond='{"gpu": ["amd-ryzen-ai-7-pro-350", "amd-ryzen-ai-5-pro-340", "amd-ryzen-ai-7-350", "amd-ryzen-ai-7-345", "amd-ryzen-ai-5-340", "amd-ryzen-ai-5-330"]}'>Krackan Point</td><td data-show-cond='{"gpu": ["amd-ryzen-7-pro-250", "amd-ryzen-5-pro-230", "amd-ryzen-5-pro-220", "amd-ryzen-5-pro-215", "amd-ryzen-3-pro-210", "amd-ryzen-9-270", "amd-ryzen-7-260", "amd-ryzen-7-250", "amd-ryzen-5-240", "amd-ryzen-5-230", "amd-ryzen-5-220", "amd-ryzen-3-210"]}'>Hawk Point</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"os": ["ubuntu"]}'><th>Supported Ubuntu versions</th><td data-show-cond='{"gpu": ["amd-ryzen-ai-max-pro-495", "amd-ryzen-ai-max-pro-490", "amd-ryzen-ai-max-pro-485", "amd-ryzen-ai-max-pro-395", "amd-ryzen-ai-max-pro-390", "amd-ryzen-ai-max-pro-385", "amd-ryzen-ai-max-pro-380", "amd-ryzen-ai-max-395", "amd-ryzen-ai-max-392", "amd-ryzen-ai-max-388", "amd-ryzen-ai-max-390", "amd-ryzen-ai-max-385", "amd-ryzen-ai-9-hx-pro-475", "amd-ryzen-ai-9-hx-pro-470", "amd-ryzen-ai-9-pro-465", "amd-ryzen-ai-7-pro-450", "amd-ryzen-ai-5-pro-440", "amd-ryzen-ai-5-pro-435", "amd-ryzen-ai-9-hx-475", "amd-ryzen-ai-9-hx-470", "amd-ryzen-ai-9-465", "amd-ryzen-ai-7-450", "amd-ryzen-ai-5-435", "amd-ryzen-ai-5-430", "amd-ryzen-ai-7-445", "amd-ryzen-ai-9-hx-pro-375", "amd-ryzen-ai-9-hx-pro-370", "amd-ryzen-ai-7-pro-350", "amd-ryzen-ai-5-pro-340", "amd-ryzen-ai-9-hx-375", "amd-ryzen-ai-9-hx-370", "amd-ryzen-ai-9-365", "amd-ryzen-ai-7-350", "amd-ryzen-ai-7-345", "amd-ryzen-ai-5-340", "amd-ryzen-ai-5-330", "amd-ryzen-7-pro-250", "amd-ryzen-5-pro-230", "amd-ryzen-5-pro-220", "amd-ryzen-5-pro-215", "amd-ryzen-3-pro-210", "amd-ryzen-9-270", "amd-ryzen-7-260", "amd-ryzen-7-250", "amd-ryzen-5-240", "amd-ryzen-5-230", "amd-ryzen-5-220", "amd-ryzen-3-210"]}'><p>26.04 (kernel: GA 7.0)</p>
+<p>24.04.4 (kernel: OEM 6.17)</p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"os": ["windows"]}'><th>Supported Windows version</th><td>Windows 11 25H2</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"os": ["ubuntu"]}'><th>Supported kernel driver version</th><td>Inbox kernel driver in supported Ubuntu version</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"os": ["windows"]}'><th>Supported Adrenalin Driver version</th><td><p><a class="reference external" href="https://www.amd.com/en/resources/support-articles/release-notes/RN-RAD-WIN-26-8-1.html">26.8.1</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"os": ["windows"]}'><th>Supported Windows CDE CPR driver version</th><td><p>26.10.32</p>
+</td></tr><!-- end custom-table row --></tbody></table><!-- end custom-table --><p>For hardware specifications, see <a class="reference internal" href="../reference/gpu-specs.html#gpu-specs"><span class="std std-ref">AMD GPU specifications</span></a>.</p>
+<hr class="docutils"/>
+<section aria-hidden="true" class="rocm-docs-selected-content" data-show-cond='{"gpu": ["amd-instinct-mi355x", "amd-instinct-mi350x", "amd-instinct-mi350p", "amd-instinct-mi325x", "amd-instinct-mi300x", "amd-instinct-mi210"]}' id="gpu-virtualization-support-gpu-amd-instinct-mi355x-gpu-amd-instinct-mi350x-gpu-amd-instinct-mi350p-gpu-amd-instinct-mi325x-gpu-amd-instinct-mi300x-gpu-amd-instinct-mi210">
+<h2 class="rocm-docs-custom-heading">GPU virtualization support<a class="headerlink" href="#gpu-virtualization-support-gpu-amd-instinct-mi355x-gpu-amd-instinct-mi350x-gpu-amd-instinct-mi350p-gpu-amd-instinct-mi325x-gpu-amd-instinct-mi300x-gpu-amd-instinct-mi210" title="Link to this heading">#</a></h2><div aria-hidden="true" class="rocm-docs-selected-content" data-show-cond='{"gpu": ["amd-instinct-mi355x", "amd-instinct-mi350x", "amd-instinct-mi350p", "amd-instinct-mi325x", "amd-instinct-mi300x", "amd-instinct-mi210"]}' id=""><p>Supported SR-IOV configurations require the GPU-IOV Module (GIM) driver
+9.2.0.K – see the <a class="reference external" href="https://instinct.docs.amd.com/projects/virt-drv/en/mainline-9.2.0.k/">AMD Instinct Virtualization Driver documentation</a> to
+get started.</p>
+</div><!-- start custom-table --><table class="rocm-docs-table table"><!-- start custom-table row --><tr><th>Hypervisor</th><th>Virtualization technology</th><th>Virtualization driver</th><th>Host OS</th><th>Guest OS</th></tr><!-- end custom-table row --><!-- start tbody --><tbody><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi355x"]}'><td rowspan="6">KVM</td><td rowspan="3">Passthrough</td><td rowspan="3">—</td><td>Ubuntu 26.04</td><td>Ubuntu 26.04</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi355x"]}'><td>Ubuntu 24.04</td><td>Ubuntu 24.04</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi355x"]}'><td>Ubuntu 22.04</td><td>Ubuntu 22.04</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi355x"]}'><td rowspan="3">SR-IOV</td><td rowspan="3"><p><a class="reference external" href="https://github.com/amd/MxGPU-Virtualization/releases/tag/9.2.0.K">GIM 9.2.0.K</a></p>
+</td><td rowspan="3">Ubuntu 24.04</td><td>Ubuntu 24.04</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi355x"]}'><td>RHEL 10.0</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi355x"]}'><td>RHEL 9.6</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi355x"]}'><td>ESXi</td><td>SR-IOV</td><td>—</td><td>VMware ESXi 9.1</td><td>Ubuntu 24.04</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi350x"]}'><td rowspan="6">KVM</td><td rowspan="3">Passthrough</td><td rowspan="3">—</td><td>Ubuntu 26.04</td><td>Ubuntu 26.04</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi350x"]}'><td>Ubuntu 24.04</td><td>Ubuntu 24.04</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi350x"]}'><td>Ubuntu 22.04</td><td>Ubuntu 22.04</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi350x"]}'><td rowspan="3">SR-IOV</td><td rowspan="3"><p><a class="reference external" href="https://github.com/amd/MxGPU-Virtualization/releases/tag/9.2.0.K">GIM 9.2.0.K</a></p>
+</td><td rowspan="3">Ubuntu 24.04</td><td>Ubuntu 24.04</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi350x"]}'><td>RHEL 10.0</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi350x"]}'><td>RHEL 9.6</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi350x"]}'><td>ESXi</td><td>SR-IOV</td><td>—</td><td>VMware ESXi 9.1</td><td>Ubuntu 24.04</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi350p"]}'><td>KVM</td><td>Passthrough</td><td>—</td><td>Debian 13</td><td>Ubuntu 24.04</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi350p"]}'><td>ESXi</td><td>Passthrough</td><td>—</td><td>VMware ESXi 9.1</td><td>Ubuntu 24.04</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi325x"]}'><td rowspan="7">KVM</td><td rowspan="5">Passthrough</td><td rowspan="5">—</td><td>Ubuntu 26.04</td><td>Ubuntu 26.04</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi325x"]}'><td rowspan="2">Ubuntu 24.04</td><td>Ubuntu 24.04</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi325x"]}'><td>RHEL 9.4</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi325x"]}'><td>Ubuntu 22.04</td><td>Ubuntu 22.04</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi325x"]}'><td>RHEL 9.4</td><td>RHEL 9.4</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi325x"]}'><td rowspan="2">SR-IOV</td><td rowspan="2"><p><a class="reference external" href="https://github.com/amd/MxGPU-Virtualization/releases/tag/9.2.0.K">GIM 9.2.0.K</a></p>
+</td><td>Ubuntu 22.04</td><td>Ubuntu 22.04</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi325x"]}'><td>RHEL 10.2</td><td>RHEL 10.2</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi300x"]}'><td rowspan="12">KVM</td><td rowspan="7">Passthrough</td><td rowspan="7">—</td><td>Ubuntu 26.04</td><td>Ubuntu 26.04</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi300x"]}'><td rowspan="2">Ubuntu 24.04</td><td>Ubuntu 24.04</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi300x"]}'><td>RHEL 9.4</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi300x"]}'><td>Ubuntu 22.04</td><td>Ubuntu 22.04</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi300x"]}'><td>RHEL 9.4</td><td>RHEL 9.4</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi300x"]}'><td rowspan="2">ESXi 8 U3</td><td>Ubuntu 24.04</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi300x"]}'><td>Ubuntu 22.04</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi300x"]}'><td rowspan="5">SR-IOV</td><td rowspan="5"><p><a class="reference external" href="https://github.com/amd/MxGPU-Virtualization/releases/tag/9.2.0.K">GIM 9.2.0.K</a></p>
+</td><td>Ubuntu 24.04</td><td>Ubuntu 24.04</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi300x"]}'><td>Ubuntu 22.04</td><td>Ubuntu 22.04</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi300x"]}'><td>RHEL 10.2</td><td>RHEL 10.2</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi300x"]}'><td>RHEL 9.4</td><td>RHEL 9.4</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi300x"]}'><td>RHEL 9.4</td><td>Ubuntu 24.04</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi210"]}'><td rowspan="6">KVM</td><td rowspan="4">Passthrough</td><td rowspan="4">—</td><td>Ubuntu 26.04</td><td>Ubuntu 26.04</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi210"]}'><td>Ubuntu 24.04</td><td>Ubuntu 24.04</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi210"]}'><td>Ubuntu 22.04</td><td>Ubuntu 22.04</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi210"]}'><td>RHEL 9.4</td><td>Ubuntu 22.04</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi210"]}'><td rowspan="2">SR-IOV</td><td rowspan="2"><p><a class="reference external" href="https://github.com/amd/MxGPU-Virtualization/releases/tag/9.2.0.K">GIM 9.2.0.K</a></p>
+</td><td rowspan="2">RHEL 9.4</td><td>Ubuntu 22.04</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi210"]}'><td>RHEL 9.4</td></tr><!-- end custom-table row --></tbody></table><!-- end custom-table --><p>See the <a class="reference internal" href="../about/release-notes.html#release-virtualization-support"><span class="std std-ref">release notes</span></a>
+for the full list of supported configurations.</p>
+</section><section aria-hidden="true" class="rocm-docs-selected-content" data-show-cond='{"gpu": ["amd-radeon-pro-v710"]}' id="gpu-virtualization-support-gpu-amd-radeon-pro-v710">
+<h2 class="rocm-docs-custom-heading">GPU virtualization support<a class="headerlink" href="#gpu-virtualization-support-gpu-amd-radeon-pro-v710" title="Link to this heading">#</a></h2><div aria-hidden="true" class="rocm-docs-selected-content" data-show-cond='{"gpu": ["amd-radeon-pro-v710"]}' id=""><p>Supported SR-IOV configurations require the GPU-IOV Module (GIM) driver
+9.2.0.K – see the <a class="reference external" href="https://instinct.docs.amd.com/projects/virt-drv/en/mainline-9.2.0.k/">AMD Instinct Virtualization Driver documentation</a> to
+get started.</p>
+</div><!-- start custom-table --><table class="rocm-docs-table table"><!-- start custom-table row --><tr><th>Hypervisor</th><th>Virtualization technology</th><th>Virtualization driver</th><th>Host OS</th><th>Guest OS</th></tr><!-- end custom-table row --><!-- start tbody --><tbody><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-radeon-pro-v710"]}'><td rowspan="2">KVM</td><td rowspan="2">SR-IOV</td><td rowspan="2"><p><a class="reference external" href="https://github.com/amd/MxGPU-Virtualization/releases/tag/9.2.0.K">GIM 9.2.0.K</a></p>
+</td><td rowspan="2">Ubuntu 24.04</td><td>Ubuntu 24.04</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-radeon-pro-v710"]}'><td>RHEL 9.6</td></tr><!-- end custom-table row --></tbody></table><!-- end custom-table --><p>See the <a class="reference internal" href="../about/release-notes.html#release-virtualization-support"><span class="std std-ref">release notes</span></a>
+for the full list of supported configurations.</p>
+</section><hr class="docutils"/>
+<section aria-hidden="true" class="rocm-docs-selected-content" data-show-cond='{"gpu": ["amd-instinct-mi355x", "amd-instinct-mi350x", "amd-instinct-mi350p", "amd-instinct-mi325x", "amd-instinct-mi300x"]}' id="gpu-partitioning-support-gpu-amd-instinct-mi355x-gpu-amd-instinct-mi350x-gpu-amd-instinct-mi350p-gpu-amd-instinct-mi325x-gpu-amd-instinct-mi300x">
+<h2 class="rocm-docs-custom-heading">GPU partitioning support<a class="headerlink" href="#gpu-partitioning-support-gpu-amd-instinct-mi355x-gpu-amd-instinct-mi350x-gpu-amd-instinct-mi350p-gpu-amd-instinct-mi325x-gpu-amd-instinct-mi300x" title="Link to this heading">#</a></h2><p>AMD Instinct GPUs support compute and memory partitioning modes for
+bare-metal, passthrough, and SR-IOV deployments.</p>
+<div aria-hidden="true" class="rocm-docs-selected-content" data-show-cond='{"gpu": ["amd-instinct-mi355x", "amd-instinct-mi350x", "amd-instinct-mi350p", "amd-instinct-mi325x", "amd-instinct-mi300x"]}' id=""><p>The following compute partition and NUMA-per-socket (NPS) configurations are
+available on AMD Instinct GPUs in bare-metal deployments.</p>
+<!-- start custom-table --><table class="rocm-docs-table table"><!-- start custom-table row --><tr><th>Compute partition mode</th><th>Memory partition mode</th></tr><!-- end custom-table row --><!-- start tbody --><tbody><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi355x", "amd-instinct-mi350x"]}'><td>SPX</td><td>NPS1</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi355x", "amd-instinct-mi350x"]}'><td>DPX</td><td>NPS2</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi355x", "amd-instinct-mi350x"]}'><td>CPX</td><td>NPS2</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi355x", "amd-instinct-mi350x"]}'><td>QPX</td><td>NPS2</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi350p"]}'><td>SPX</td><td>NPS1</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi350p"]}'><td>DPX</td><td>NPS1</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi350p"]}'><td>CPX</td><td>NPS1</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi325x"]}'><td>SPX</td><td>NPS1</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi300x"]}'><td>SPX</td><td>NPS1</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi300x"]}'><td>DPX</td><td>NPS2</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi300x"]}'><td>CPX</td><td>NPS4</td></tr><!-- end custom-table row --></tbody></table><!-- end custom-table --></div><div aria-hidden="true" class="rocm-docs-selected-content" data-show-cond='{"gpu": ["amd-instinct-mi355x", "amd-instinct-mi350x", "amd-instinct-mi325x", "amd-instinct-mi300x", "amd-instinct-mi350p", "amd-instinct-mi300x"]}' id=""><p>The following configurations are available on AMD Instinct GPUs in passthrough
+deployments.</p>
+<!-- start custom-table --><table class="rocm-docs-table table"><!-- start custom-table row --><tr><th>Deployment</th><th>Compute partition mode</th><th>Memory partition mode</th></tr><!-- end custom-table row --><!-- start tbody --><tbody><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi355x", "amd-instinct-mi350x", "amd-instinct-mi325x", "amd-instinct-mi300x"]}'><td>KVM Passthrough</td><td>SPX</td><td>NPS1</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi350p", "amd-instinct-mi300x"]}'><td>ESXi Passthrough</td><td>SPX</td><td>NPS1</td></tr><!-- end custom-table row --></tbody></table><!-- end custom-table --></div><div aria-hidden="true" class="rocm-docs-selected-content" data-show-cond='{"gpu": ["amd-instinct-mi355x", "amd-instinct-mi350x", "amd-instinct-mi325x", "amd-instinct-mi300x", "amd-instinct-mi355x", "amd-instinct-mi350x"]}' id=""><p>The following configurations are available on AMD Instinct GPUs in SR-IOV
+deployments. See <a class="reference internal" href="../about/release-notes.html#release-virtualization-support"><span class="std std-ref">GPU virtualization support</span></a> for driver support
+information.</p>
+<!-- start custom-table --><table class="rocm-docs-table table"><!-- start custom-table row --><tr><th>Deployment</th><th>VFs per GPU</th><th>Compute partition mode</th><th>Memory partition mode</th></tr><!-- end custom-table row --><!-- start tbody --><tbody><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi355x", "amd-instinct-mi350x"]}'><td>KVM SR-IOV</td><td>1</td><td>SPX</td><td>NPS1</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi355x", "amd-instinct-mi350x"]}'><td>KVM SR-IOV</td><td><p>2 <a class="reference internal" href="#sriov-multi-vf-note"><span class="std std-ref">[*]</span></a></p>
+</td><td>DPX</td><td>NPS2</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi355x", "amd-instinct-mi350x"]}'><td>KVM SR-IOV</td><td><p>8 <a class="reference internal" href="#sriov-multi-vf-note"><span class="std std-ref">[*]</span></a></p>
+</td><td>CPX</td><td>NPS2</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi325x"]}'><td>KVM SR-IOV</td><td>1</td><td>SPX</td><td>NPS1</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi300x"]}'><td>KVM SR-IOV</td><td>1</td><td>SPX</td><td>NPS1</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi300x"]}'><td>KVM SR-IOV</td><td><p>8 <a class="reference internal" href="#sriov-multi-vf-note"><span class="std std-ref">[*]</span></a></p>
+</td><td>CPX</td><td>NPS4</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"gpu": ["amd-instinct-mi355x", "amd-instinct-mi350x"]}'><td>ESXi SR-IOV</td><td>1</td><td>SPX</td><td>NPS1</td></tr><!-- end custom-table row --></tbody></table><!-- end custom-table --><div aria-hidden="true" class="rocm-docs-selected-content" data-show-cond='{"gpu": ["amd-instinct-mi355x", "amd-instinct-mi350x", "amd-instinct-mi300x"]}' id=""><div class="docutils container">
+<p id="sriov-multi-vf-note">[*] Multi-VF support requires a compatible firmware. See the
+<a class="reference internal" href="../about/release-notes.html#release-virtualization-support"><span class="std std-ref">release notes</span></a> for the list of
+required firmware versions and supported configurations.</p>
+</div>
+</div></div></section></section>
+<hr class="docutils"/>
+<section id="rocm-core-sdk-components">
+<h2>ROCm Core SDK components<a class="headerlink" href="#rocm-core-sdk-components" title="Link to this heading">#</a></h2>
+<p>The following table lists core components included in the ROCm 10.0.0
+release. Expect future releases in this stream to expand the list of
+components.</p>
+<!-- start custom-table --><table class="rocm-docs-table table" data-show-cond='{"os": ["ubuntu", "debian", "rhel", "oracle-linux", "rocky-linux", "sles"]}'><!-- start table head --><thead><!-- start custom-table row --><tr><th>Component group</th><th>Component name</th></tr><!-- end custom-table row --></thead><!-- end table head --><!-- start custom-table row --><tr><td rowspan="3">Control and monitoring tools</td><td data-show-cond='{"fam": ["instinct", "radeon"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/amdsmi">AMD SMI 27.0.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocminfo">rocminfo 1.0.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td data-show-cond='{"fam": ["instinct"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rdc">ROCm Data Center Tool 1.3.1</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td rowspan="18">Math and compute libraries</td><td data-show-cond='{"fam": ["instinct", "radeon"]}'><p><a class="reference external" href="https://rocm.docs.amd.com/projects/composable_kernel/en/docs-10.0.0/">Composable Kernel 1.2.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://rocm.docs.amd.com/projects/hipBLAS/en/docs-10.0.0/">hipBLAS 3.6.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://rocm.docs.amd.com/projects/hipBLASLt/en/docs-10.0.0/">hipBLASLt 1.4.1</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://rocm.docs.amd.com/projects/hipCUB/en/docs-10.0.0/">hipCUB 4.6.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://rocm.docs.amd.com/projects/hipFFT/en/docs-10.0.0/">hipFFT 1.0.25</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://rocm.docs.amd.com/projects/hipRAND/en/docs-10.0.0/">hipRAND 3.4.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://rocm.docs.amd.com/projects/hipSOLVER/en/docs-10.0.0/">hipSOLVER 3.6.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://rocm.docs.amd.com/projects/hipSPARSE/en/docs-10.0.0/">hipSPARSE 4.7.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td data-show-cond='{"gfx": ["gfx950"]}'><p><a class="reference external" href="https://rocm.docs.amd.com/projects/hipSPARSELt/en/docs-10.0.0/">hipSPARSELt 0.2.9</a></p>
+</td><td data-show-cond='{"gfx": ["gfx942"]}'><p><a class="reference external" href="https://rocm.docs.amd.com/projects/hipSPARSELt/en/docs-10.0.0/">hipSPARSELt 0.2.9</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://rocm.docs.amd.com/projects/MIOpen/en/docs-10.0.0/">MIOpen 3.6.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://rocm.docs.amd.com/projects/rocBLAS/en/docs-10.0.0/">rocBLAS 5.6.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://rocm.docs.amd.com/projects/rocFFT/en/docs-10.0.0/">rocFFT 1.0.39</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://rocm.docs.amd.com/projects/rocRAND/en/docs-10.0.0/">rocRAND 5.0.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://rocm.docs.amd.com/projects/rocSOLVER/en/docs-10.0.0/">rocSOLVER 3.36.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://rocm.docs.amd.com/projects/rocSPARSE/en/docs-10.0.0/">rocSPARSE 5.0.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://rocm.docs.amd.com/projects/rocPRIM/en/docs-10.0.0/">rocPRIM 4.6.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://rocm.docs.amd.com/projects/rocThrust/en/docs-10.0.0/">rocThrust 4.6.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://rocm.docs.amd.com/projects/rocWMMA/en/docs-10.0.0/">rocWMMA 2.2.1</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td rowspan="5">Runtimes and compilers</td><td><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/hip">HIP 7.15.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://github.com/ROCm/HIPIFY/tree/therock-10.0">HIPIFY 10.0.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://github.com/ROCm/llvm-project/tree/therock-10.0/amd">LLVM 24.0.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocr-runtime">ROCr Runtime 1.21.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://github.com/ROCm/SPIRV-LLVM-Translator/tree/therock-10.0">SPIRV-LLVM-Translator 24.0.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td data-show-cond='{"fam": ["instinct"]}'>Storage libraries</td><td data-show-cond='{"fam": ["instinct"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/hipfile">hipFile 0.4.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td rowspan="2">Communication libraries</td><td><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rccl">RCCL 2.30.7</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td data-show-cond='{"gfx": ["gfx950"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocshmem">rocSHMEM 3.6.0</a></p>
+</td><td data-show-cond='{"gfx": ["gfx942"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocshmem">rocSHMEM 3.6.0</a></p>
+</td><td data-show-cond='{"gfx": ["gfx90a"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocshmem">rocSHMEM 3.6.0</a></p>
+</td><td data-show-cond='{"gfx": ["gfx1201"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocshmem">rocSHMEM 3.6.0</a></p>
+</td><td data-show-cond='{"gfx": ["gfx1200"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocshmem">rocSHMEM 3.6.0</a></p>
+</td><td data-show-cond='{"gfx": ["gfx1100"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocshmem">rocSHMEM 3.6.0</a></p>
+</td><td data-show-cond='{"gpu": ["amd-radeon-pro-w7700", "amd-radeon-rx-7800-xt", "amd-radeon-rx-7700-xt", "amd-radeon-rx-7700"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocshmem">rocSHMEM 3.6.0</a></p>
+</td><td data-show-cond='{"gfx": ["gfx1102"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocshmem">rocSHMEM 3.6.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td data-show-cond='{"gpu": ["amd-instinct-mi355x", "amd-instinct-mi350x", "amd-instinct-mi350p", "amd-instinct-mi325x", "amd-instinct-mi300x", "amd-instinct-mi300a", "amd-instinct-mi250x", "amd-instinct-mi250", "amd-instinct-mi210", "amd-instinct-mi100", "amd-radeon-ai-pro-r9700s", "amd-radeon-ai-pro-r9700", "amd-radeon-ai-pro-r9600d", "amd-radeon-rx-9070-xt", "amd-radeon-rx-9070-gre", "amd-radeon-rx-9070", "amd-radeon-rx-9060-xt-lp", "amd-radeon-rx-9060-xt", "amd-radeon-rx-9060", "amd-radeon-rx-9050", "amd-radeon-rx-9050-(4gb)", "amd-radeon-pro-w7900-dual-slot", "amd-radeon-pro-w7900", "amd-radeon-pro-w7800-48gb", "amd-radeon-pro-w7800", "amd-radeon-pro-w7700", "amd-radeon-rx-7900-xtx", "amd-radeon-rx-7900-xt", "amd-radeon-rx-7900-gre", "amd-radeon-rx-7800-xt", "amd-radeon-rx-7700-xt", "amd-radeon-rx-7700", "amd-radeon-rx-7600", "amd-radeon-pro-v710", "amd-radeon-pro-v620", "amd-radeon-pro-w6800", "amd-ryzen-ai-9-hx-pro-375", "amd-ryzen-ai-9-hx-pro-370", "amd-ryzen-ai-9-hx-375", "amd-ryzen-ai-9-hx-370", "amd-ryzen-ai-9-365", "amd-ryzen-ai-max-pro-495", "amd-ryzen-ai-max-pro-490", "amd-ryzen-ai-max-pro-485", "amd-ryzen-ai-max-pro-395", "amd-ryzen-ai-max-pro-390", "amd-ryzen-ai-max-pro-385", "amd-ryzen-ai-max-pro-380", "amd-ryzen-ai-max-395", "amd-ryzen-ai-max-392", "amd-ryzen-ai-max-388", "amd-ryzen-ai-max-390", "amd-ryzen-ai-max-385", "amd-ryzen-ai-7-pro-350", "amd-ryzen-ai-5-pro-340", "amd-ryzen-ai-7-350", "amd-ryzen-ai-7-345", "amd-ryzen-ai-5-340", "amd-ryzen-ai-5-330", "amd-ryzen-ai-9-hx-pro-475", "amd-ryzen-ai-9-hx-pro-470", "amd-ryzen-ai-9-pro-465", "amd-ryzen-ai-9-hx-475", "amd-ryzen-ai-9-hx-470", "amd-ryzen-ai-9-465", "amd-ryzen-ai-7-pro-450", "amd-ryzen-ai-5-pro-440", "amd-ryzen-ai-7-450", "amd-ryzen-ai-5-pro-435", "amd-ryzen-ai-5-435", "amd-ryzen-ai-5-430", "amd-ryzen-ai-7-445"]}' rowspan="6">Profiling and debugging tools</td><td data-show-cond='{"fam": ["instinct", "radeon"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocdbgapi">ROCdbgapi 0.80.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td data-show-cond='{"fam": ["instinct", "radeon"]}'><p><a class="reference external" href="https://github.com/ROCm/ROCgdb/tree/therock-10.0">ROCgdb 16.3</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td data-show-cond='{"fam": ["instinct"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocprofiler-compute">ROCm Compute Profiler 3.8.0</a></p>
+</td><td data-show-cond='{"gpu": ["amd-ryzen-ai-9-hx-pro-375", "amd-ryzen-ai-9-hx-pro-370", "amd-ryzen-ai-9-hx-375", "amd-ryzen-ai-9-hx-370", "amd-ryzen-ai-9-365"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocprofiler-compute">ROCm Compute Profiler 3.8.0</a></p>
+</td><td data-show-cond='{"gfx": ["gfx1151"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocprofiler-compute">ROCm Compute Profiler 3.8.0</a></p>
+</td><td data-show-cond='{"gpu": ["amd-ryzen-ai-7-pro-350", "amd-ryzen-ai-5-pro-340", "amd-ryzen-ai-7-350", "amd-ryzen-ai-7-345", "amd-ryzen-ai-5-340", "amd-ryzen-ai-5-330"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocprofiler-compute">ROCm Compute Profiler 3.8.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td data-show-cond='{"fam": ["instinct", "radeon"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocprofiler-systems">ROCm Systems Profiler 1.8.0</a></p>
+</td><td data-show-cond='{"gpu": ["amd-ryzen-ai-9-hx-pro-375", "amd-ryzen-ai-9-hx-pro-370", "amd-ryzen-ai-9-hx-375", "amd-ryzen-ai-9-hx-370", "amd-ryzen-ai-9-365"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocprofiler-systems">ROCm Systems Profiler 1.8.0</a></p>
+</td><td data-show-cond='{"gfx": ["gfx1151"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocprofiler-systems">ROCm Systems Profiler 1.8.0</a></p>
+</td><td data-show-cond='{"gpu": ["amd-ryzen-ai-7-pro-350", "amd-ryzen-ai-5-pro-340", "amd-ryzen-ai-7-350", "amd-ryzen-ai-7-345", "amd-ryzen-ai-5-340", "amd-ryzen-ai-5-330"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocprofiler-systems">ROCm Systems Profiler 1.8.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td data-show-cond='{"fam": ["instinct", "radeon"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocprofiler-sdk">ROCprofiler-SDK 1.3.5</a></p>
+</td><td data-show-cond='{"gfx": ["gfx1150"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocprofiler-sdk">ROCprofiler-SDK 1.3.5</a></p>
+</td><td data-show-cond='{"gfx": ["gfx1151"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocprofiler-sdk">ROCprofiler-SDK 1.3.5</a></p>
+</td><td data-show-cond='{"gfx": ["gfx1152"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocprofiler-sdk">ROCprofiler-SDK 1.3.5</a></p>
+</td><td data-show-cond='{"gfx": ["gfx1153"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocprofiler-sdk">ROCprofiler-SDK 1.3.5</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td data-show-cond='{"fam": ["instinct", "radeon"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocr-debug-agent">ROCr Debug Agent 2.1.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td data-show-cond='{"gpu": ["amd-instinct-mi355x", "amd-instinct-mi350x", "amd-instinct-mi350p", "amd-instinct-mi325x", "amd-instinct-mi300x", "amd-instinct-mi300a", "amd-instinct-mi250x", "amd-instinct-mi250", "amd-instinct-mi210", "amd-instinct-mi100", "amd-radeon-ai-pro-r9700s", "amd-radeon-ai-pro-r9700", "amd-radeon-ai-pro-r9600d", "amd-radeon-rx-9070-xt", "amd-radeon-rx-9070-gre", "amd-radeon-rx-9070", "amd-radeon-rx-9060-xt-lp", "amd-radeon-rx-9060-xt", "amd-radeon-rx-9060", "amd-radeon-rx-9050", "amd-radeon-rx-9050-(4gb)", "amd-radeon-pro-w7900-dual-slot", "amd-radeon-pro-w7900", "amd-radeon-pro-w7800-48gb", "amd-radeon-pro-w7800", "amd-radeon-pro-w7700", "amd-radeon-rx-7900-xtx", "amd-radeon-rx-7900-xt", "amd-radeon-rx-7900-gre", "amd-radeon-rx-7800-xt", "amd-radeon-rx-7700-xt", "amd-radeon-rx-7700", "amd-radeon-rx-7600", "amd-radeon-pro-v710", "amd-radeon-pro-v620", "amd-radeon-pro-w6800", "amd-ryzen-ai-9-hx-pro-475", "amd-ryzen-ai-9-hx-pro-470", "amd-ryzen-ai-9-pro-465", "amd-ryzen-ai-9-hx-475", "amd-ryzen-ai-9-hx-470", "amd-ryzen-ai-9-465", "amd-ryzen-ai-9-hx-pro-375", "amd-ryzen-ai-9-hx-pro-370", "amd-ryzen-ai-9-hx-375", "amd-ryzen-ai-9-hx-370", "amd-ryzen-ai-9-365", "amd-ryzen-ai-max-pro-495", "amd-ryzen-ai-max-pro-490", "amd-ryzen-ai-max-pro-485", "amd-ryzen-ai-max-pro-395", "amd-ryzen-ai-max-pro-390", "amd-ryzen-ai-max-pro-385", "amd-ryzen-ai-max-pro-380", "amd-ryzen-ai-max-395", "amd-ryzen-ai-max-392", "amd-ryzen-ai-max-388", "amd-ryzen-ai-max-390", "amd-ryzen-ai-max-385", "amd-ryzen-ai-7-pro-450", "amd-ryzen-ai-5-pro-440", "amd-ryzen-ai-7-450", "amd-ryzen-ai-7-pro-350", "amd-ryzen-ai-5-pro-340", "amd-ryzen-ai-7-350", "amd-ryzen-ai-7-345", "amd-ryzen-ai-5-340", "amd-ryzen-ai-5-330", "amd-ryzen-ai-5-pro-435", "amd-ryzen-ai-5-435", "amd-ryzen-ai-5-430", "amd-ryzen-ai-7-445"]}' rowspan="2">Media libraries</td><td data-show-cond='{"fam": ["instinct", "radeon"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocdecode">rocDecode 1.9.0</a></p>
+</td><td data-show-cond='{"gfx": ["gfx1150"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocdecode">rocDecode 1.9.0</a></p>
+</td><td data-show-cond='{"gfx": ["gfx1151"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocdecode">rocDecode 1.9.0</a></p>
+</td><td data-show-cond='{"gfx": ["gfx1152"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocdecode">rocDecode 1.9.0</a></p>
+</td><td data-show-cond='{"gfx": ["gfx1153"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocdecode">rocDecode 1.9.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td data-show-cond='{"fam": ["instinct", "radeon"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocjpeg">rocJPEG 1.7.0</a></p>
+</td><td data-show-cond='{"gfx": ["gfx1150"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocjpeg">rocJPEG 1.7.0</a></p>
+</td><td data-show-cond='{"gfx": ["gfx1151"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocjpeg">rocJPEG 1.7.0</a></p>
+</td><td data-show-cond='{"gfx": ["gfx1152"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocjpeg">rocJPEG 1.7.0</a></p>
+</td><td data-show-cond='{"gfx": ["gfx1153"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/rocjpeg">rocJPEG 1.7.0</a></p>
+</td></tr><!-- end custom-table row --></table><!-- end custom-table --><!-- start custom-table --><table class="rocm-docs-table table" data-show-cond='{"os": ["windows"]}'><!-- start table head --><thead><!-- start custom-table row --><tr><th>Component group</th><th>Component name</th></tr><!-- end custom-table row --></thead><!-- end table head --><!-- start custom-table row --><tr><td rowspan="18">Math and compute libraries</td><td data-show-cond='{"fam": ["radeon"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-libraries/tree/therock-10.0/projects/composablekernel">Composable Kernel 1.2.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://github.com/ROCm/rocm-libraries/tree/therock-10.0/projects/hipblas">hipBLAS 3.6.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://github.com/ROCm/rocm-libraries/tree/therock-10.0/projects/hipblaslt">hipBLASLt 1.4.1</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://github.com/ROCm/rocm-libraries/tree/therock-10.0/projects/hipcub">hipCUB 4.6.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://github.com/ROCm/rocm-libraries/tree/therock-10.0/projects/hipfft">hipFFT 1.0.25</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://github.com/ROCm/rocm-libraries/tree/therock-10.0/projects/hiprand">hipRAND 3.4.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://github.com/ROCm/rocm-libraries/tree/therock-10.0/projects/hipsolver">hipSOLVER 3.6.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://github.com/ROCm/rocm-libraries/tree/therock-10.0/projects/hipsparse">hipSPARSE 4.7.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td data-show-cond='{"gfx": ["gfx950"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-libraries/tree/therock-10.0/projects/hipsparselt">hipSPARSELt 0.2.9</a></p>
+</td><td data-show-cond='{"gfx": ["gfx942"]}'><p><a class="reference external" href="https://github.com/ROCm/rocm-libraries/tree/therock-10.0/projects/hipsparselt">hipSPARSELt 0.2.9</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://github.com/ROCm/rocm-libraries/tree/therock-10.0/projects/miopen">MIOpen 3.6.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://github.com/ROCm/rocm-libraries/tree/therock-10.0/projects/rocblas">rocBLAS 5.6.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://github.com/ROCm/rocm-libraries/tree/therock-10.0/projects/rocfft">rocFFT 1.0.39</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://github.com/ROCm/rocm-libraries/tree/therock-10.0/projects/rocrand">rocRAND 5.0.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://github.com/ROCm/rocm-libraries/tree/therock-10.0/projects/rocsolver">rocSOLVER 3.36.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://github.com/ROCm/rocm-libraries/tree/therock-10.0/projects/rocsparse">rocSPARSE 5.0.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://github.com/ROCm/rocm-libraries/tree/therock-10.0/projects/rocprim">rocPRIM 4.6.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://github.com/ROCm/rocm-libraries/tree/therock-10.0/projects/rocthrust">rocThrust 4.6.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://github.com/ROCm/rocm-libraries/tree/therock-10.0/projects/rocwmma">rocWMMA 2.2.1</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td rowspan="4">Runtimes and compilers</td><td><p><a class="reference external" href="https://github.com/ROCm/rocm-systems/tree/therock-10.0/projects/hip">HIP 7.15.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://github.com/ROCm/HIPIFY/tree/therock-10.0">HIPIFY 10.0.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://github.com/ROCm/llvm-project/tree/therock-10.0/amd">LLVM 24.0.0</a></p>
+</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr><td><p><a class="reference external" href="https://github.com/ROCm/SPIRV-LLVM-Translator/tree/therock-10.0">SPIRV-LLVM-Translator 24.0.0</a></p>
+</td></tr><!-- end custom-table row --></table><!-- end custom-table --><hr class="docutils"/>
+</section>
+<section id="ai-ecosystem-compatibility">
+<span id="rocm-compat-pytorch"></span><span id="rocm-compat-python"></span><span id="rocm-compat-frameworks"></span><h2>AI ecosystem compatibility<a class="headerlink" href="#ai-ecosystem-compatibility" title="Link to this heading">#</a></h2>
+<p>ROCm 10.0.0 provides optimized support for popular deep learning
+frameworks and AI inference engines. The following table lists supported
+frameworks and libraries, their validated versions, and compatible Python
+versions.</p>
+<!-- start custom-table --><table class="rocm-docs-table table"><!-- start table head --><thead><!-- start custom-table row --><tr><th>Framework</th><th>Supported versions</th><th>Python versions</th></tr><!-- end custom-table row --></thead><!-- end table head --><!-- start custom-table row --><tr data-show-cond='{"os": ["ubuntu", "debian", "rhel", "oracle-linux", "rocky-linux", "sles"]}'><td>PyTorch</td><td data-show-cond='{"gfx": ["gfx950", "gfx942", "gfx90a", "gfx908"]}'>2.13.0, 2.12.0, 2.11.0</td><td data-show-cond='{"fam": ["radeon", "ryzen"]}'>2.13.0, 2.12.0</td><td>3.14, 3.13, 3.12, 3.11</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"os": ["windows", "wsl"]}'><td>PyTorch</td><td data-show-cond='{"os": ["windows", "wsl"]}'>2.13.0</td><td>3.14, 3.13, 3.12, 3.11</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"os": ["ubuntu", "debian", "rhel", "oracle-linux", "rocky-linux", "sles"]}'><td data-show-cond='{"gfx": ["gfx950", "gfx942", "gfx1200", "gfx1201", "gfx1100", "gfx1102", "gfx1103"]}' rowspan="2">JAX</td><td data-show-cond='{"gfx": ["gfx950", "gfx942", "gfx1200", "gfx1201", "gfx1100", "gfx1102", "gfx1103"]}'>0.11.0</td><td data-show-cond='{"gfx": ["gfx950", "gfx942", "gfx1200", "gfx1201", "gfx1100", "gfx1102", "gfx1103"]}'>3.14, 3.13, 3.12</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"os": ["ubuntu", "debian", "rhel", "oracle-linux", "rocky-linux", "sles"]}'><td data-show-cond='{"gfx": ["gfx950", "gfx942", "gfx1200", "gfx1201", "gfx1100", "gfx1102", "gfx1103"]}'>0.10.2, 0.10.0</td><td data-show-cond='{"gfx": ["gfx950", "gfx942", "gfx1200", "gfx1201", "gfx1100", "gfx1102", "gfx1103"]}'>3.14, 3.13, 3.12, 3.11</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"os": ["ubuntu", "debian", "rhel", "oracle-linux", "rocky-linux", "sles"]}'><td data-show-cond='{"gfx": ["gfx950", "gfx942", "gfx1201", "gfx1200", "gfx1100", "gfx1101", "gfx1102", "gfx1152", "gfx1151", "gfx1150"]}'>vLLM</td><td data-show-cond='{"gfx": ["gfx950", "gfx942", "gfx1201", "gfx1200", "gfx1100", "gfx1101", "gfx1102", "gfx1152", "gfx1151", "gfx1150"]}'>0.27.0</td><td data-show-cond='{"gfx": ["gfx950", "gfx942", "gfx1201", "gfx1200", "gfx1100", "gfx1101", "gfx1102", "gfx1152", "gfx1151", "gfx1150"]}'>3.14 (requires PyTorch 2.13.0)</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"os": ["ubuntu", "debian", "rhel", "oracle-linux", "rocky-linux", "sles"]}'><td data-show-cond='{"gfx": ["gfx950", "gfx942", "gfx1201", "gfx1200", "gfx1100", "gfx1101", "gfx1102"]}'>SGLang</td><td data-show-cond='{"gfx": ["gfx950", "gfx942", "gfx1201", "gfx1200", "gfx1100", "gfx1101", "gfx1102"]}'>0.5.15</td><td data-show-cond='{"gfx": ["gfx950", "gfx942", "gfx1201", "gfx1200", "gfx1100", "gfx1101", "gfx1102"]}'>3.14 (requires PyTorch 2.13.0)</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"os": ["ubuntu", "debian", "rhel", "oracle-linux", "rocky-linux", "sles"]}'><td data-show-cond='{"gfx": ["gfx950", "gfx942", "gfx90a"]}'>TensorFlow</td><td data-show-cond='{"gfx": ["gfx950", "gfx942", "gfx90a"]}'>2.21, 2.20, 2.19.1</td><td data-show-cond='{"gfx": ["gfx950", "gfx942", "gfx90a"]}'>3.12</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"os": ["ubuntu", "debian", "rhel", "oracle-linux", "rocky-linux", "sles"]}'><td data-show-cond='{"gfx": ["gfx950", "gfx942", "gfx1201", "gfx1200", "gfx1100", "gfx1101", "gfx1102"]}'>MIGraphX</td><td data-show-cond='{"gfx": ["gfx950", "gfx942", "gfx1201", "gfx1200", "gfx1100", "gfx1101", "gfx1102"]}'>2.17</td><td data-show-cond='{"gfx": ["gfx950", "gfx942", "gfx1201", "gfx1200", "gfx1100", "gfx1101", "gfx1102"]}'>3.14, 3.12</td></tr><!-- end custom-table row --><!-- start custom-table row --><tr data-show-cond='{"os": ["ubuntu", "debian", "rhel", "oracle-linux", "rocky-linux", "sles"]}'><td data-show-cond='{"gfx": ["gfx950", "gfx942", "gfx1200", "gfx1201", "gfx1100", "gfx1101", "gfx1102"]}'>ONNX Runtime</td><td data-show-cond='{"gfx": ["gfx950", "gfx942", "gfx1200", "gfx1201", "gfx1100", "gfx1101", "gfx1102"]}'>1.29.0</td><td data-show-cond='{"gfx": ["gfx950", "gfx942", "gfx1200", "gfx1201", "gfx1100", "gfx1101", "gfx1102"]}'>3.14, 3.12</td></tr><!-- end custom-table row --></table><!-- end custom-table --></section>
+</section>
+</article>
+<footer class="prev-next-footer d-print-none">
+<div class="prev-next-area">
+<a class="left-prev" href="../about/what-is-rocm.html" title="previous page">
+<i class="fa-solid fa-angle-left"></i>
+<div class="prev-next-info">
+<p class="prev-next-subtitle">previous</p>
+<p class="prev-next-title">What is ROCm?</p>
+</div>
+</a>
+<a class="right-next" href="../install/rocm.html" title="next page">
+<div class="prev-next-info">
+<p class="prev-next-subtitle">next</p>
+<p class="prev-next-title">Install AMD ROCm 10.0.0</p>
+</div>
+<i class="fa-solid fa-angle-right"></i>
+</a>
+</div>
+</footer>
+</div>
+<div class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+<div class="sidebar-secondary-item"><!-- Summary of selected options in secondary TOC -->
+<div class="tocsection onthispage">
+<i class="fa-solid fa-computer"></i>
+  Installation environment
+</div>
+<nav class="page-toc rocm-docs-selector-toc2">
+<ul class="visible nav section-nav flex-column rocm-docs-selector-toc2-options">
+</ul>
+</nav>
+<!-- Summary of page contents in secondary TOC -->
+<div class="page-toc tocsection onthispage">
+<i class="fa-solid fa-list"></i>
+  Contents
+</div>
+<nav class="bd-toc-nav page-toc rocm-docs-selector-toc2">
+<ul class="visible nav section-nav flex-column rocm-docs-selector-toc2-contents">
+</ul>
+</nav></div>
+</div></div>
+</div>
+<footer class="bd-footer-content">
+<p>
+</p>
+</footer>
+</main>
+</div>
+</div>
+<!-- Scripts loaded after <body> so the DOM is not blocked -->
+<script src="../_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b"></script>
+<script src="../_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b"></script>
+<footer class="rocm-footer">
+<div class="container-lg">
+<section class="bottom-menu menu py-45">
+<div class="row d-flex align-items-center">
+<div class="col-12 text-center">
+<ul>
+<li><a href="https://www.amd.com/en/corporate/copyright" target="_blank">Terms and Conditions</a></li>
+<li><a href="https://rocm.docs.amd.com/en/docs-10.0.0/about/license.html">ROCm Licenses and Disclaimers</a></li>
+<li><a href="https://www.amd.com/en/corporate/privacy" target="_blank">Privacy</a></li>
+<li><a href="https://www.amd.com/en/corporate/trademarks" target="_blank">Trademarks</a></li>
+<li><a href="https://www.amd.com/content/dam/amd/en/documents/corporate/cr/supply-chain-transparency.pdf" target="_blank">Supply Chain Transparency</a></li>
+<li><a href="https://www.amd.com/en/corporate/competition" target="_blank">Fair and Open Competition</a></li>
+<li><a href="https://www.amd.com/system/files/documents/amd-uk-tax-strategy.pdf" target="_blank">UK Tax Strategy</a></li>
+<li><a href="https://www.amd.com/en/corporate/cookies" target="_blank">Cookie Policy</a></li>
+<!-- OneTrust Cookies Settings button start -->
+<li><a class="ot-sdk-show-settings" href="#cookie-settings" id="ot-sdk-btn">Cookie Settings</a></li>
+<!-- OneTrust Cookies Settings button end -->
+</ul>
+</div>
+</div>
+<div class="row d-flex align-items-center">
+<div class="col-12 text-center">
+<div>
+<span class="copyright">© 2026 Advanced Micro Devices, Inc</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+</footer>
+<!-- <div id="rdc-watermark-container">
+    <img id="rdc-watermark" src="../_static/images/alpha-watermark.svg" alt="DRAFT watermark"/>
+</div> -->
+</body>
+</html>

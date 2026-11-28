@@ -1,0 +1,20 @@
+2 reference image(s), 184 extra video rows
+256x144 10.0 s: 4608 video tokens, audio 250, text 57 (cond) / 429 (uncond)
+4 ranks built in 29.9 s, 6.92 GB resident each
+  GPU 0: 10.5 GB in use  GPU 1: 10.5 GB in use  GPU 2: 10.5 GB in use  GPU 3: 10.5 GB in use
+cond prompt, 5101 tokens (rank rows: 1275 1275 1275 1276): stream state after pre-adapter + 40 layers: 0 mismatching values of 2569924608; output: video 0 / 221184, audio 0 / 16000 differ   (1 GPU 16.98 s incl. state downloads, 4 GPUs 12.83 s)
+uncond prompt, 5473 tokens (rank rows: 1368 1368 1368 1369): stream state after pre-adapter + 40 layers: 0 mismatching values of 2757341184; output: video 0 / 221184, audio 0 / 16000 differ   (1 GPU 6.30 s incl. state downloads, 4 GPUs 4.74 s)
+cond + uncond interleaved (pass 0): 0 output values differ from the single-GPU forwards   (2.38 s for the pair)
+cond + uncond interleaved (pass 1): 0 output values differ from the single-GPU forwards   (2.27 s for the pair)
+cond + uncond interleaved (pass 2): 0 output values differ from the single-GPU forwards   (2.34 s for the pair)
+cond + uncond interleaved (pass 3): 0 output values differ from the single-GPU forwards   (2.39 s for the pair)
+cond + uncond interleaved (pass 4): 0 output values differ from the single-GPU forwards   (2.40 s for the pair)
+cond + uncond interleaved (pass 5): 0 output values differ from the single-GPU forwards   (2.39 s for the pair)
+cond + uncond interleaved (pass 6): 0 output values differ from the single-GPU forwards   (2.34 s for the pair)
+cond + uncond interleaved (pass 7): 0 output values differ from the single-GPU forwards   (2.34 s for the pair)
+cond + uncond interleaved (pass 8): 0 output values differ from the single-GPU forwards   (2.37 s for the pair)
+cond + uncond interleaved (pass 9): 0 output values differ from the single-GPU forwards   (2.33 s for the pair)
+cond + uncond interleaved (pass 10): 0 output values differ from the single-GPU forwards   (2.33 s for the pair)
+cond + uncond interleaved (pass 11): 0 output values differ from the single-GPU forwards   (2.39 s for the pair)
+TP4 == single GPU, bit for bit
+exit 0

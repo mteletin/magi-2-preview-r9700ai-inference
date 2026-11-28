@@ -1,0 +1,20 @@
+torch 2.9.1+rocm7.2.4.git39497456 hip 7.2.53211-97f5574fe2 devices 4
+ gpu0 AMD Radeon Graphics gfx1201 CUs 32 total 31.86 GiB free 31.78 GiB
+ gpu1 AMD Radeon Graphics gfx1201 CUs 32 total 31.86 GiB free 31.78 GiB
+ gpu2 AMD Radeon Graphics gfx1201 CUs 32 total 31.86 GiB free 31.78 GiB
+ gpu3 AMD Radeon Graphics gfx1201 CUs 32 total 31.86 GiB free 31.78 GiB
+ peer access: [['-', 1, 1, 1], [1, '-', 1, 1], [1, 1, '-', 1], [1, 1, 1, '-']]
+ E8a gpu0: H2D  28.0 GB/s  D2H  27.8 GB/s
+ E8a gpu1: H2D  28.0 GB/s  D2H  27.7 GB/s
+ E8a gpu2: H2D  28.0 GB/s  D2H  27.7 GB/s
+ E8a gpu3: H2D  28.0 GB/s  D2H  27.7 GB/s
+ E8a all 4 concurrent H2D:  60.0 GB/s aggregate (15.0 per GPU)
+ E8b gpu0 ->    -     27.4   27.5   27.5  GB/s
+ E8b gpu1 ->   27.5    -   9564.4 9314.3  GB/s
+ E8b gpu2 ->   27.3 11501.2    -   9966.4  GB/s
+ E8b gpu3 ->   27.3 9138.6 11150.4    -    GB/s
+ E2 4096x9216x3072: bf16  121.9 TFLOPS | int8 _int_mm   69.0 TOPS (exact) | fp32   2.3 TFLOPS
+ E2 16384x9216x3072: bf16  116.6 TFLOPS | int8 _int_mm   71.7 TOPS (exact) | fp32   2.3 TFLOPS
+ E2 16384x3072x3072: bf16  125.7 TFLOPS | int8 _int_mm   70.7 TOPS (exact) | fp32   2.6 TFLOPS
+ E2 16384x3072x8192: bf16  124.4 TFLOPS | int8 _int_mm   72.3 TOPS (exact) | fp32   2.0 TFLOPS
+ E2 8192x1280x256: bf16   58.0 TFLOPS | int8 _int_mm   43.1 TOPS (exact) | fp32   2.6 TFLOPS

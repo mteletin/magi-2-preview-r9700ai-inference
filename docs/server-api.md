@@ -1,0 +1,79 @@
+# magi2d - API of the MAGI-2 job server
+
+One process on the box (container `magi2d`, port 8192) keeps the model resident on the four GPUs and runs one job at a time:
+prompt -> text features (our encoder, CPU) -> optional reference images -> sampling on the GPUs -> MP4 with audio.
+Start / stop: `scripts/server/start.sh`, `scripts/server/stop.sh`. Logs: `docker logs -f magi2d`. Source: `engine/server/`.
+The server needs the four GPUs for itself (stop the other GPU profile first). While the weights load (about 20 s, 45 s the very
+first time) job calls answer 503; telemetry always answers. It listens on the LAN without authentication (only the cleanup call
+takes a token), like the ComfyUI workers it replaces.
+
+Data on disk (`/root/magi2/server/`): `input/` uploads, `output/` videos, `latents/` the 540p latents of every job (kept for the
+1080p refiner), `state/history.json` finished jobs (survives restarts), `state/negative_default.safetensors` cache.
+
+## Job parameters (both surfaces)
+
+| field | type | default | notes |
+|---|---|---|---|
+| `prompt` | string | required | plain text, or SandAI's enhancer JSON (flattened as their pipeline does) |
+| `negative_prompt` | string | built-in | absent or null = the model authors' negative prompt (cached); a custom one costs one more text encode |
+| `images` | list of strings | none | paths under `input/` of files uploaded before, in `<Figure 1>`, `<Figure 2>`, ... order |
+| `reference_hint` | `auto` / `always` / `never` | `auto` | see "Reference images" |
+| `seed` | integer 0..2^53-1 | 0 | same seed + same inputs = same clip up to the model's numerical chaos (see C061) |
+| `steps` | integer 1..200 | 100 | |
+| `width`, `height` | multiples of 16 | 896 x 512 | clip limit 57,344 video tokens = 896x512 for 10 s |
+| `seconds` | 0.32..10 | 10 | the model is trained on 10 s |
+
+Guidance is fixed (video 5, audio 7), 12.5 fps video (125 frames for 10 s), H.264 + AAC stereo 44.1 kHz.
+
+### Reference images
+Each image conditions the clip through extra rows plus one text vector pooled over its `<Figure N>` token in the prompt.
+An image whose `<Figure N>` does not appear in the prompt conditions nothing; the job then carries a warning.
+`reference_hint`:
+- `always`: append SandAI's sentence "The first frame refers to <Figure 1>" whenever the job has images (their pipeline's behaviour);
+- `auto` (default): append it for a single image when the prompt does not mention `<Figure`; also append it when the prompt never
+  mentions `<Figure 1>` (otherwise image 1 would be ignored); prompts that address their figures themselves are left as written;
+- `never`: never append.
+Each 896x512 reference adds about 5 % to the sampling time. Limits: 8 images and 70,000 video rows in total (the 896x512 clip plus up to seven 16:9 references).
+
+## Native API
+
+- `POST /api/v1/jobs` - body: the parameters above plus `user_id` (required), optional `meta` (any JSON, returned unchanged),
+  `client_id` (to receive WebSocket progress), `filename_prefix` (default `jobs/<id>`). Answer 202 `{"job_id","number","position"}`.
+  400 = invalid request (message says why), 429 = queue full (64) or too many queued jobs for this user (16), 503 = not ready.
+- `GET /api/v1/jobs[?user_id=..&state=queued|running|done|failed|cancelled&limit=100]` - running job, queue in the order it will
+  run, then finished jobs (newest first).
+- `GET /api/v1/jobs/<id>` - one job: `state`, `stage` (text, reference, sample, decode), `step`/`steps`, `position`, timestamps,
+  `params`, `meta`, `output` (`filename`, `subfolder`, `type`), `error`, `warnings`, `timings`.
+- `GET /api/v1/jobs/<id>/video` - the MP4 (409 until the job is done).
+- `DELETE /api/v1/jobs/<id>` - cancel: a queued job leaves the queue, a running job stops at its next sampler step.
+- `GET /api/v1/status` - version, engine state, running job, queue length, limits, GPU telemetry.
+
+Queue and fairness: jobs wait in a queue; the next job always belongs to the user who was served least recently (a user who has not
+run yet goes first), first in first out within a user. With several users waiting this is a round robin of one job per user, and a
+newcomer does not wait behind another user's backlog. Example: A1 running, then A2, A3, B1, C1, B2 arrive -> order B1, C1, A2, B2, A3.
+
+## ComfyUI-compatible subset (what the Mobvision dispatcher uses; contract in docs/api-contract-mobvision.md)
+
+- `GET /prompt` -> `{"exec_info":{"queue_remaining":n}}`; `GET /queue` -> `queue_running` / `queue_pending`, items
+  `[number, prompt_id, graph, {"client_id","user_id"}, [save node]]` with the submitted graph echoed.
+- `POST /prompt` `{"client_id":..,"prompt":{graph}[,"extra_data":{"user_id":..,...}]}` -> `{"prompt_id","number","node_errors":{}}`.
+  The graph needs a node with `class_type` `Magi2Sampler` (inputs = the job parameters) and one `SaveVideo` (`filename_prefix`).
+  Through this surface a prompt is accepted only if it can start now: 503 with `error.type` `busy` otherwise; 400 with
+  `error.type` `invalid_prompt` for a bad graph.
+- `GET /ws?clientId=..` - WebSocket text frames: one `status` on connect, one `progress` per sampler step
+  (`{"type":"progress","data":{"value","max","prompt_id","node"}}`, node = the sampler node), one `executing` with node null at the end.
+  Nothing is sent during text encoding or decoding. Progress goes only to the client id that queued the job.
+- `GET /history/<prompt_id>` -> `{}` or `{id: {"prompt","outputs":{"<save node>":{"videos":[{"filename","subfolder","type":"output"}]}},
+  "status":{"status_str":"success"|"error","completed","messages"}, "magi2": <native job object>}}`. A failed job has
+  `["execution_error",{"exception_message","node_type",..}]`, a cancelled one `["execution_interrupted",{..}]`. `GET /history` lists all.
+- `GET /view?filename=..&subfolder=..&type=output|input` - the file.
+- `POST /upload/image` (multipart: `image`, optional `subfolder`, `overwrite`) -> `{"name","subfolder","type":"input"}`.
+- `POST /interrupt` (`{"prompt_id":..}` or empty = the running job), `POST /queue` `{"delete":[ids]}` or `{"clear":true}`,
+  `POST /history` `{"delete":[ids]}` or `{"clear":true}` (entries only, files stay).
+- `POST /mobvision/cleanup` `{"job":"<32 hex>"}` with header `X-Mobvision-Token` (same token file as the ComfyUI node; 503 if the
+  file is missing): removes `output/mvh3/<job>_*`, `latents/mvh3/<job>_*`, `input/mvh3/<job>/` and the job's history entry.
+- `GET /gpu_temps[?all=1]` - same JSON as the ComfyUI `gpu_stats` node (all four cards). `GET /system_stats` - minimal.
+
+## Tests
+`scripts/server/test_comfy_flow.py` (upload, submit, progress frames, history, download, cleanup) and
+`scripts/server/test_native_api.py` (validation, fairness order, cancel queued / running) run against a live server.

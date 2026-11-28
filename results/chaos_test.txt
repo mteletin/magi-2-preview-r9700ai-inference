@@ -1,0 +1,5 @@
+final latent after 4 steps, relative difference (video / audio):
+  ours vs fork pipeline                0.936 / 0.369
+  ours: noise +1e-6 vs unperturbed     1.265 / 0.273
+  ours: noise +1e-4 vs unperturbed     1.363 / 0.392
+  ours +1e-6 vs fork                   0.731 / 0.310

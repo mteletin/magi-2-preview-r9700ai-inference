@@ -1,0 +1,5 @@
+block.layers.2.attention.linear_qkv        stored(rotated): kurt=  0.368 crest= 3.75 | original basis: kurt=  0.367 crest= 3.72
+block.layers.20.attention.linear_proj      stored(rotated): kurt=  0.083 crest= 3.86 | original basis: kurt=  0.139 crest= 3.92
+block.layers.20.mlp.shared_expert_fc1      stored(rotated): kurt=  0.479 crest= 3.75 | original basis: kurt=  0.494 crest= 3.75
+block.layers.20.mlp.moe_mlp.gate_proj      stored(rotated): kurt=  2.121 crest= 3.04 | original basis: kurt=  2.135 crest= 3.03
+block.layers.20.mlp.moe_mlp.down_proj      stored(rotated): kurt=  0.015 crest= 3.51 | original basis: kurt=  2.076 crest= 4.76

@@ -1,0 +1,7 @@
+ single 0->1: 26.5 GB/s
+ ring 0->1->2->3->0: 98.4 GB/s aggregate
+ bidirectional 0<->1: 42.2 GB/s aggregate
+ pairs 0<->1, 2<->3: 87.5 GB/s aggregate
+ cross 0<->2, 1<->3: 48.4 GB/s aggregate
+ all 12 directed pairs: 44.4 GB/s aggregate
+ host-staged ring step (D2H + H2D on all 4): 69.4 GB/s aggregate PCIe traffic
