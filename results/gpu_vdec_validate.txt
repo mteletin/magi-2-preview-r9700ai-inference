@@ -1,0 +1,18 @@
+decoder built in 2.9 s, 0.21 GB resident
+  c0.conv_in        vs bf16 run 5.987e-04  vs fp32 2.282e-03     c0.mid.res0       vs bf16 run 1.009e-03  vs fp32 2.728e-03
+  c0.mid.res1       vs bf16 run 1.479e-03  vs fp32 3.369e-03     c0.mid.res2       vs bf16 run 2.710e-03  vs fp32 5.494e-03
+  c0.mid            vs bf16 run 2.710e-03  vs fp32 5.494e-03     c0.up0.upsample   vs bf16 run 2.376e-03  vs fp32 3.270e-03
+  c0.up0.res0       vs bf16 run 2.434e-03  vs fp32 3.107e-03     c0.up0.res1       vs bf16 run 3.112e-03  vs fp32 3.735e-03
+  c0.up0.res2       vs bf16 run 4.451e-03  vs fp32 5.175e-03     c0.up0            vs bf16 run 4.451e-03  vs fp32 5.175e-03
+  c0.up1.conv_in    vs bf16 run 6.226e-03  vs fp32 7.017e-03     c0.up1.upsample   vs bf16 run 2.631e-03  vs fp32 2.763e-03
+  c0.up1.res0       vs bf16 run 3.802e-03  vs fp32 3.997e-03     c0.up1.res1       vs bf16 run 5.899e-03  vs fp32 6.162e-03
+  c0.up1            vs bf16 run 5.899e-03  vs fp32 6.162e-03     c0.up2.conv_in    vs bf16 run 6.391e-03  vs fp32 6.476e-03
+  c0.up2.upsample   vs bf16 run 2.880e-03  vs fp32 2.864e-03     c0.up2.res0       vs bf16 run 3.952e-03  vs fp32 4.040e-03
+  c0.up2.res1       vs bf16 run 6.592e-03  vs fp32 6.894e-03     c0.up2            vs bf16 run 6.592e-03  vs fp32 6.894e-03
+  c0.up3.conv_in    vs bf16 run 2.039e-03  vs fp32 2.529e-03     c0.up3.res0       vs bf16 run 1.916e-03  vs fp32 2.579e-03
+  c0.up3.res1       vs bf16 run 1.917e-03  vs fp32 2.834e-03     c0.up3            vs bf16 run 1.917e-03  vs fp32 2.834e-03
+  c0.conv_out       vs bf16 run 1.749e-03  vs fp32 1.867e-03     c1.conv_out       vs bf16 run 1.781e-03  vs fp32 1.929e-03
+  c2.conv_out       vs bf16 run 1.790e-03  vs fp32 1.972e-03   
+8-bit frames (61 x 192x128) vs the fork's production bf16 run: mean 0.0670 levels, max 4, 6.69% of values differ
+8-bit frames (61 x 192x128) vs the fork's fp32 run: mean 0.1716 levels, max 3, 17.15% of values differ
+worst stage: 8.379e-03 vs the bf16 run, 9.006e-03 vs fp32; device peak for a chunk 0.17 GB

@@ -29,6 +29,6 @@ if [ ${#IMGS[@]} -gt 0 ]; then $M/scripts/gpu/ref_encode.sh $NAME.refs $W $H "${
 T1=$(date +%s)
 $M/scripts/gpu/run_gpu.sh bash -c "ulimit -c 0; cd $M/engine/hip/rt && ./sample_gpu $D $M/runs/$NAME.cond.safetensors $NEGF $M/runs/$NAME.safetensors $W $H $SECS $STEPS $SEED 5 7 $GPUS $REFS" | grep -v "^step .*[1-9]/" 
 T2=$(date +%s)
-$M/scripts/gpu/decode_gpu.sh $NAME ${GPUS##*,} "${DECODE_ARGS[@]}" 2>&1 | grep -E "^audio:|^video:|^mp4|Error|error"
+if [ ${#DECODE_ARGS[@]} -eq 0 ]; then $M/scripts/gpu/decode_native.sh $NAME $GPUS; else $M/scripts/gpu/decode_gpu.sh $NAME ${GPUS##*,} "${DECODE_ARGS[@]}" 2>&1 | grep -E "^audio:|^video:|^mp4|Error|error"; fi
 T3=$(date +%s)
 echo "done: $M/runs/$NAME.mp4   (prepare $((T1-T0)) s, sample $((T2-T1)) s, decode $((T3-T2)) s)"

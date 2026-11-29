@@ -1,0 +1,28 @@
+4 card(s), decoder built in 3.4 s, 0.21 GB resident per card; latent 32x32x56
+decode 0: 125 frames 896x512 in 2.02 s
+decode 1: 125 frames 896x512 in 1.94 s
+with stage timers: 1.95 s
+stage (ms)               card 0   card 1   card 2   card 3
+conv -> 512+                225      250      246      442
+norm + activation            52       62       62      114
+conv -> 256                 242      285      286      528
+conv -> 128                 242      290      290      537
+conv -> 64                  102      124      124      229
+conv -> 12                    9       11       11       20
+unpatchify + 8-bit            0        0        0        1
+peak device GB             2.55     3.17     3.17     3.17
+125 frames RGB24 -> /root/magi2/runs/vdec/barista_540p.rgb
+4 card(s), decoder built in 2.8 s, 0.21 GB resident per card; latent 63x68x120
+decode 0: 249 frames 1920x1088 in 13.22 s
+decode 1: 249 frames 1920x1088 in 12.68 s
+with stage timers: 12.81 s
+stage (ms)               card 0   card 1   card 2   card 3
+conv -> 512+               1820     1854     1853     2637
+norm + activation           529      583      583      831
+conv -> 256                2275     2422     2431     3461
+conv -> 128                2354     2509     2513     3591
+conv -> 64                 1010     1087     1087     1555
+conv -> 12                   87       92       93      132
+unpatchify + 8-bit            3        3        3        5
+peak device GB            14.44    14.44    14.44    14.44
+249 frames RGB24 -> /root/magi2/runs/vdec/barista_1080p.rgb

@@ -261,4 +261,8 @@ Notes for when we get there (reasoning, nothing built):
 - Operator approved the push explicitly: https://gitlab.example.lan/mteletin/ai-tlt-magi2 (private, created by push); added to ai-tlt as a submodule (ai-tlt commit 73a7911: .gitmodules, pointer, README row and section, following that repository's convention).
 - The ai-tlt Claude answered the contract questions (docs/api-contract-mobvision.md, last section): hint default auto; a prompt that never mentions one of its images is rejected up front; POST /prompt queues instead of answering busy (magi2d 0.3, both in the live tests).
 - Operator: "go ahead with the native video decoder".
-
+## Native video decoder (2026-11-29; C069)
+- Built: CPU reference (mref/turbo_vae.hpp), GPU kernels (hip/vdec/vdec_k.hpp: direct bf16 convolution, norm + activation, unpatchify to 8-bit), decoder (hip/rt/vdec.hpp: chunks over the cards), tools vdec_validate / vdec_test, server stage (magi2d 0.4), command line scripts/gpu/decode_native.sh (now used by scripts/generate.sh).
+- Measured: as accurate as the fork's production path; 1080p 249 frames 12.7 s (fork 136-176 s), 540p 125 frames 1.9 s (fork 14-24 s); refining a finished full-size clip through the server 193 s instead of 351 s.
+- Open on this decoder: kernel tuning (62 TFLOPS per card now), fused norm, two cards sharing a chunk (the card with three chunks sets the 1080p time).
+- Next in the dependency order (docs/dependencies.md): audio decoder + resampler, image encoder, image files, MP4 writer; the H.264 / AAC question is with the operator.

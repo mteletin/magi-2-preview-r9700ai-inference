@@ -1,7 +1,8 @@
-# VAE side-process of the MAGI-2 daemon: the three convolutional stages that still run the fork's PyTorch code.
+# VAE side-process of the MAGI-2 daemon: the stages that still run the fork's PyTorch code (image encoder, audio decoder) and the MP4 writer.
 #   encode_refs: reference images -> normalised Wan 2.2 latents (fork nodes_magi2.reference_pixels + encode_reference)
-#   decode:      MAGI-2 latents -> audio (Stable Audio Open VAE) + video (MAGI-2 turbo decoder) -> MP4 (H.264 + AAC), optional WAV;
-#                "fps25": true for a refined clip (25 fps instead of 12.5)
+#   mux:         raw RGB24 frames decoded by the server's own GPU decoder + the audio latent -> audio (Stable Audio Open VAE) -> MP4
+#   decode:      (the earlier path, kept as a fallback) latents -> audio + video (the fork's turbo decoder) -> MP4 (H.264 + AAC),
+#                optional WAV. "fps25": true for a refined clip (25 fps instead of 12.5), in both ops
 # Started once by magi2d with one GPU visible; models load on first use and stay resident; cached VRAM is returned after every call
 # because the same card also holds the engine. Protocol: one JSON object per line on stdin, one JSON reply per line on the original
 # stdout; everything else this process prints goes to stderr.
@@ -39,28 +40,41 @@ def encode_refs(rq):
         out["ref_latent_%d" % k] = lat; shapes.append(list(lat.shape[-2:]))
     save_file(out, rq["out"]); return {"latents": shapes}
 
-def decode(rq):
-    lat = load_file(rq["latents"]); t0 = time.time(); sr = 44100
+SR = 44100
+def audio(rq, lat):
     with torch.no_grad(): wav = model("audio").decode(lat["audio"], latent_format="magi2")
-    w = wav[0].float().clamp(-1, 1).cpu().numpy(); t1 = time.time()
+    w = wav[0].float().clamp(-1, 1).cpu().numpy()
     if rq.get("wav"):
-        with wave.open(rq["wav"], "wb") as f: f.setnchannels(w.shape[1]); f.setsampwidth(2); f.setframerate(sr); f.writeframes((w * 32767).astype("<i2").tobytes())
-    with torch.inference_mode(): frames = model("turbo").decode(lat["video"], latent_format="magi2")   # inference mode: the tiled fallback updates its output in place
-    frames = frames.reshape(-1, *frames.shape[-3:]).float().clamp(0, 1).cpu().numpy(); t2 = time.time()
+        with wave.open(rq["wav"], "wb") as f: f.setnchannels(w.shape[1]); f.setsampwidth(2); f.setframerate(SR); f.writeframes((w * 32767).astype("<i2").tobytes())
+    return w
+
+def write_mp4(rq, frames, w):
+    # frames: uint8 [F, H, W, 3]. H.264 (libx264) + AAC in MP4; 12.5 fps, or 25 fps for a refined clip (twice the frames)
     tmp = rq["mp4"] + ".part"; c = av.open(tmp, "w", format="mp4"); vs = c.add_stream("libx264", rate=25); vs.width, vs.height = frames.shape[2] // 2 * 2, frames.shape[1] // 2 * 2; vs.pix_fmt = "yuv420p"
-    vs.time_base = Fraction(1, 25) if rq.get("fps25") else Fraction(2, 25); as_ = c.add_stream("aac", rate=sr)   # fps25: a refined clip has twice the frames; as_.layout = "stereo" if w.shape[1] == 2 else "mono"
-    for i, fr in enumerate(frames):
-        img = av.VideoFrame.from_ndarray((fr[: vs.height, : vs.width] * 255).astype(np.uint8), format="rgb24"); img.pts = i
+    vs.time_base = Fraction(1, 25) if rq.get("fps25") else Fraction(2, 25); as_ = c.add_stream("aac", rate=SR); as_.layout = "stereo" if w.shape[1] == 2 else "mono"
+    for i in range(frames.shape[0]):
+        img = av.VideoFrame.from_ndarray(np.ascontiguousarray(frames[i, : vs.height, : vs.width]), format="rgb24"); img.pts = i
         for p in vs.encode(img): c.mux(p)
     for p in vs.encode(): c.mux(p)
-    af = av.AudioFrame.from_ndarray(np.ascontiguousarray(w.T.astype(np.float32)), format="fltp", layout=as_.layout.name); af.sample_rate = sr; af.pts = 0
+    af = av.AudioFrame.from_ndarray(np.ascontiguousarray(w.T.astype(np.float32)), format="fltp", layout=as_.layout.name); af.sample_rate = SR; af.pts = 0
     for p in as_.encode(af): c.mux(p)
     for p in as_.encode(): c.mux(p)
     c.close(); os.replace(tmp, rq["mp4"])
-    return {"frames": int(frames.shape[0]), "width": int(vs.width), "height": int(vs.height), "audio_s": round(w.shape[0] / sr, 3), "audio_rms": float(np.sqrt((w ** 2).mean())), "audio_peak": float(np.abs(w).max()),
-            "audio_decode_s": round(t1 - t0, 2), "video_decode_s": round(t2 - t1, 2), "mux_s": round(time.time() - t2, 2)}
+    return {"frames": int(frames.shape[0]), "width": int(vs.width), "height": int(vs.height), "audio_s": round(w.shape[0] / SR, 3), "audio_rms": float(np.sqrt((w ** 2).mean())), "audio_peak": float(np.abs(w).max())}
 
-OPS = {"encode_refs": encode_refs, "decode": decode, "ping": lambda rq: {"device": str(comfy.model_management.get_torch_device())}}
+def decode(rq):
+    lat = load_file(rq["latents"]); t0 = time.time(); w = audio(rq, lat); t1 = time.time()
+    with torch.inference_mode(): frames = model("turbo").decode(lat["video"], latent_format="magi2")   # inference mode: the tiled fallback updates its output in place
+    frames = (frames.reshape(-1, *frames.shape[-3:]).float().clamp(0, 1).cpu().numpy() * 255).astype(np.uint8); t2 = time.time()
+    res = write_mp4(rq, frames, w); res.update({"audio_decode_s": round(t1 - t0, 2), "video_decode_s": round(t2 - t1, 2), "mux_s": round(time.time() - t2, 2)}); return res
+
+def mux(rq):
+    # frames come decoded from the server's own GPU decoder as a raw RGB24 file; only the audio is decoded here
+    lat = load_file(rq["latents"]); t0 = time.time(); w = audio(rq, lat); t1 = time.time()
+    frames = np.memmap(rq["rgb"], dtype=np.uint8, mode="r", shape=(int(rq["frames"]), int(rq["height"]), int(rq["width"]), 3))
+    res = write_mp4(rq, frames, w); del frames; res.update({"audio_decode_s": round(t1 - t0, 2), "mux_s": round(time.time() - t1, 2)}); return res
+
+OPS = {"encode_refs": encode_refs, "decode": decode, "mux": mux, "ping": lambda rq: {"device": str(comfy.model_management.get_torch_device())}}
 import comfy.model_management
 print("vae_worker: ready on %s" % comfy.model_management.get_torch_device(), file=sys.stderr, flush=True)
 for line in sys.stdin:

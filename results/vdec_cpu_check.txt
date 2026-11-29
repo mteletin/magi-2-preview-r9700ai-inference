@@ -1,0 +1,27 @@
+latent 16x8x12; decoder input from the model latent: 0 of 73728 values differ from the fork's
+  f.c0.conv_in           rel 5.090e-07     f.c0.mid.res0.conv1    rel 1.742e-06     f.c0.mid.res0          rel 1.297e-06
+  f.c0.mid.res1          rel 1.507e-06     f.c0.mid.res2          rel 2.862e-06     f.c0.mid               rel 2.862e-06
+  f.c0.up0.time_conv     rel 2.774e-06     f.c0.up0.upsample      rel 1.741e-06     f.c0.up0.res0          rel 1.595e-06
+  f.c0.up0.res1          rel 1.864e-06     f.c0.up0.res2          rel 2.774e-06     f.c0.up0               rel 2.774e-06
+  f.c0.up1.conv_in       rel 3.517e-06     f.c0.up1.time_conv     rel 2.945e-06     f.c0.up1.upsample      rel 1.289e-06
+  f.c0.up1.res0          rel 1.796e-06     f.c0.up1.res1          rel 2.892e-06     f.c0.up1               rel 2.892e-06
+  f.c0.up2.conv_in       rel 2.848e-06     f.c0.up2.upsample      rel 1.208e-06     f.c0.up2.res0          rel 1.688e-06
+  f.c0.up2.res1          rel 3.260e-06     f.c0.up2               rel 3.260e-06     f.c0.up3.conv_in       rel 6.326e-07
+  f.c0.up3.res0          rel 5.226e-07     f.c0.up3.res1          rel 4.808e-07     f.c0.up3               rel 4.808e-07
+  f.c0.conv_out          rel 7.927e-07     f.c1.conv_out          rel 8.194e-07     f.c2.conv_out          rel 8.322e-07
+
+fp32 mode: 61 frames 192x128, 16.0 s; worst stage rel 4.444e-06; frames vs the fork's fp32 run: rel 8.088e-07 (max abs 0.0000); vs fp32 truth: rel 8.088e-07; 8-bit: mean 0.0001 levels, max 1, 0.01% of values differ
+  g.c0.conv_in           rel 3.094e-05     g.c0.mid.res0.conv1    rel 2.376e-04     g.c0.mid.res0          rel 3.613e-04
+  g.c0.mid.res1          rel 8.160e-04     g.c0.mid.res2          rel 1.747e-03     g.c0.mid               rel 1.747e-03
+  g.c0.up0.time_conv     rel 2.344e-03     g.c0.up0.upsample      rel 1.987e-03     g.c0.up0.res0          rel 2.129e-03
+  g.c0.up0.res1          rel 2.784e-03     g.c0.up0.res2          rel 4.041e-03     g.c0.up0               rel 4.041e-03
+  g.c0.up1.conv_in       rel 5.715e-03     g.c0.up1.time_conv     rel 4.829e-03     g.c0.up1.upsample      rel 2.479e-03
+  g.c0.up1.res0          rel 3.585e-03     g.c0.up1.res1          rel 5.554e-03     g.c0.up1               rel 5.554e-03
+  g.c0.up2.conv_in       rel 6.075e-03     g.c0.up2.upsample      rel 2.766e-03     g.c0.up2.res0          rel 3.778e-03
+  g.c0.up2.res1          rel 6.221e-03     g.c0.up2               rel 6.221e-03     g.c0.up3.conv_in       rel 1.952e-03
+  g.c0.up3.res0          rel 1.846e-03     g.c0.up3.res1          rel 1.846e-03     g.c0.up3               rel 1.846e-03
+  g.c0.conv_out          rel 1.681e-03     g.c1.conv_out          rel 1.709e-03     g.c2.conv_out          rel 1.701e-03
+
+bf16 mode: 61 frames 192x128, 15.6 s; worst stage rel 7.571e-03; frames vs the fork's production bf16 run: rel 1.688e-03 (max abs 0.0215); vs fp32 truth: rel 1.898e-03; 8-bit: mean 0.0621 levels, max 3, 6.20% of values differ
+8-bit conversion rule against the fork's pixel output: 0 mismatches
+OK

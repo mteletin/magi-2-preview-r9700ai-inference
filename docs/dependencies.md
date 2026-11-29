@@ -1,4 +1,4 @@
-# Dependency map (first pass, 2026-11-29)
+# Dependency map (first pass, 2026-11-29; item 1 of the proposal done the same day)
 
 What the pipeline loads that we did not write, where, and what replacing it would take. Facts were read off the running system
 (`ldd`, package metadata inside the images, the code paths of `engine/server/vae_worker.py`); the "native plan" column is a
@@ -13,16 +13,16 @@ proposal with estimates, not something built. Policy and the head-to-head rule: 
 | MAGI-2 preview transformer, sampler (4 GPUs) | ours (HIP C++ kernels + host code) | HIP runtime and what it loads (section 3) |
 | refiner (4 GPUs) | ours | the same |
 | reference image -> latent | fork (Python) | Pillow (file decoding, Lanczos resize), PyTorch (Wan 2.2 encoder), NumPy, safetensors |
-| video latent -> frames | fork (Python): TurboVAEDecoder | PyTorch (convolutions through MIOpen) |
+| video latent -> frames | ours since magi2d 0.4 (HIP kernels, C069); the fork's decoder is only a fallback | the HIP stack |
 | audio latent -> waveform | fork (Python): Stable Audio Open decoder | PyTorch, SciPy (`signal.resample`, 51.2 kHz layout -> 44.1 kHz) |
 | frames + waveform -> MP4 | `vae_worker.py` | PyAV 18.1 -> FFmpeg libraries (libavcodec 62 with libx264 and its AAC encoder, libavformat) |
 
-Everything in the last four rows runs in one Python side-process. Its environment is the `magi2-oracle` image: Python 3.12,
+The reference-image, audio and MP4 rows run in one Python side-process. Its environment is the `magi2-oracle` image: Python 3.12,
 142 installed distributions, 5.9 GB of site-packages (torch 2.9.1+rocm7.2.4, numpy 2.4.6, scipy 1.17.1, pillow 12.2.0, av 18.1.0,
 safetensors 0.8.0, comfy-kitchen 0.2.42, the ComfyUI fork at b7e50fb mounted read-only).
 
-Cost of those rows per job, measured: reference image about 2 s; 540p decode + mux 20-24 s of a 16 min job; 1080p decode + mux
-136-176 s of a 351 s refinement (C068).
+Cost of those rows per job, measured: reference image about 2 s; audio decode 2.4 s; H.264 + AAC + MP4 3.3 s at 1080p. Before the
+native video decoder the decode stage was 20-24 s at 540p and 136-176 s at 1080p (C068); now 3.3 s and 18.6 s (C069).
 
 ## 2. What `magi2d` links (ldd, inside the image)
 
@@ -52,9 +52,9 @@ Estimates are reasoning from the shapes involved; each item would be validated a
 
 | # | replace | with | why this order | size of the work |
 |---|---|---|---|---|
-| 1 | turbo video decoder (PyTorch) | HIP kernels: direct 3x3x3 convolution on the bf16 matrix cores, norm + activation fused, the decoder's independent temporal chunks spread over the four cards | largest time left in the pipeline: 176 s of the 1080p gear, 24 s of every 540p job; about 2.5e14 multiply-adds at 1080p, i.e. seconds at our measured rates (C068) | large: a new kernel family (convolution), 428 MB of bf16 weights, 5 resolution levels |
+| 1 | turbo video decoder (PyTorch) | DONE (C069): direct convolution on the bf16 matrix cores, chunks spread over the four cards | 1080p: 12.7 s instead of 136-176 s; 540p: 1.9 s instead of 20-24 s; as accurate as the fork's production path | open: fused norm, register prefetch, two cards sharing a chunk |
 | 2 | audio decoder (PyTorch) + resampler (SciPy) | CPU or HIP: 1-D convolutions with Snake activations in fp32; FFT resampling as `scipy.signal.resample` does it | audio is the priority of this project: owning this stage end to end matters more than its 3 s | medium; needs our own FFT of non-power-of-two length |
-| 3 | Wan 2.2 image encoder (PyTorch) | the same convolution kernels as item 1, fp32, one frame | removes the last use of PyTorch (then no Python in a job) | medium once item 1 exists |
+| 3 | Wan 2.2 image encoder (PyTorch) | the convolution kernel of item 1 (it would need an fp32-accurate variant: the reference encodes in fp32), one frame | removes the last use of PyTorch (then no Python in a job) | medium once item 1 exists |
 | 4 | Pillow: image file decoding and Lanczos resize | own PNG and JPEG decoders + Pillow's resampling arithmetic | small inputs, but exact resize arithmetic matters for matching the reference | medium (two file formats; which others does the dispatcher send?) |
 | 5 | PyAV / FFmpeg: H.264, AAC, MP4 | own MP4 writer (small). For the codecs: see below | - | muxer small; encoders see below |
 | 6 | OpenMP runtime | own thread pool in the host code | removes `libomp` / `libgomp` | small |

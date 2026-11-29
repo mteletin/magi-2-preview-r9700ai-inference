@@ -1,0 +1,14 @@
+# 2026-11-29, magi2d 0.4 (native video decoder on the four GPUs; audio decode + MP4 writing in the Python side-process)
+# refine of the finished 896x512 news job from its latents (POST /api/v1/jobs/433aba1c-.../refine), 1920x1088, 249 frames:
+done {'text_s': 2.7, 'reference_s': 0.0, 'sample_s': 0.0, 'refine_s': 171.8, 'decode_s': 18.6, 'video_decode_s': 13.5}  total 193 s
+#   the same call with the PyTorch decoder (magi2d 0.2): refine_s 172.1, decode_s 176.3, total 351 s
+# 896x512 job with 2 sampler steps (decode timing at 540p, 125 frames):
+done {'text_s': 1.2, 'reference_s': 0.0, 'sample_s': 19.3, 'refine_s': 0.0, 'decode_s': 3.3, 'video_decode_s': 2.0}
+#   the same stage with the PyTorch decoder: 23.9 s (C066)
+# 256x144 jobs (scripts/server/test_refine.py, all pass): decode_s 4.6 (first call, models loading) / 2.7, video_decode_s 1.7 at 544x304 (249 frames)
+# idle device memory after these jobs: 9,988 / 9,991 / 9,991 / 13,647 MB (card 3 also holds the side-process's audio and image VAEs)
+# command line: scripts/gpu/decode_native.sh i2v_barista_1080p_refined 0,1,2,3 --fps25
+video: decode 0: 249 frames 1920x1088 in 13.25 s
+audio: 10.00s x 2 ch, peak 0.617, rms 0.0398  (2.4s)
+video: 249 frames 1920x1088 encoded (3.3s)
+# same-frame comparison of the two 1080p news MP4s (PyTorch tiled decode vs native decode, both through H.264): PSNR 41.3-42.2 dB, mean abs 0.84-1.05 levels

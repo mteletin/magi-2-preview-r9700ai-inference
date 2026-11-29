@@ -10,15 +10,16 @@
 //   * ComfyUI subset        exactly the calls the Mobvision dispatcher makes (docs/api-contract-mobvision.md): /prompt, /queue,
 //                           /ws progress, /history, /view, /upload/image, /interrupt, /mobvision/cleanup, /gpu_temps.
 //                           A prompt posted while another job runs is queued, as in ComfyUI.
-// Not native yet: the three VAE stages (image encoder, video and audio decoders) and the MP4 muxer run the fork's PyTorch
-// code in vae_worker.py, a child process started once and kept alive.
+// The video decoder is native too (hip/rt/vdec.hpp, chunks spread over the four GPUs). Not native yet: the image encoder, the audio
+// decoder and the MP4 writer (PyAV / FFmpeg), which run in vae_worker.py, a child process started once and kept alive.
 //
 // usage: magi2d --ckpt <diffusion_models dir> --te <qwen3.5 int8 .safetensors> --wan-vae <f> --turbo-vae <f> --audio-vae <f>
 //               [--refiner <refiner .safetensors>] [--port 8192] [--root /root/magi2/server] [--gpus 0,1,2,3] [--vae-gpu 3] [--tok <dir>] [--neg-file <txt>]
-//               [--token-file <path>] [--python <exe>] [--worker <vae_worker.py>]
+//               [--token-file <path>] [--python <exe>] [--worker <vae_worker.py>] [--video-decoder native|torch] [--shm /dev/shm]
 #include "../hip/rt/engine4.hpp"
 #include "../hip/rt/sampler.hpp"
 #include "../hip/rt/refine.hpp"
+#include "../hip/rt/vdec.hpp"
 #include "http.hpp"
 #include "mref/json.hpp"
 #include "mref/magi2_prompt.hpp"
@@ -56,9 +57,9 @@ static std::string num(double v, int dec = 3) { char b[64]; snprintf(b, sizeof b
 // ---------------------------------------------------------------------------------------------------- configuration
 struct Cfg { int port = 8192, devs[NR] = {0, 1, 2, 3}, vae_gpu = 3, max_queue = 64, max_per_user = 16, keep_history = 500; std::string gpus = "0,1,2,3";
   std::string root = "/root/magi2/server", ckpt, te, tok = "/root/magi2/engine/assets/qwen35_tokenizer", neg_file = "/root/magi2/oracle/negative_prompt.txt", token_file = "/root/comfy/custom_nodes/.mobvision_token",
-              python = "/opt/venv/bin/python3", worker = "/root/magi2/engine/server/vae_worker.py", wan_vae, turbo_vae, audio_vae, fork = "/src/fork", refiner; };
+              python = "/opt/venv/bin/python3", worker = "/root/magi2/engine/server/vae_worker.py", wan_vae, turbo_vae, audio_vae, fork = "/src/fork", refiner, video_decoder = "native", shm = "/dev/shm"; };
 static Cfg cfg;
-static const char* kVersion = "magi2d 0.3";
+static const char* kVersion = "magi2d 0.4";
 static const long kMaxClipRows = 57344, kMaxVideoRows = 70000;   // clip alone (896x512, 10 s) and clip + reference rows (a 896x512 reference has 1,792)
 static const long kMaxRefineRows = 514080;   // refined clip: 1920x1088 for 10 s (63 x 68 x 120 latent positions)
 
@@ -103,7 +104,7 @@ struct VaeWorker { pid_t pid = -1; int to = -1, from = -1; std::mutex m; std::st
 // ---------------------------------------------------------------------------------------------------- jobs and scheduling
 struct Job { std::string id, user, client, graph, meta = "{}", save_node = "16", sampler_node = "12";
   std::string prompt, negative, hint = "auto", prefix; bool has_negative = false; std::vector<std::string> images; uint64_t seed = 0; int steps = 100; long W = 896, H = 512; double seconds = 10; long number = 0;
-  bool refine = false; long RW = 0, RH = 0; int rsteps = rf::REFINE_STEPS; double rcfg = rf::REFINE_CFG; std::string source, src_latents; double s_refine = 0;   // source: the finished job whose saved latents are refined (no sampling)
+  bool refine = false; long RW = 0, RH = 0; int rsteps = rf::REFINE_STEPS; double rcfg = rf::REFINE_CFG; std::string source, src_latents; double s_refine = 0, s_vdec = 0;   // source: the finished job whose saved latents are refined (no sampling)
   enum St { Queued, Running, Done, Failed, Cancelled } st = Queued; std::atomic<int> step{0}; std::atomic<bool> cancel{false}; std::string stage = "queued", error, out_sub, out_file; std::vector<std::string> warn;
   double t_submit = 0, t_start = 0, t_end = 0, s_text = 0, s_ref = 0, s_sample = 0, s_decode = 0;
   int total_steps() const { return (source.empty() ? steps : 0) + (refine ? rsteps : 0); } };   // what "step" counts up to: sampler steps, then refiner steps
@@ -139,7 +140,7 @@ static std::string job_json(const Job& j, long position = -1) {
     ",\"steps\":" + std::to_string(j.steps) + ",\"width\":" + std::to_string(j.W) + ",\"height\":" + std::to_string(j.H) + ",\"seconds\":" + num(j.seconds, 2) + ",\"filename_prefix\":" + jstr(j.prefix) +
     ",\"refine\":" + (j.refine ? "true" : "false") + ",\"refine_width\":" + std::to_string(j.RW) + ",\"refine_height\":" + std::to_string(j.RH) + ",\"refine_steps\":" + std::to_string(j.rsteps) + ",\"refine_cfg\":" + num(j.rcfg, 2) + ",\"source_job\":" + (j.source.empty() ? "null" : jstr(j.source)) + "}" +
     ",\"meta\":" + j.meta + ",\"output\":" + (j.st == Job::Done ? output_json(j) : "null") + ",\"error\":" + (j.error.empty() ? "null" : jstr(j.error)) + ",\"warnings\":" + jarr(j.warn) +
-    ",\"timings\":{\"text_s\":" + num(j.s_text, 1) + ",\"reference_s\":" + num(j.s_ref, 1) + ",\"sample_s\":" + num(j.s_sample, 1) + ",\"refine_s\":" + num(j.s_refine, 1) + ",\"decode_s\":" + num(j.s_decode, 1) + "}" +
+    ",\"timings\":{\"text_s\":" + num(j.s_text, 1) + ",\"reference_s\":" + num(j.s_ref, 1) + ",\"sample_s\":" + num(j.s_sample, 1) + ",\"refine_s\":" + num(j.s_refine, 1) + ",\"decode_s\":" + num(j.s_decode, 1) + ",\"video_decode_s\":" + num(j.s_vdec, 1) + "}" +
     ",\"graph\":" + (j.graph.empty() ? "null" : j.graph) + ",\"save_node\":" + jstr(j.save_node) + "}"; return o; }
 static std::string history_entry(const Job& j) {
   std::string msgs = "[]", outs = "{}"; const bool ok = j.st == Job::Done;
@@ -161,7 +162,7 @@ static void load_history() { const std::string s = slurp(cfg.root + "/state/hist
       if (const Js* v = p->find("refine"); v && v->t == Js::Bool) b.refine = v->b; if (p->find("refine_width")) { b.RW = (long)pn("refine_width"); b.RH = (long)pn("refine_height"); b.rsteps = (int)pn("refine_steps"); b.rcfg = pn("refine_cfg"); } b.source = ps("source_job"); if (const Js* v = p->find("images")) for (auto& i : v->a) b.images.push_back(i.s);
       if (const Js* v = e.find("meta")) b.meta = mref::to_json(*v); if (const Js* v = e.find("graph"); v && v->t == Js::Obj) b.graph = mref::to_json(*v); if (const Js* v = e.find("warnings")) for (auto& w : v->a) b.warn.push_back(w.s);
       if (const Js* v = e.find("output"); v && v->t == Js::Obj) { b.out_file = v->find("filename")->s; b.out_sub = v->find("subfolder")->s; }
-      if (const Js* v = e.find("timings")) { b.s_text = v->find("text_s")->num; b.s_ref = v->find("reference_s")->num; b.s_sample = v->find("sample_s")->num; b.s_decode = v->find("decode_s")->num; if (const Js* r = v->find("refine_s")) b.s_refine = r->num; }
+      if (const Js* v = e.find("timings")) { b.s_text = v->find("text_s")->num; b.s_ref = v->find("reference_s")->num; b.s_sample = v->find("sample_s")->num; b.s_decode = v->find("decode_s")->num; if (const Js* r = v->find("refine_s")) b.s_refine = r->num; if (const Js* r = v->find("video_decode_s")) b.s_vdec = r->num; }
       if (b.id.empty()) continue; S.hist[b.id] = jp; S.order.push_back(b.id); }
     logf("history: %zu finished jobs restored", S.order.size()); } catch (const std::exception& ex) { logf("WARNING: history file unreadable (%s); starting empty", ex.what()); } }
 
@@ -216,6 +217,7 @@ static void check_prefix(const std::string& p) { if (!safe_rel(p)) throw Bad("\"
 
 // ---------------------------------------------------------------------------------------------------- the pipeline
 static std::unique_ptr<Engine4> E4; static std::unique_ptr<TextEnc> TE; static VaeWorker VAE; static VF g_neg; static long g_neg_T = 0;
+static std::unique_ptr<vdec::Decoder> VD;   // native video decoder (resident, 0.2 GB per card); null = the fork's decoder in the side-process
 static std::unique_ptr<mref::Checkpoint> g_rck;   // refiner checkpoint (mapped at start when configured; its weights go to the cards only while a job refines)
 
 template <class F> static void upd(F f) { std::lock_guard<std::mutex> l(S.m); f(); }   // job fields the API reads are written under the scheduler lock
@@ -254,16 +256,21 @@ static void run_job(Job& j) {
     o.meta = {{"job", j.id}, {"seed", std::to_string(j.seed)}, {"steps", std::to_string(j.steps)}, {"width", std::to_string(j.W)}, {"height", std::to_string(j.H)}, {"seconds", num(j.seconds, 2)}, {"engine", kVersion}}; if (!o.save(lat)) throw std::runtime_error("cannot write the latents file"); }
   // 5. refiner: the video latent at the refined size and twice the latent frames; the audio stays the preview's. The refiner's
   // weights are on the cards only for this stage (6.1 GB each), so the decoder has the memory afterwards.
-  std::string tmp_lat;
+  std::string tmp_lat; VF vlat(x.begin(), x.begin() + nvid); long vT = Tl, vH = Hh, vW = Ww;   // the video latent that gets decoded
   if (j.refine) { t0 = now_ms(); upd([&] { j.stage = "refine"; }); rf::RefineOut R;
     { rf::Refiner RFN(*g_rck, std::vector<int>(cfg.devs, cfg.devs + NR)); RFN.build(); if (j.cancel) return;
-      R = rf::refine(RFN, VF(x.begin(), x.begin() + nvid), Tl, Hh, Ww, j.RW, j.RH, cond.data(), Tc, neg.data(), Tn, j.rsteps, (float)j.rcfg, j.seed + 1, [&](int i, int, double) { progress(base_steps + i + 1); return !j.cancel.load(); }); }
-    upd([&] { j.s_refine = (now_ms() - t0) / 1000; }); if (R.latent.empty() || j.cancel) return;
-    tmp_lat = cfg.root + "/work/" + j.id + ".refined.safetensors"; mref::StOut o; o.add("video", {1, 48, R.T, R.H, R.W}, R.latent); o.add("audio", {1, 64, La}, VF(x.begin() + nvid, x.end())); if (!o.save(tmp_lat)) throw std::runtime_error("cannot write the refined latents"); lat = tmp_lat; }
-  // 6. latents -> MP4
-  t0 = now_ms(); upd([&] { j.stage = "decode"; });
-  try { VAE.call("{\"op\":\"decode\",\"latents\":" + jstr(lat) + ",\"mp4\":" + jstr(odir + "/" + file) + (j.refine ? ",\"fps25\":true" : "") + "}", 1800); } catch (...) { if (!tmp_lat.empty()) unlink(tmp_lat.c_str()); throw; }
-  if (!tmp_lat.empty()) unlink(tmp_lat.c_str()); upd([&] { j.s_decode = (now_ms() - t0) / 1000; });
+      R = rf::refine(RFN, vlat, Tl, Hh, Ww, j.RW, j.RH, cond.data(), Tc, neg.data(), Tn, j.rsteps, (float)j.rcfg, j.seed + 1, [&](int i, int, double) { progress(base_steps + i + 1); return !j.cancel.load(); }); }
+    upd([&] { j.s_refine = (now_ms() - t0) / 1000; }); if (R.latent.empty() || j.cancel) return; vlat = std::move(R.latent); vT = R.T; vH = R.H; vW = R.W;
+    if (!VD) { tmp_lat = cfg.root + "/work/" + j.id + ".refined.safetensors"; mref::StOut o; o.add("video", {1, 48, vT, vH, vW}, vlat); o.add("audio", {1, 64, La}, VF(x.begin() + nvid, x.end())); if (!o.save(tmp_lat)) throw std::runtime_error("cannot write the refined latents"); lat = tmp_lat; } }
+  // 6. latents -> frames (our decoder on the four GPUs) -> MP4 with the audio (side-process: audio decoder + muxer)
+  t0 = now_ms(); upd([&] { j.stage = "decode"; }); const std::string mp4 = jstr(odir + "/" + file) + (j.refine ? ",\"fps25\":true" : "");
+  if (VD) { const std::string raw = cfg.shm + "/magi2d_" + j.id + ".rgb"; long nf = 0;
+    { std::vector<unsigned char> rgb; nf = VD->decode(vlat.data(), vT, vH, vW, rgb); upd([&] { j.s_vdec = (now_ms() - t0) / 1000; }); FILE* f = fopen(raw.c_str(), "wb"); if (!f || fwrite(rgb.data(), 1, rgb.size(), f) != rgb.size()) { if (f) fclose(f); unlink(raw.c_str()); throw std::runtime_error("cannot write the decoded frames to " + raw); } fclose(f); }
+    try { VAE.call("{\"op\":\"mux\",\"rgb\":" + jstr(raw) + ",\"frames\":" + std::to_string(nf) + ",\"width\":" + std::to_string(vW * 16) + ",\"height\":" + std::to_string(vH * 16) + ",\"latents\":" + jstr(lat) + ",\"mp4\":" + mp4 + "}", 900); } catch (...) { unlink(raw.c_str()); throw; }
+    unlink(raw.c_str()); }
+  else { try { VAE.call("{\"op\":\"decode\",\"latents\":" + jstr(lat) + ",\"mp4\":" + mp4 + "}", 1800); } catch (...) { if (!tmp_lat.empty()) unlink(tmp_lat.c_str()); throw; }
+    if (!tmp_lat.empty()) unlink(tmp_lat.c_str()); }
+  upd([&] { j.s_decode = (now_ms() - t0) / 1000; });
 }
 static void worker_loop() {
   while (true) { JobP jp; { std::unique_lock<std::mutex> l(S.m); S.cv.wait(l, [] { return S.stopping || !S.queued.empty(); }); if (S.stopping) return; jp = Sched::pick(S.queued, S.served, S.serve_seq); if (!jp) continue; if (S.served.size() > 10000) S.served.clear(); S.running = jp; jp->st = Job::Running; jp->t_start = wall(); }
@@ -272,7 +279,7 @@ static void worker_loop() {
     { std::lock_guard<std::mutex> l(S.m); j.error = err; j.st = end; j.t_end = wall(); if (end == Job::Done) j.stage = "done"; S.running = nullptr; S.hist[j.id] = jp; S.order.push_back(j.id);
       while ((int)S.order.size() > cfg.keep_history) { S.hist.erase(S.order.front()); S.order.pop_front(); } persist_history(); }
     hub.send(j.client, "{\"type\":\"executing\",\"data\":{\"node\":null,\"prompt_id\":" + jstr(j.id) + "}}");
-    logf("job %s %s%s%s: text %.1f s, reference %.1f s, sampling %.1f s, refiner %.1f s, decode %.1f s", j.id.c_str(), st_name(end), j.error.empty() ? "" : ": ", j.error.c_str(), j.s_text, j.s_ref, j.s_sample, j.s_refine, j.s_decode); } }
+    logf("job %s %s%s%s: text %.1f s, reference %.1f s, sampling %.1f s, refiner %.1f s, decode %.1f s (video on the GPUs %.1f s)", j.id.c_str(), st_name(end), j.error.empty() ? "" : ": ", j.error.c_str(), j.s_text, j.s_ref, j.s_sample, j.s_refine, j.s_decode, j.s_vdec); } }
 
 // ---------------------------------------------------------------------------------------------------- GPU telemetry (same JSON as /root/comfy/custom_nodes/gpu_stats)
 static std::string rd(const std::string& p) { return trim(slurp(p)); }
@@ -405,7 +412,7 @@ static void on_signal(int) { static const char m[] = "magi2d: signal received, s
 int main(int argc, char** argv) {
   for (int i = 1; i + 1 < argc; i += 2) { const std::string k = argv[i], v = argv[i + 1];
     if (k == "--port") cfg.port = atoi(v.c_str()); else if (k == "--root") cfg.root = v; else if (k == "--ckpt") cfg.ckpt = v; else if (k == "--te") cfg.te = v; else if (k == "--tok") cfg.tok = v; else if (k == "--neg-file") cfg.neg_file = v; else if (k == "--token-file") cfg.token_file = v;
-    else if (k == "--python") cfg.python = v; else if (k == "--worker") cfg.worker = v; else if (k == "--wan-vae") cfg.wan_vae = v; else if (k == "--turbo-vae") cfg.turbo_vae = v; else if (k == "--audio-vae") cfg.audio_vae = v; else if (k == "--fork") cfg.fork = v; else if (k == "--refiner") cfg.refiner = v; else if (k == "--vae-gpu") cfg.vae_gpu = atoi(v.c_str());
+    else if (k == "--python") cfg.python = v; else if (k == "--worker") cfg.worker = v; else if (k == "--wan-vae") cfg.wan_vae = v; else if (k == "--turbo-vae") cfg.turbo_vae = v; else if (k == "--audio-vae") cfg.audio_vae = v; else if (k == "--fork") cfg.fork = v; else if (k == "--refiner") cfg.refiner = v; else if (k == "--video-decoder") cfg.video_decoder = v; else if (k == "--shm") cfg.shm = v; else if (k == "--vae-gpu") cfg.vae_gpu = atoi(v.c_str());
     else if (k == "--gpus") { cfg.gpus = v; const char* q = v.c_str(); for (int r = 0; r < NR; ++r) { cfg.devs[r] = atoi(q); q = strchr(q, ',') ? strchr(q, ',') + 1 : q; } } else { fprintf(stderr, "unknown option %s\n", k.c_str()); return 2; } }
   if (cfg.ckpt.empty() || cfg.te.empty() || cfg.wan_vae.empty() || cfg.turbo_vae.empty() || cfg.audio_vae.empty()) { fprintf(stderr, "usage: magi2d --ckpt <dir> --te <file> --wan-vae <file> --turbo-vae <file> --audio-vae <file> [--port 8192] [--root dir] [--gpus 0,1,2,3] [--vae-gpu 3]\n"); return 2; }
   for (const char* d : {"input", "output", "latents", "work", "state"}) mkdirs(cfg.root + "/" + d);
@@ -424,6 +431,8 @@ int main(int argc, char** argv) {
       if (!have) { t0 = now_ms(); TextOut n = TE->encode(neg_text, 0, "never"); g_neg = n.feats; g_neg_T = n.T; mref::StOut o; o.add("cond", {1, n.T, mref::Qwen35::kHidden}, g_neg); o.meta["sha"] = srv::b64(srv::sha1(neg_text)); o.save(cache); logf("default negative prompt encoded: %ld tokens (%.1f s), cached", n.T, (now_ms() - t0) / 1000); }
       else logf("default negative prompt: %ld tokens (from cache)", g_neg_T);
       t0 = now_ms(); mref::Checkpoint* ck = new mref::Checkpoint(cfg.ckpt, "magi2_preview_int8_convrot.safetensors.index.json"); E4.reset(new Engine4(*ck, cfg.devs)); logf("engine ready on 4 GPUs: %.2f GB of weights resident per card (%.1f s)", E4->res[0]->resident_bytes / 1e9, (now_ms() - t0) / 1000);
+      if (cfg.video_decoder == "native") { t0 = now_ms(); mref::Checkpoint tck{cfg.turbo_vae}; VD.reset(new vdec::Decoder(std::vector<int>(cfg.devs, cfg.devs + NR))); VD->build(tck); logf("native video decoder ready on 4 GPUs: %.2f GB resident per card (%.1f s)", VD->cards[0]->resident / 1e9, (now_ms() - t0) / 1000); }
+      else logf("video decoder: the fork's PyTorch decoder in the side-process");
       if (!cfg.refiner.empty()) { g_rck.reset(new mref::Checkpoint(cfg.refiner)); logf("refiner checkpoint mapped (its weights are loaded per refining job)"); } else logf("no refiner configured: jobs cannot ask for \"refine\"");
       Js p = VAE.call("{\"op\":\"ping\"}", 600); logf("VAE worker ready on %s", p.find("device") ? p.find("device")->s.c_str() : "?");
       g_ready = 1; worker = std::thread(worker_loop); logf("ready: accepting jobs on port %d", cfg.port);

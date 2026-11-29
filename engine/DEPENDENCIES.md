@@ -22,7 +22,7 @@ Principle: we prefer native code we write and statically link, but only on evide
 | Multi-GPU comms | RCCL | own P2P/host-staged copies via HIP | none yet (topology C010) | to benchmark |
 | Matrix-core intrinsics | rocWMMA | direct __builtin_amdgcn_wmma_* in one header | compile-only C013 | native |
 | Refiner (window attention, linears) | fork refiner.py through PyTorch | own: hip/refiner/refiner_k.hpp + the shared GEMM / rotq8 kernels | C067: fork 275-278 s per forward at 128,520 tokens on one card vs ours 14.1 s (19.6x), same memory; ours 0.8 % from fp32, 15.8-16.4 s per forward at 1080p on four cards | native |
-| Video decoder (turbo VAE) | fork TurboVAEDecoder through PyTorch / MIOpen | not written | C068: 136-176 s and 20 GB at 1080p, tiled | to replace first |
+| Video decoder (turbo VAE) | fork TurboVAEDecoder through PyTorch / MIOpen | own: hip/vdec/vdec_k.hpp + hip/rt/vdec.hpp (direct bf16 convolution, chunks over four cards) | C068 / C069: fork 136-176 s and 20 GB at 1080p (tiled), 14-24 s at 540p; ours 12.7 s / 14.4 GB and 1.9 s; 59.3 dB against the fork's frames, same distance from fp32 as the fork's own bf16 run | native; the fork's decoder kept as fallback and oracle |
 | Audio decoder, image encoder, image files, MP4 / H.264 / AAC | PyTorch, SciPy, Pillow, PyAV / FFmpeg | not written | docs/dependencies.md | open (order proposed there) |
 
 Full run-time map and the proposed order of replacement: docs/dependencies.md.

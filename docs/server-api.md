@@ -51,8 +51,8 @@ denoises it in 5 guided steps with the same prompt. It changes the picture only:
 - Later, for a clip you have already seen: `POST /api/v1/jobs/<id>/refine` (below) starts from the saved latents of that job.
 - Default size: long side x 15/7, short side x 17/8, rounded to 16 (896x512 -> 1920x1088, the model's 1080p tier). Limit 514,080
   video tokens = 1920x1088 for 10 s.
-- Time at full size on this box: about 170 s for the refiner plus about 175 s to decode 249 frames at 1080p (a 540p decode is 24 s),
-  so a job with `refine` takes about 21.5 min instead of 16, and refining a finished job about 6 min.
+- Time at full size on this box: about 172 s for the refiner plus about 19 s to decode and encode 249 frames at 1080p (a 540p decode
+  stage is 3.3 s), so a job with `refine` takes about 19 min instead of 16, and refining a finished job 3.2 min.
 - The refiner's weights (6.1 GB per card) are on the cards only while a job refines.
 
 ## Native API
@@ -67,7 +67,8 @@ denoises it in 5 guided steps with the same prompt. It changes the picture only:
 - `GET /api/v1/jobs[?user_id=..&state=queued|running|done|failed|cancelled&limit=100]` - running job, queue in the order it will
   run, then finished jobs (newest first).
 - `GET /api/v1/jobs/<id>` - one job: `state`, `stage` (text, reference, sample, refine, decode), `step`/`steps`, `position`, timestamps,
-  `params`, `meta`, `output` (`filename`, `subfolder`, `type`), `error`, `warnings`, `timings`.
+  `params`, `meta`, `output` (`filename`, `subfolder`, `type`), `error`, `warnings`, `timings` (`text_s`, `reference_s`, `sample_s`,
+  `refine_s`, `decode_s`, and `video_decode_s` = the part of the decode stage spent in the video decoder).
 - `GET /api/v1/jobs/<id>/video` - the MP4 (409 until the job is done).
 - `DELETE /api/v1/jobs/<id>` - cancel: a queued job leaves the queue, a running job stops at its next sampler step.
 - `GET /api/v1/status` - version, engine state, running job, queue length, limits, GPU telemetry.
