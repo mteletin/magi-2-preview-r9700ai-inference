@@ -1,0 +1,13 @@
+upload 200 {"name":"ref_barista_frame70.png","subfolder":"mvh3/21938a90d12b4d2ea29642cd39d19ee6","type":"input"}
+queue before 200 {"queue_running":[],"queue_pending":[]}
+POST /prompt 200 {"prompt_id":"7d7dd5cf-9d83-4519-8e6c-156b6afefa0f","number":21,"node_errors":{}}
+second POST while busy -> 200 {"prompt_id":"2e1abb09-b104-4b14-94ce-ee1f44db07b5","number":22,"node_errors":{}}
+queue running: 1 pending: 1 | echoed prefix: mvh3/21938a90d12b4d2ea29642cd39d19ee6 | client id in item: True
+delete queued prompt -> 200 | pending now: 0
+unaddressed second image -> 400 | node_errors for: ['12'] | Prompt outputs failed validation: image 2 is not addressed: the prompt has no "<Figure 2>" (2 images were give
+history status: {'status_str': 'success', 'completed': True, 'messages': []} outputs: {'16': {'videos': [{'filename': '21938a90d12b4d2ea29642cd39d19ee6_00001_.mp4', 'subfolder': 'mvh3', 'type': 'output'}]}}
+ws frames: 6 progress: 4 first/last: {'value': 1, 'max': 4, 'prompt_id': '7d7dd5cf-9d83-4519-8e6c-156b6afefa0f', 'node': '12'} {'value': 4, 'max': 4, 'prompt_id': '7d7dd5cf-9d83-4519-8e6c-156b6afefa0f', 'node': '12'} | wall 33.1 s
+timings: {'text_s': 2.3, 'reference_s': 2.0, 'sample_s': 24.3, 'refine_s': 0.0, 'decode_s': 3.6} warnings: []
+view 200 258163 bytes -> /tmp/magi2_test.mp4
+cleanup 200 {"job":"21938a90d12b4d2ea29642cd39d19ee6","removed":["output/mvh3/21938a90d12b4d2ea29642cd39d19ee6_00001_.mp4","latents/mvh3/21938a90d12b4d2ea29642cd39d19ee6_00001_.safetensors","input/mvh3/21938a90d12b4d2ea29642cd39d19ee6/"]}
+history after cleanup: {}

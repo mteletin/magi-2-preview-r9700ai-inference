@@ -44,8 +44,14 @@ if images: inputs["images"] = images
 graph = {"12": {"class_type": "Magi2Sampler", "inputs": inputs}, "16": {"class_type": "SaveVideo", "inputs": {"filename_prefix": "mvh3/" + job, "format": "mp4", "codec": "h264"}}}
 st, r = call("GET", "/queue"); print("queue before", st, r.decode()[:80])
 t0 = time.time(); st, r = call("POST", "/prompt", json.dumps({"client_id": client, "prompt": graph}).encode(), {"Content-Type": "application/json"}); print("POST /prompt", st, r.decode()); pid = json.loads(r)["prompt_id"]
-st, r2 = call("POST", "/prompt", json.dumps({"client_id": client, "prompt": graph}).encode()); print("second POST while busy ->", st, r2.decode()[:120])
-st, r = call("GET", "/queue"); q = json.loads(r); print("queue running:", len(q["queue_running"]), "pending:", len(q["queue_pending"]), "| echoed prefix:", q["queue_running"][0][2]["16"]["inputs"]["filename_prefix"] if q["queue_running"] else None)
+# a second prompt while the first runs is queued (as in ComfyUI), shows in queue_pending and can be deleted before it starts
+st, r2 = call("POST", "/prompt", json.dumps({"client_id": client, "prompt": graph}).encode()); print("second POST while busy ->", st, r2.decode()[:120]); pid2 = json.loads(r2).get("prompt_id")
+st, r = call("GET", "/queue"); q = json.loads(r); print("queue running:", len(q["queue_running"]), "pending:", len(q["queue_pending"]), "| echoed prefix:", q["queue_running"][0][2]["16"]["inputs"]["filename_prefix"] if q["queue_running"] else None, "| client id in item:", q["queue_running"][0][3].get("client_id") == client if q["queue_running"] else None)
+st, r = call("POST", "/queue", json.dumps({"delete": [pid2]}).encode()); st2, r = call("GET", "/queue"); print("delete queued prompt ->", st, "| pending now:", len(json.loads(r)["queue_pending"]))
+# two images but the prompt never mentions <Figure 2>: rejected with node_errors, nothing runs
+if images:
+    bad = json.loads(json.dumps(graph)); bad["12"]["inputs"]["images"] = images + images; st, r = call("POST", "/prompt", json.dumps({"client_id": client, "prompt": bad}).encode()); e = json.loads(r)
+    print("unaddressed second image ->", st, "| node_errors for:", list(e.get("node_errors", {}).keys()), "|", e.get("error", {}).get("message", "")[:110])
 while True:
     st, r = call("GET", "/history/" + pid); h = json.loads(r)
     if pid in h: break

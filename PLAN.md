@@ -257,3 +257,8 @@ Notes for when we get there (reasoning, nothing built):
 - Dependency map written (docs/dependencies.md): a job executes our binary, the HIP stack, and a Python side-process (PyTorch, Pillow, SciPy, PyAV/FFmpeg) for the image encoder, both decoders and the muxer.
 - Next, proposed order: (1) native turbo video decoder on the four cards, (2) native audio decoder + resampler, (3) native image encoder, (4) image file decoding and resize, (5) own MP4 writer and a decision on the H.264 / AAC encoders, (6) own thread pool, static linking, no Python image. Also open: MAGI profile in gpu-profiles, push of the repository, hint default with the ai-tlt side, a full-size "sample + refine" job in one go (stages tested separately at full size, together at 256x144), 4-bit study (deferred).
 
+## 2026-11-29 (later): repository pushed, contract settled, native video decoder started
+- Operator approved the push explicitly: https://gitlab.example.lan/mteletin/ai-tlt-magi2 (private, created by push); added to ai-tlt as a submodule (ai-tlt commit 73a7911: .gitmodules, pointer, README row and section, following that repository's convention).
+- The ai-tlt Claude answered the contract questions (docs/api-contract-mobvision.md, last section): hint default auto; a prompt that never mentions one of its images is rejected up front; POST /prompt queues instead of answering busy (magi2d 0.3, both in the live tests).
+- Operator: "go ahead with the native video decoder".
+

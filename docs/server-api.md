@@ -33,7 +33,9 @@ refiner; H.264 + AAC stereo 44.1 kHz.
 
 ### Reference images
 Each image conditions the clip through extra rows plus one text vector pooled over its `<Figure N>` token in the prompt.
-An image whose `<Figure N>` does not appear in the prompt conditions nothing; the job then carries a warning.
+An image whose `<Figure N>` does not appear in the prompt would condition nothing, so such a job is rejected when it is submitted
+(400; on the ComfyUI surface with the sampler node in `node_errors`). `<Figure 1>` is covered by the hint sentence unless the
+request sets `reference_hint` to `never`.
 `reference_hint`:
 - `always`: append SandAI's sentence "The first frame refers to <Figure 1>" whenever the job has images (their pipeline's behaviour);
 - `auto` (default): append it for a single image when the prompt does not mention `<Figure`; also append it when the prompt never
@@ -80,8 +82,10 @@ newcomer does not wait behind another user's backlog. Example: A1 running, then 
   `[number, prompt_id, graph, {"client_id","user_id"}, [save node]]` with the submitted graph echoed.
 - `POST /prompt` `{"client_id":..,"prompt":{graph}[,"extra_data":{"user_id":..,...}]}` -> `{"prompt_id","number","node_errors":{}}`.
   The graph needs a node with `class_type` `Magi2Sampler` (inputs = the job parameters, including the `refine` ones) and one `SaveVideo` (`filename_prefix`).
-  Through this surface a prompt is accepted only if it can start now: 503 with `error.type` `busy` otherwise; 400 with
-  `error.type` `invalid_prompt` for a bad graph.
+  A prompt posted while another job runs is queued, as in ComfyUI (it shows in `queue_pending` and `POST /queue {"delete":[id]}`
+  removes it before it starts). 400 with `error.type` `invalid_prompt` for a bad graph; 400 with `error.type`
+  `prompt_outputs_failed_validation` and the sampler node in `node_errors` for a bad input of that node (size, steps, an image that
+  the prompt never mentions, ...); 503 `queue_full` only at the queue limits (64 jobs, 16 per client).
 - `GET /ws?clientId=..` - WebSocket text frames: one `status` on connect, one `progress` per sampler step
   (`{"type":"progress","data":{"value","max","prompt_id","node"}}`, node = the sampler node; with `refine`, max = sampler steps +
   refiner steps and the refiner's steps are slower, about 34 s each), one `executing` with node null at the end.

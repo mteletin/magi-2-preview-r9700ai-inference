@@ -9,7 +9,7 @@
 //                           interleaved, one job per user per round), job listing, cancel, status.
 //   * ComfyUI subset        exactly the calls the Mobvision dispatcher makes (docs/api-contract-mobvision.md): /prompt, /queue,
 //                           /ws progress, /history, /view, /upload/image, /interrupt, /mobvision/cleanup, /gpu_temps.
-//                           Through this surface a prompt is only accepted when it can start immediately.
+//                           A prompt posted while another job runs is queued, as in ComfyUI.
 // Not native yet: the three VAE stages (image encoder, video and audio decoders) and the MP4 muxer run the fork's PyTorch
 // code in vae_worker.py, a child process started once and kept alive.
 //
@@ -58,7 +58,7 @@ struct Cfg { int port = 8192, devs[NR] = {0, 1, 2, 3}, vae_gpu = 3, max_queue = 
   std::string root = "/root/magi2/server", ckpt, te, tok = "/root/magi2/engine/assets/qwen35_tokenizer", neg_file = "/root/magi2/oracle/negative_prompt.txt", token_file = "/root/comfy/custom_nodes/.mobvision_token",
               python = "/opt/venv/bin/python3", worker = "/root/magi2/engine/server/vae_worker.py", wan_vae, turbo_vae, audio_vae, fork = "/src/fork", refiner; };
 static Cfg cfg;
-static const char* kVersion = "magi2d 0.2";
+static const char* kVersion = "magi2d 0.3";
 static const long kMaxClipRows = 57344, kMaxVideoRows = 70000;   // clip alone (896x512, 10 s) and clip + reference rows (a 896x512 reference has 1,792)
 static const long kMaxRefineRows = 514080;   // refined clip: 1920x1088 for 10 s (63 x 68 x 120 latent positions)
 
@@ -206,6 +206,10 @@ static void fill_params(Job& j, const Js& in) {
   if (!(j.seconds >= 0.32 && j.seconds <= 10.0)) throw Bad("\"seconds\" must be between 0.32 and 10 (the model is trained on 10 s clips)");
   if (j.prompt.size() > 100000 || j.negative.size() > 100000) throw Bad("the prompt is too long");
   if (j.images.size() > 8) throw Bad("at most 8 reference images");
+  // every image must be addressed by its "<Figure k>" in the prompt, or it conditions nothing and the render is wasted. Figure 1 is
+  // covered by the hint sentence unless the request turned the hint off.
+  for (size_t k = 1; k <= j.images.size(); ++k) { const std::string tok = "<Figure " + std::to_string(k) + ">"; if (j.prompt.find(tok) == std::string::npos && !(k == 1 && j.hint != "never"))
+      throw Bad("image " + std::to_string(k) + " is not addressed: the prompt has no \"" + tok + "\" (" + std::to_string(j.images.size()) + " images were given; write " + tok + " where the prompt refers to that image)"); }
   const long Tl = (std::lround(j.seconds * 25.0) - 1) / 8 + 1, rows = Tl * (j.H / 16) * (j.W / 16);
   if (rows > kMaxClipRows) throw Bad("too large for this worker: " + std::to_string(rows) + " video tokens, the limit is " + std::to_string(kMaxClipRows) + " (896x512 for 10 s)"); }
 static void check_prefix(const std::string& p) { if (!safe_rel(p)) throw Bad("\"filename_prefix\" must be a plain relative path"); for (unsigned char c : p) if (!(isalnum(c) || c == '_' || c == '-' || c == '/' || c == '.')) throw Bad("\"filename_prefix\" may only contain letters, digits, _ - . and /"); }
@@ -296,6 +300,10 @@ static std::string gpus_json() { std::string o; for (auto& n : list_dir("/sys/cl
 // ---------------------------------------------------------------------------------------------------- HTTP
 static bool not_ready(srv::Response& rs) { if (g_ready == 1) return false; rs.json(503, "{\"error\":{\"type\":\"not_ready\",\"message\":" + jstr(g_ready_msg) + "}}"); return true; }
 static void comfy_error(srv::Response& rs, int status, const char* type, const std::string& msg) { rs.json(status, "{\"error\":{\"type\":" + jstr(type) + ",\"message\":" + jstr(msg) + ",\"details\":\"\",\"extra_info\":{}},\"node_errors\":{}}"); }
+// a bad input of the sampler node, in the shape ComfyUI gives validation errors (HTTP 400, the node listed in node_errors)
+static void comfy_node_error(srv::Response& rs, const std::string& node, const std::string& save_node, const std::string& msg) {
+  rs.json(400, "{\"error\":{\"type\":\"prompt_outputs_failed_validation\",\"message\":" + jstr("Prompt outputs failed validation: " + msg) + ",\"details\":\"\",\"extra_info\":{}},\"node_errors\":{" + jstr(node) +
+    ":{\"errors\":[{\"type\":\"value_not_valid\",\"message\":" + jstr(msg) + ",\"details\":\"\",\"extra_info\":{}}],\"dependent_outputs\":[" + jstr(save_node) + "],\"class_type\":\"Magi2Sampler\"}}}"); }
 // queue a validated job; exclusive = the ComfyUI surface, which only takes a prompt that can start now
 static bool submit(JobP j, bool exclusive, std::string& why, long& position) { std::lock_guard<std::mutex> l(S.m);
   if (exclusive && (S.running || !S.queued.empty())) { why = "busy"; return false; }
@@ -318,9 +326,11 @@ static void routes(srv::Server& sv) {
       const Js* samp = nullptr; const Js* save = nullptr;
       for (auto& kv : g->o) { const Js* ct = kv.second.find("class_type"); if (!ct || ct->t != Js::Str) continue; if (ct->s == "Magi2Sampler" && !samp) { samp = &kv.second; j->sampler_node = kv.first; } if (ct->s == "SaveVideo" && !save) { save = &kv.second; j->save_node = kv.first; } }
       if (!samp) throw Bad("the graph has no node of class_type \"Magi2Sampler\""); if (!save) throw Bad("the graph has no node of class_type \"SaveVideo\"");
-      fill_params(*j, *need(*samp, "inputs", Js::Obj, "an object")); j->prefix = need(*need(*save, "inputs", Js::Obj, "an object"), "filename_prefix", Js::Str, "a string")->s; check_prefix(j->prefix); j->graph = mref::to_json(*g);
+      j->prefix = need(*need(*save, "inputs", Js::Obj, "an object"), "filename_prefix", Js::Str, "a string")->s; check_prefix(j->prefix); j->graph = mref::to_json(*g);
+      try { fill_params(*j, *need(*samp, "inputs", Js::Obj, "an object")); } catch (const Bad& e) { return comfy_node_error(rs, j->sampler_node, j->save_node, e.what()); }
     } catch (const Bad& e) { return comfy_error(rs, 400, "invalid_prompt", e.what()); } catch (const std::exception& e) { return comfy_error(rs, 400, "invalid_json", e.what()); }
-    j->id = uuid4(); std::string why; long pos = 0; if (!submit(j, true, why, pos)) return comfy_error(rs, 503, "busy", why == "busy" ? "the worker is busy with another job" : why);
+    // queued like in ComfyUI: the dispatcher treats any non-2xx answer as a rejected prompt, so "busy" must not be an error
+    j->id = uuid4(); std::string why; long pos = 0; if (!submit(j, false, why, pos)) return comfy_error(rs, 503, "queue_full", why);
     rs.json(200, "{\"prompt_id\":" + jstr(j->id) + ",\"number\":" + std::to_string(j->number) + ",\"node_errors\":{}}"); });
   sv.on("POST", "/queue", [](const srv::Request& rq, srv::Response& rs) { try { Js b = mref::parse_js(rq.body.empty() ? "{}" : rq.body); if (const Js* d = b.find("delete"); d && d->t == Js::Arr) for (auto& e : d->a) if (e.t == Js::Str) cancel_job(e.s);
       if (const Js* c = b.find("clear"); c && c->t == Js::Bool && c->b) { std::vector<std::string> ids; { std::lock_guard<std::mutex> l(S.m); for (auto& q : S.queued) ids.push_back(q->id); } for (auto& id : ids) cancel_job(id); } rs.json(200, "{}"); } catch (const std::exception& e) { rs.error(400, e.what()); } });
