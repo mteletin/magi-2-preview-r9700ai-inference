@@ -1,0 +1,49 @@
+How few steps are usable? One reference-image request, one seed, 896x512, 10 s, at 10 / 20 / 30 / 50 / 100 steps.
+magi2d 0.8 on the four cards, 2026-11-29 evening, jobs through scripts/server/run_job.py. Reason: the ai-tlt UI offers steps 20-100
+and until now only 10 and 100 had been compared.
+
+prompt: The barista from <Figure 1> steams milk at the espresso machine, pours it into a cup drawing a leaf pattern, then looks up at
+the camera, smiles and says: "Your cappuccino is ready." Sound: the hiss of the steam wand, milk pouring, cups clinking, quiet cafe
+chatter in the background.      image: i2v_reference_image_barista.png      seed 20261130
+
+== time
+steps   total      sampling   per step
+ 10     112.0 s    103.8 s    10.4 s      (runs/check_after_profile_install)
+ 20     213.4 s    204.7 s    10.2 s      (runs/steps_ladder_20steps_seed20261130)
+ 30     310.6 s    299.9 s    10.0 s      (runs/steps_ladder_30steps_seed20261130)
+ 50     512.9 s    505.4 s    10.1 s      (runs/steps_ladder_50steps_seed20261130)
+100     996.7 s    989.0 s     9.9 s      (runs/i2v_barista_100steps_seed20261130)
+text 3.9 s, reference 0.7 s, decode + MP4 3-6 s in every job; no warnings in any.
+
+== picture: frames 0, 20, 40, 62, 83, 104, 124 of 125 (contact sheet runs/steps_ladder_seed20261130_sheet.png, looked at)
+steps   what the frames show
+ 10     reference scene; milk at the machine; from about 4 s a dark orange scene with a flame until the end. Falls apart.
+ 20     reference scene; milk poured into a cup, leaf pattern; the barista of the reference image looks up and smiles.
+        Background behind her is a plain dark wall; the second half is darker than at higher step counts.
+ 30     as 20, with a cafe background (shelves, a person) behind her.
+ 50     as 30; hand holding the cup, coffee machines behind her; mouth open at 6.6 s (speaking).
+100     as 50; grinder and counter behind her; mouth open at 6.6 s.
+
+mean brightness of those frames (0-255)            mean horizontal luma gradient (a measure of detail)
+ 10     76  44  34  27  27  28  28                  2.8  1.3  0.7  0.3  0.2  0.1  0.2
+ 20     76  70  69  52  56  56  55                  2.7  2.3  2.2  1.1  1.4  1.5  1.6
+ 30     76  69  72  61  64  64  63                  2.7  2.8  1.5  1.3  1.8  2.0  2.0
+ 50     76  78  73  56  64  64  63                  2.7  1.4  1.6  1.5  1.9  1.9  1.9
+100     76  73  77  60  66  67  66                  2.7  2.7  2.4  2.1  1.9  1.9  1.9
+
+== audio (decoded from the MP4; levels only, not listened to)
+steps   rms      peak    rms per 2 s
+ 10     0.0642   1.01    0.006 0.004 0.001 0.143 0.000     one loud burst that reaches full scale
+ 20     0.0309   0.60    0.015 0.016 0.001 0.066 0.001
+ 30     0.0325   0.51    0.011 0.006 0.023 0.068 0.001
+ 50     0.0343   0.54    0.015 0.010 0.019 0.072 0.001
+100     0.0349   0.58    0.013 0.016 0.014 0.074 0.001
+In every clip from 20 steps up the loudest part is seconds 6-8, where she speaks in the picture.
+
+== reading (one request, one seed: an indication, not a rule)
+- 10 steps is not usable. From 20 steps up the clip holds together to the end and shows the scene of the prompt with the person of
+  the reference image.
+- More steps buy background and detail rather than the basic scene: the 20-step clip has a plain, darker background, 30 a cafe,
+  50 and 100 the richest. Between 50 and 100 the sampled frames differ in content, not visibly in quality.
+- Not established: how the audio sounds at each count (operator's ears), whether other prompts or seeds need more than 20, and
+  anything about text-only requests or the refiner at low step counts.
