@@ -1,0 +1,32 @@
+Is the server working after the switcher installation and the restart through it? magi2d 0.8, image magi2-run, profile "magi2".
+2026-11-29 evening. Three jobs through scripts/server/run_job.py (native API), 896x512, 10 s. Clips and latents in runs/, clips also in
+/var/repository/magi2. Files read back with PyAV (FFmpeg's reader) in the oracle image.
+
+== 1. reference image, 10 steps, seed 20261130 (check_after_profile_install)
+prompt: The barista from <Figure 1> steams milk at the espresso machine, pours it into a cup drawing a leaf pattern, then looks up at
+the camera, smiles and says: "Your cappuccino is ready." Sound: the hiss of the steam wand, milk pouring, cups clinking, quiet cafe
+chatter in the background.          image: i2v_reference_image_barista.png (896x512)
+  total 112.0 s: text 4.1, reference 0.7, sampling 103.8, decode + MP4 3.0; no warnings
+  file: H.264 High 896x512, 125 frames at 12.5 fps, 10.00 s; AAC 44.1 kHz stereo 10.00 s, 221 kb/s
+  picture (contact sheet): frame 0 is the reference scene, then the milk pour at the machine, then from about 4 s on a dark orange
+  scene with a small flame: the clip falls apart. Mean brightness over the clip 33 of 255. Audio almost silent except seconds 6-7 (peak 1.0).
+
+== 2. repeat of the job validated earlier in the day (cpu_ab_ours: no image, 10 steps, seed 5, "A quiet snowy forest at dawn ...")
+  total 95.7 s: text 2.3, sampling 89.9, decode + MP4 3.1; no warnings
+  MP4: byte-identical to runs/cpu_ab_ours.mp4. Latents: video and audio tensors identical (max abs 0); the files differ only in
+  the header's job fields.
+  picture: a coherent, dark, grainy forest path for the whole clip (brightness 19 falling to 11 of 255).
+  -> the server computes what it computed before the installation.
+  (sampling took 89.9 s against 101.6 s in the afternoon run; not looked into)
+
+== 3. request 1 at the default 100 steps, same seed (i2v_barista_100steps_seed20261130)
+  total 996.7 s: text 3.9, reference 0.7, sampling 989.0 (9.89 s per step), decode + MP4 3.0; no warnings
+  file: H.264 896x512, 125 frames at 12.5 fps, 10.00 s; AAC 44.1 kHz stereo 10.00 s
+  picture (contact sheet runs/i2v_barista_100steps_seed20261130_sheet.png): reference scene, milk poured into a cup with a leaf
+  pattern, cut to the barista of the reference image looking up, speaking and smiling. Brightness 60-76 of 255 throughout.
+  audio: rms 0.035, peak 0.58; loudest in seconds 6-7 (where she speaks in the picture). How it sounds: not judged here.
+
+== reading
+- The server works: jobs complete, files are valid, the output of a known job is unchanged.
+- 10 steps is not a usable setting for this request: the same seed that falls apart at 10 steps gives the intended clip at 100.
+  The API accepts 10-100 steps; what the lowest usable count is has not been measured (only 10 and 100 were run here).
