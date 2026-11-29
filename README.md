@@ -4,21 +4,22 @@ Sand AI **MAGI-2 Preview** (114B-parameter MoE video+audio diffusion transformer
 (gfx1201, ROCm 7.2), through our own compiled engine: INT8 weights and activations, hand-written HIP kernels, one forward split
 across all four cards, and a job server in front of it.
 
-Status (2026-11-29): text-to-video+audio and image-to-video at 896x512, 10 s, 100 steps in about 15.5 minutes per clip
-(9.1-9.6 s per sampler step), 15 GB of VRAM per card. The 1080p refiner is not implemented yet.
+Status (2026-11-29): text-to-video+audio and image-to-video at 896x512, 10 s, 100 steps in about 16 minutes per clip
+(9.1-9.6 s per sampler step), 15 GB of VRAM per card; the refiner to 1920x1088 at 25 fps adds about 6 minutes (refiner 170 s on
+the four cards, decode 175 s in the PyTorch decoder, which is the next thing to replace).
 
 ## What is in here
 
 | path | what |
 |---|---|
-| `engine/hip/` | GPU kernels (HIP C++, compiled offline for gfx1201): INT8 GEMM with online Hadamard rotation, fused MoE expert kernel, INT8 attention, layer glue; `rt/engine1.hpp` (single GPU), `rt/engine4.hpp` (four GPUs), `rt/sampler.hpp` (flow-UniPC), tools `sample_gpu`, `forward_test`, `tp4_test` |
+| `engine/hip/` | GPU kernels (HIP C++, compiled offline for gfx1201): INT8 GEMM with online Hadamard rotation, fused MoE expert kernel, INT8 attention, layer glue; `rt/engine1.hpp` (single GPU), `rt/engine4.hpp` (four GPUs), `rt/sampler.hpp` (flow-UniPC), `refiner/` + `rt/refiner.hpp` + `rt/refine.hpp` (the 1080p refiner on 1, 2 or 4 GPUs), tools `sample_gpu`, `refine_gpu`, `forward_test`, `tp4_test`, `refiner_test` |
 | `engine/server/` | `magi2d`: the job server (HTTP + WebSocket written in plain C++, scheduler with per-user fairness, the whole pipeline in one process) and `vae_worker.py` (the three VAE stages that still run PyTorch) |
-| `engine/ref/` | header-only C++ reference on the CPU (`mref`): the model itself (validated against the authors' code), the Qwen3.5-27B text encoder, the tokenizer, prompt normalisation; tools and tests |
+| `engine/ref/` | header-only C++ reference on the CPU (`mref`): the model itself and its refiner (validated against the authors' code), the Qwen3.5-27B text encoder, the tokenizer, prompt normalisation; tools and tests |
 | `engine/assets/` | tokenizer files (Qwen, Apache-2.0) |
 | `oracle/` | scripts that run the model authors' own PyTorch code as the golden reference |
 | `scripts/` | build/run helpers (`scripts/gpu`, `scripts/server`), analysis, generators |
-| `experiments/` | the research record: `assumptions/`, `suppositions/`, `conclusions/` (C001-C066), each entry marked as established fact, reasoning or experiment |
-| `docs/` | API reference (`server-api.md`), the contract with the Mobvision dispatcher |
+| `experiments/` | the research record: `assumptions/`, `suppositions/`, `conclusions/` (C001-C068), each entry marked as established fact, reasoning or experiment |
+| `docs/` | API reference (`server-api.md`), the contract with the Mobvision dispatcher, the dependency map (`dependencies.md`) |
 | `PLAN.md`, `RESEARCH.md`, `SOURCES.md`, `engine/DESIGN-NOTES.md` | plan and status log, research notes, sources, design as built |
 | `results/` | raw outputs of the experiments quoted in the conclusions |
 | `docs-cache/` | local copies of the online sources we relied on (hashes and URLs in `MANIFEST.tsv`) |
@@ -31,7 +32,8 @@ cached PDFs, and the large raw profiling dumps.
 
 Prerequisites on the box: docker images `magi2-dev72` (ROCm 7.2 + hipcc; `engine/docker`) and `magi2-oracle` (the same plus
 PyTorch and the fork's dependencies; `oracle/docker`), the weights in `/root/huggingface_cache` (appmana/MAGI-2-preview-int8,
-appmana/Qwen3.5-27B-int8, Comfy-Org/stable-audio-open-1.0), the fork checked out at `src/fork-master`.
+appmana/Qwen3.5-27B-int8, Comfy-Org/stable-audio-open-1.0; the refiner is `diffusion_models/magi2_refiner_int8_convrot.safetensors`
+of the first), the fork checked out at `src/fork-master`.
 
 ```
 engine/server/build.sh            # compile magi2d
@@ -42,18 +44,23 @@ curl -s localhost:8192/api/v1/jobs/<job_id>          # state, step, position, ou
 curl -s -o clip.mp4 localhost:8192/api/v1/jobs/<job_id>/video
 scripts/server/stop.sh
 ```
-API: `docs/server-api.md`. Without the server, one job from the command line: `scripts/generate.sh <name> "<prompt>" [--image f]`.
+Add `"refine":true` to a job for 1920x1088, or `curl -X POST localhost:8192/api/v1/jobs/<job_id>/refine` to refine a finished one.
+API: `docs/server-api.md`. Without the server, one job from the command line: `scripts/generate.sh <name> "<prompt>" [--image f]`;
+refining its latents: `engine/hip/rt/refine_gpu` (usage in the source), then `scripts/gpu/decode_gpu.sh <name> 3 --fps25`.
 
 Tests: `make -C engine/ref test`, `engine/ref/build/tok_test`, `prompt_test`, `te_encode check` (CPU, against the fork);
 `engine/hip/rt/forward_test` (GPU vs CPU reference per layer), `tp4_test validate` (four GPUs bit-identical to one);
-`scripts/server/test_comfy_flow.py`, `scripts/server/test_native_api.py` (live server).
+`engine/ref/build/refiner_validate check` (CPU refiner against the fork's dump), `engine/hip/rt/refiner_test validate | same`
+(GPU refiner against the CPU reference; 1, 2 and 4 cards bit-identical);
+`scripts/server/test_comfy_flow.py`, `test_native_api.py`, `test_refine.py` (live server).
 
 ## What is native and what is not
 
-Native (our C++/HIP): the transformer forward on 1 or 4 GPUs, the sampler, the text encoder and tokenizer (CPU), prompt
-normalisation, the HTTP/WebSocket server and scheduler.
+Native (our C++/HIP): the transformer forward on 1 or 4 GPUs, the refiner on 1, 2 or 4 GPUs, both samplers, the text encoder and
+tokenizer (CPU), prompt normalisation, the HTTP/WebSocket server and scheduler.
 Still the model authors' / fork's PyTorch code, in a side-process started by the server: the Wan 2.2 image encoder (reference
-images), the turbo video decoder, the Stable Audio decoder, and the MP4 muxer (PyAV/ffmpeg). About 2 s + 20 s per job.
+images), the turbo video decoder, the Stable Audio decoder, and the MP4 muxer (PyAV/ffmpeg). About 2 s + 20 s per 540p job, 175 s
+for a 1080p decode. Everything third-party that a job executes is listed in `docs/dependencies.md`.
 
 ## Licences of what this builds on
 MAGI-2 weights and SandAI's inference code: Apache-2.0. Qwen3.5-27B: Apache-2.0. The ComfyUI fork and comfy-kitchen: GPL-3.0 /

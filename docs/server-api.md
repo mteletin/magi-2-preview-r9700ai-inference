@@ -1,7 +1,8 @@
 # magi2d - API of the MAGI-2 job server
 
 One process on the box (container `magi2d`, port 8192) keeps the model resident on the four GPUs and runs one job at a time:
-prompt -> text features (our encoder, CPU) -> optional reference images -> sampling on the GPUs -> MP4 with audio.
+prompt -> text features (our encoder, CPU) -> optional reference images -> sampling on the GPUs -> optional refiner to 1080p
+(also on the GPUs) -> MP4 with audio.
 Start / stop: `scripts/server/start.sh`, `scripts/server/stop.sh`. Logs: `docker logs -f magi2d`. Source: `engine/server/`.
 The server needs the four GPUs for itself (stop the other GPU profile first). While the weights load (about 20 s, 45 s the very
 first time) job calls answer 503; telemetry always answers. It listens on the LAN without authentication (only the cleanup call
@@ -22,8 +23,13 @@ Data on disk (`/root/magi2/server/`): `input/` uploads, `output/` videos, `laten
 | `steps` | integer 1..200 | 100 | |
 | `width`, `height` | multiples of 16 | 896 x 512 | clip limit 57,344 video tokens = 896x512 for 10 s |
 | `seconds` | 0.32..10 | 10 | the model is trained on 10 s |
+| `refine` | true / false | false | also run the refiner: see "Refiner" |
+| `refine_width`, `refine_height` | multiples of 16 | from the preview size | 1920 x 1088 for 896 x 512 |
+| `refine_steps` | integer 1..20 | 5 | |
+| `refine_cfg` | 1..10 | 2.0 | 1 = no guidance, half the refiner time |
 
-Guidance is fixed (video 5, audio 7), 12.5 fps video (125 frames for 10 s), H.264 + AAC stereo 44.1 kHz.
+Guidance of the sampler is fixed (video 5, audio 7). Video is 12.5 fps (125 frames for 10 s), or 25 fps (249 frames) after the
+refiner; H.264 + AAC stereo 44.1 kHz.
 
 ### Reference images
 Each image conditions the clip through extra rows plus one text vector pooled over its `<Figure N>` token in the prompt.
@@ -35,14 +41,30 @@ An image whose `<Figure N>` does not appear in the prompt conditions nothing; th
 - `never`: never append.
 Each 896x512 reference adds about 5 % to the sampling time. Limits: 8 images and 70,000 video rows in total (the 896x512 clip plus up to seven 16:9 references).
 
+### Refiner (the model's second stage, 540p -> 1080p)
+The refiner takes the finished 540p video latent, upsamples it to the refined size and to twice the frame rate, adds noise and
+denoises it in 5 guided steps with the same prompt. It changes the picture only: the audio is the 540p stage's.
+- In one job: `"refine": true`. The job's stages are text, [reference,] sample, refine, decode; `step` counts the sampler steps and
+  then the refiner steps (`steps` = their sum). Only the refined MP4 is produced; the 540p latents are kept as for any job.
+- Later, for a clip you have already seen: `POST /api/v1/jobs/<id>/refine` (below) starts from the saved latents of that job.
+- Default size: long side x 15/7, short side x 17/8, rounded to 16 (896x512 -> 1920x1088, the model's 1080p tier). Limit 514,080
+  video tokens = 1920x1088 for 10 s.
+- Time at full size on this box: about 170 s for the refiner plus about 175 s to decode 249 frames at 1080p (a 540p decode is 24 s),
+  so a job with `refine` takes about 21.5 min instead of 16, and refining a finished job about 6 min.
+- The refiner's weights (6.1 GB per card) are on the cards only while a job refines.
+
 ## Native API
 
 - `POST /api/v1/jobs` - body: the parameters above plus `user_id` (required), optional `meta` (any JSON, returned unchanged),
   `client_id` (to receive WebSocket progress), `filename_prefix` (default `jobs/<id>`). Answer 202 `{"job_id","number","position"}`.
   400 = invalid request (message says why), 429 = queue full (64) or too many queued jobs for this user (16), 503 = not ready.
+- `POST /api/v1/jobs/<id>/refine` - refine a finished job from its saved latents. Body (all optional): `refine_width`, `refine_height`,
+  `refine_steps`, `refine_cfg`, `user_id` (default: the job's user), `meta`, `client_id`, `filename_prefix`. Answer 202
+  `{"job_id","number","position","source_job"}`: a new job (stages text, refine, decode) queued like any other; its `params.source_job`
+  names the original. 404 = no such job, 409 = the job has not finished, its latents were cleaned up, or it is itself a refinement.
 - `GET /api/v1/jobs[?user_id=..&state=queued|running|done|failed|cancelled&limit=100]` - running job, queue in the order it will
   run, then finished jobs (newest first).
-- `GET /api/v1/jobs/<id>` - one job: `state`, `stage` (text, reference, sample, decode), `step`/`steps`, `position`, timestamps,
+- `GET /api/v1/jobs/<id>` - one job: `state`, `stage` (text, reference, sample, refine, decode), `step`/`steps`, `position`, timestamps,
   `params`, `meta`, `output` (`filename`, `subfolder`, `type`), `error`, `warnings`, `timings`.
 - `GET /api/v1/jobs/<id>/video` - the MP4 (409 until the job is done).
 - `DELETE /api/v1/jobs/<id>` - cancel: a queued job leaves the queue, a running job stops at its next sampler step.
@@ -57,11 +79,12 @@ newcomer does not wait behind another user's backlog. Example: A1 running, then 
 - `GET /prompt` -> `{"exec_info":{"queue_remaining":n}}`; `GET /queue` -> `queue_running` / `queue_pending`, items
   `[number, prompt_id, graph, {"client_id","user_id"}, [save node]]` with the submitted graph echoed.
 - `POST /prompt` `{"client_id":..,"prompt":{graph}[,"extra_data":{"user_id":..,...}]}` -> `{"prompt_id","number","node_errors":{}}`.
-  The graph needs a node with `class_type` `Magi2Sampler` (inputs = the job parameters) and one `SaveVideo` (`filename_prefix`).
+  The graph needs a node with `class_type` `Magi2Sampler` (inputs = the job parameters, including the `refine` ones) and one `SaveVideo` (`filename_prefix`).
   Through this surface a prompt is accepted only if it can start now: 503 with `error.type` `busy` otherwise; 400 with
   `error.type` `invalid_prompt` for a bad graph.
 - `GET /ws?clientId=..` - WebSocket text frames: one `status` on connect, one `progress` per sampler step
-  (`{"type":"progress","data":{"value","max","prompt_id","node"}}`, node = the sampler node), one `executing` with node null at the end.
+  (`{"type":"progress","data":{"value","max","prompt_id","node"}}`, node = the sampler node; with `refine`, max = sampler steps +
+  refiner steps and the refiner's steps are slower, about 34 s each), one `executing` with node null at the end.
   Nothing is sent during text encoding or decoding. Progress goes only to the client id that queued the job.
 - `GET /history/<prompt_id>` -> `{}` or `{id: {"prompt","outputs":{"<save node>":{"videos":[{"filename","subfolder","type":"output"}]}},
   "status":{"status_str":"success"|"error","completed","messages"}, "magi2": <native job object>}}`. A failed job has
@@ -76,4 +99,5 @@ newcomer does not wait behind another user's backlog. Example: A1 running, then 
 
 ## Tests
 `scripts/server/test_comfy_flow.py` (upload, submit, progress frames, history, download, cleanup) and
-`scripts/server/test_native_api.py` (validation, fairness order, cancel queued / running) run against a live server.
+`scripts/server/test_native_api.py` (validation, fairness order, cancel queued / running) and `scripts/server/test_refine.py`
+(refine options, a job that samples and refines, refinement from saved latents, cancel while refining) run against a live server.

@@ -1,0 +1,11 @@
+# 2026-11-29, GPU 3 alone (HIP_VISIBLE_DEVICES=3), magi2-oracle image (torch 2.9.1+rocm7.2.4), scripts/gpu/vae_decode_timing.py
+# latents runs/i2v_barista_1080p_refined.safetensors, vae/magi2_turbo_vae.safetensors
+latent (1, 48, 63, 68, 120) device cuda:0 dtype torch.bfloat16
+decode_tiled tile 32x32 overlap 8 tile_t 0: 135.9 s, peak 20.4 GB, out (1, 249, 1088, 1920, 3)
+decode_tiled tile 68x64 overlap 8 tile_t 0: FAILED after 1.1 s: OutOfMemoryError HIP out of memory. Tried to allocate 26.00 GiB. GPU 0 has a total capacity of 31.86 GiB of which 23.58 GiB is free.
+decode_tiled tile 68x120 overlap 0 tile_t 16: FAILED after 1.5 s: OutOfMemoryError HIP out of memory. Tried to allocate 48.75 GiB. GPU 0 has a total capacity of 31.86 GiB of which 16.92 GiB is free.
+# scripts/gpu/decode_gpu.sh i2v_barista_1080p_refined 3 --fps25 (automatic path of VAE.decode):
+audio: 10.00s x 2 ch, peak 0.617, rms 0.0398  (2.7s)
+Warning: Ran out of memory when regular VAE decoding, retrying with tiled VAE decoding.
+video: 249 frames 1920x1088 (137.6s)
+# inside magi2d (job e9944523, card also holds the preview engine's 9.8 GB): decode + mux 176.3 s

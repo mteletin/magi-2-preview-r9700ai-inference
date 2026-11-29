@@ -1,0 +1,43 @@
+cards 0: forward 2.2 s
+cards 0,1: forward 1.3 s
+output: 0 of 74880 values differ
+cards A == cards B, bit for bit (every layer state and the output)
+cards 0: forward 15.6 s
+cards 0,1,2,3: forward 7.9 s
+output: 0 of 722304 values differ
+cards A == cards B, bit for bit (every layer state and the output)
+output (video velocity) vs fp32 reference: rel 0.8160%  cos 0.999967   (1580 tokens, forward with hooks 2.3 s)
+4 card(s), resident 6.13 GB per card, built in 8.0 s
+latent 19x22x36 + 37 text tokens; columns along axis 2: 9, part sizes in tiles 42|42|36|42, 18 tiles per column
+pre      state vs fp32 reference: video rel 0.0000% (cos 1.000000)   text rel 0.0001%
+layer00.out state vs fp32 reference: video rel 0.4314% (cos 0.999991)   text rel 0.5116%
+layer01.out state vs fp32 reference: video rel 0.4309% (cos 0.999991)   text rel 0.6519%
+layer02.out state vs fp32 reference: video rel 0.5661% (cos 0.999984)   text rel 0.9630%
+layer03.out state vs fp32 reference: video rel 0.6872% (cos 0.999976)   text rel 1.1081%
+layer04.out state vs fp32 reference: video rel 0.8219% (cos 0.999966)   text rel 1.1920%
+layer05.out state vs fp32 reference: video rel 0.9136% (cos 0.999958)   text rel 1.2901%
+layer06.out state vs fp32 reference: video rel 1.0243% (cos 0.999948)   text rel 1.3682%
+layer07.out state vs fp32 reference: video rel 1.1659% (cos 0.999932)   text rel 1.4880%
+layer08.out state vs fp32 reference: video rel 1.3127% (cos 0.999914)   text rel 1.6015%
+layer09.out state vs fp32 reference: video rel 1.4818% (cos 0.999891)   text rel 1.7337%
+layer10.out state vs fp32 reference: video rel 1.7002% (cos 0.999856)   text rel 1.9355%
+layer11.out state vs fp32 reference: video rel 2.0231% (cos 0.999796)   text rel 2.4879%
+layer12.out state vs fp32 reference: video rel 2.3005% (cos 0.999736)   text rel 3.0518%
+layer13.out state vs fp32 reference: video rel 2.4675% (cos 0.999696)   text rel 3.3923%
+layer14.out state vs fp32 reference: video rel 2.6877% (cos 0.999640)   text rel 3.9019%
+layer15.out state vs fp32 reference: video rel 3.1067% (cos 0.999519)   text rel 4.9194%
+layer16.out state vs fp32 reference: video rel 3.4503% (cos 0.999408)   text rel 5.7929%
+layer17.out state vs fp32 reference: video rel 3.9112% (cos 0.999239)   text rel 6.9741%
+layer18.out state vs fp32 reference: video rel 4.1473% (cos 0.999146)   text rel 7.5514%
+layer19.out state vs fp32 reference: video rel 4.2101% (cos 0.999118)   text rel 8.2634%
+layer20.out state vs fp32 reference: video rel 3.9641% (cos 0.999218)   text rel 8.2790%
+layer21.out state vs fp32 reference: video rel 3.7474% (cos 0.999301)   text rel 8.2888%
+layer22.out state vs fp32 reference: video rel 3.3329% (cos 0.999448)   text rel 7.1373%
+layer23.out state vs fp32 reference: video rel 2.9737% (cos 0.999560)   text rel 6.0182%
+layer24.out state vs fp32 reference: video rel 2.9296% (cos 0.999573)   text rel 5.7771%
+layer25.out state vs fp32 reference: video rel 3.0373% (cos 0.999541)   text rel 6.1958%
+layer26.out state vs fp32 reference: video rel 2.9135% (cos 0.999577)   text rel 5.9400%
+layer27.out state vs fp32 reference: video rel 2.4381% (cos 0.999703)   text rel 4.9055%
+layer28.out state vs fp32 reference: video rel 2.2534% (cos 0.999746)   text rel 4.4828%
+layer29.out state vs fp32 reference: video rel 2.1410% (cos 0.999771)   text rel 4.4827%
+output (video velocity) vs fp32 reference: rel 0.8469%  cos 0.999964   (15085 tokens, forward with hooks 16.3 s)

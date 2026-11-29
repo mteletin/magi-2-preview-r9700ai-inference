@@ -1,6 +1,7 @@
 # VAE side-process of the MAGI-2 daemon: the three convolutional stages that still run the fork's PyTorch code.
 #   encode_refs: reference images -> normalised Wan 2.2 latents (fork nodes_magi2.reference_pixels + encode_reference)
-#   decode:      MAGI-2 latents -> audio (Stable Audio Open VAE) + video (MAGI-2 turbo decoder) -> MP4 (H.264 + AAC), optional WAV
+#   decode:      MAGI-2 latents -> audio (Stable Audio Open VAE) + video (MAGI-2 turbo decoder) -> MP4 (H.264 + AAC), optional WAV;
+#                "fps25": true for a refined clip (25 fps instead of 12.5)
 # Started once by magi2d with one GPU visible; models load on first use and stay resident; cached VRAM is returned after every call
 # because the same card also holds the engine. Protocol: one JSON object per line on stdin, one JSON reply per line on the original
 # stdout; everything else this process prints goes to stderr.
@@ -47,7 +48,7 @@ def decode(rq):
     with torch.inference_mode(): frames = model("turbo").decode(lat["video"], latent_format="magi2")   # inference mode: the tiled fallback updates its output in place
     frames = frames.reshape(-1, *frames.shape[-3:]).float().clamp(0, 1).cpu().numpy(); t2 = time.time()
     tmp = rq["mp4"] + ".part"; c = av.open(tmp, "w", format="mp4"); vs = c.add_stream("libx264", rate=25); vs.width, vs.height = frames.shape[2] // 2 * 2, frames.shape[1] // 2 * 2; vs.pix_fmt = "yuv420p"
-    vs.time_base = Fraction(2, 25); as_ = c.add_stream("aac", rate=sr); as_.layout = "stereo" if w.shape[1] == 2 else "mono"
+    vs.time_base = Fraction(1, 25) if rq.get("fps25") else Fraction(2, 25); as_ = c.add_stream("aac", rate=sr)   # fps25: a refined clip has twice the frames; as_.layout = "stereo" if w.shape[1] == 2 else "mono"
     for i, fr in enumerate(frames):
         img = av.VideoFrame.from_ndarray((fr[: vs.height, : vs.width] * 255).astype(np.uint8), format="rgb24"); img.pts = i
         for p in vs.encode(img): c.mux(p)

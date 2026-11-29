@@ -245,3 +245,15 @@ Notes for when we get there (reasoning, nothing built):
 - Open with the ai-tlt side (message sent, no answer yet): hint default (auto proposed), port / client id / graph fields, repo layout.
 - To make it switchable: a "magi2" profile in gpu-profiles (Kind Containers, container magi2d created with restart "no"); not installed, it changes a production service.
 - Next: refiner to 1080p (the server already keeps every job's 540p latents); native VAE stages if "everything native" is wanted.
+
+## Refiner to 1080p (2026-11-29; C067, C068)
+- Operator: "go ahead with the refiner to 1080p, later let's audit what libraries we use and map out the dependencies" (wish: no dependencies, library and Python code replaced by our own compiled code).
+- Read first (fork refiner.py, SandAI refiner_data_proxy.py / inference_engine.py, the checkpoint header): 30-layer plain transformer, width 4096, 32 query heads over 8 key/value heads, block-window attention (8x4x4 blocks, radius 2) plus all text keys, no timestep input, no audio tokens; stage = trilinear upsampling to twice the latent frames, variance-preserving re-noise (signal 0.839), 5 flow-UniPC steps with shift 5 and guidance 2.0.
+- Built: CPU reference (mref/refiner.hpp; 8.8e-7 from the fork's fp32 output), GPU kernels (hip/refiner/refiner_k.hpp), multi-GPU engine split by position (hip/rt/refiner.hpp), the sampling stage (rt/refine.hpp), tools refiner_test and refine_gpu, server support ("refine" on a job; POST /api/v1/jobs/<id>/refine for a finished one).
+- Measured: output 0.8 % from fp32 (1 card vs the fork's dump, 4 cards vs the CPU reference at 15,085 tokens); 1, 2 and 4 cards bit-identical; 15.8-16.4 s per forward at 1080p; 172 s for the refiner stage of a server job; first refined clips looked at next to their 540p versions (finer detail, same content and timing).
+- Head-to-head on one card at 128,520 tokens: the fork's PyTorch refiner 275-278 s per forward, ours 14.1 s (19.6x).
+- The 1080p decode in the PyTorch decoder takes 136-176 s (it has to tile): now the longest stage (C068).
+- Speed is set by the cards' temperature (2.2-2.6 GHz under the refiner's load, 3.0-3.4 GHz when lightly loaded): cooling is the lever, not software balance.
+- Dependency map written (docs/dependencies.md): a job executes our binary, the HIP stack, and a Python side-process (PyTorch, Pillow, SciPy, PyAV/FFmpeg) for the image encoder, both decoders and the muxer.
+- Next, proposed order: (1) native turbo video decoder on the four cards, (2) native audio decoder + resampler, (3) native image encoder, (4) image file decoding and resize, (5) own MP4 writer and a decision on the H.264 / AAC encoders, (6) own thread pool, static linking, no Python image. Also open: MAGI profile in gpu-profiles, push of the repository, hint default with the ai-tlt side, a full-size "sample + refine" job in one go (stages tested separately at full size, together at 256x144), 4-bit study (deferred).
+

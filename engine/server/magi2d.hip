@@ -2,7 +2,8 @@
 //
 // One process keeps everything resident and runs one job at a time:
 //   prompt -> text features (our Qwen3.5 encoder, CPU) -> [reference images -> latents (VAE side-process)] ->
-//   100 sampler steps on the four GPUs (engine4) -> latents -> MP4 with audio (VAE side-process).
+//   100 sampler steps on the four GPUs (engine4) -> latents -> [refiner: 1080p latents, 5 steps on the four GPUs] ->
+//   MP4 with audio (VAE side-process).
 // Two API surfaces on one port, over the same scheduler:
 //   * native  /api/v1/...   jobs with a user id and free-form metadata, a queue with per-user round robin (users are
 //                           interleaved, one job per user per round), job listing, cancel, status.
@@ -13,10 +14,11 @@
 // code in vae_worker.py, a child process started once and kept alive.
 //
 // usage: magi2d --ckpt <diffusion_models dir> --te <qwen3.5 int8 .safetensors> --wan-vae <f> --turbo-vae <f> --audio-vae <f>
-//               [--port 8192] [--root /root/magi2/server] [--gpus 0,1,2,3] [--vae-gpu 3] [--tok <dir>] [--neg-file <txt>]
+//               [--refiner <refiner .safetensors>] [--port 8192] [--root /root/magi2/server] [--gpus 0,1,2,3] [--vae-gpu 3] [--tok <dir>] [--neg-file <txt>]
 //               [--token-file <path>] [--python <exe>] [--worker <vae_worker.py>]
 #include "../hip/rt/engine4.hpp"
 #include "../hip/rt/sampler.hpp"
+#include "../hip/rt/refine.hpp"
 #include "http.hpp"
 #include "mref/json.hpp"
 #include "mref/magi2_prompt.hpp"
@@ -54,10 +56,11 @@ static std::string num(double v, int dec = 3) { char b[64]; snprintf(b, sizeof b
 // ---------------------------------------------------------------------------------------------------- configuration
 struct Cfg { int port = 8192, devs[NR] = {0, 1, 2, 3}, vae_gpu = 3, max_queue = 64, max_per_user = 16, keep_history = 500; std::string gpus = "0,1,2,3";
   std::string root = "/root/magi2/server", ckpt, te, tok = "/root/magi2/engine/assets/qwen35_tokenizer", neg_file = "/root/magi2/oracle/negative_prompt.txt", token_file = "/root/comfy/custom_nodes/.mobvision_token",
-              python = "/opt/venv/bin/python3", worker = "/root/magi2/engine/server/vae_worker.py", wan_vae, turbo_vae, audio_vae, fork = "/src/fork"; };
+              python = "/opt/venv/bin/python3", worker = "/root/magi2/engine/server/vae_worker.py", wan_vae, turbo_vae, audio_vae, fork = "/src/fork", refiner; };
 static Cfg cfg;
-static const char* kVersion = "magi2d 0.1";
+static const char* kVersion = "magi2d 0.2";
 static const long kMaxClipRows = 57344, kMaxVideoRows = 70000;   // clip alone (896x512, 10 s) and clip + reference rows (a 896x512 reference has 1,792)
+static const long kMaxRefineRows = 514080;   // refined clip: 1920x1088 for 10 s (63 x 68 x 120 latent positions)
 
 // ---------------------------------------------------------------------------------------------------- text encoder (CPU)
 struct TextOut { VF feats; long T = 0; std::vector<VF> fig; std::vector<std::string> warn; std::string text; };
@@ -100,8 +103,10 @@ struct VaeWorker { pid_t pid = -1; int to = -1, from = -1; std::mutex m; std::st
 // ---------------------------------------------------------------------------------------------------- jobs and scheduling
 struct Job { std::string id, user, client, graph, meta = "{}", save_node = "16", sampler_node = "12";
   std::string prompt, negative, hint = "auto", prefix; bool has_negative = false; std::vector<std::string> images; uint64_t seed = 0; int steps = 100; long W = 896, H = 512; double seconds = 10; long number = 0;
+  bool refine = false; long RW = 0, RH = 0; int rsteps = rf::REFINE_STEPS; double rcfg = rf::REFINE_CFG; std::string source, src_latents; double s_refine = 0;   // source: the finished job whose saved latents are refined (no sampling)
   enum St { Queued, Running, Done, Failed, Cancelled } st = Queued; std::atomic<int> step{0}; std::atomic<bool> cancel{false}; std::string stage = "queued", error, out_sub, out_file; std::vector<std::string> warn;
-  double t_submit = 0, t_start = 0, t_end = 0, s_text = 0, s_ref = 0, s_sample = 0, s_decode = 0; };
+  double t_submit = 0, t_start = 0, t_end = 0, s_text = 0, s_ref = 0, s_sample = 0, s_decode = 0;
+  int total_steps() const { return (source.empty() ? steps : 0) + (refine ? rsteps : 0); } };   // what "step" counts up to: sampler steps, then refiner steps
 using JobP = std::shared_ptr<Job>;
 static const char* st_name(Job::St s) { switch (s) { case Job::Queued: return "queued"; case Job::Running: return "running"; case Job::Done: return "done"; case Job::Failed: return "failed"; default: return "cancelled"; } }
 struct Sched { std::mutex m; std::condition_variable cv; std::vector<JobP> queued; JobP running; std::map<std::string, JobP> hist; std::deque<std::string> order; std::map<std::string, long> served; long counter = 0, serve_seq = 0; bool stopping = false;
@@ -122,17 +127,19 @@ static std::string jarr(const std::vector<std::string>& v) { std::string o = "["
 static std::string graph_of(const Job& j) { if (!j.graph.empty()) return j.graph;
   std::string in = "\"prompt\":" + jstr(j.prompt) + ",\"seed\":" + std::to_string(j.seed) + ",\"steps\":" + std::to_string(j.steps) + ",\"width\":" + std::to_string(j.W) + ",\"height\":" + std::to_string(j.H) + ",\"seconds\":" + num(j.seconds, 2) + ",\"reference_hint\":" + jstr(j.hint);
   if (j.has_negative) in += ",\"negative_prompt\":" + jstr(j.negative); if (!j.images.empty()) in += ",\"images\":" + jarr(j.images);
+  if (j.refine) in += ",\"refine\":true,\"refine_width\":" + std::to_string(j.RW) + ",\"refine_height\":" + std::to_string(j.RH) + ",\"refine_steps\":" + std::to_string(j.rsteps) + ",\"refine_cfg\":" + num(j.rcfg, 2);
   return "{\"12\":{\"class_type\":\"Magi2Sampler\",\"inputs\":{" + in + "}},\"16\":{\"class_type\":\"SaveVideo\",\"inputs\":{\"filename_prefix\":" + jstr(j.prefix) + ",\"format\":\"mp4\",\"codec\":\"h264\"}}}"; }
 static std::string queue_item(const Job& j) { return "[" + std::to_string(j.number) + "," + jstr(j.id) + "," + graph_of(j) + ",{\"client_id\":" + jstr(j.client) + ",\"user_id\":" + jstr(j.user) + "},[" + jstr(j.save_node) + "]]"; }
 static std::string output_json(const Job& j) { return "{\"filename\":" + jstr(j.out_file) + ",\"subfolder\":" + jstr(j.out_sub) + ",\"type\":\"output\"}"; }
 static std::string job_json(const Job& j, long position = -1) {
   std::string o = "{\"id\":" + jstr(j.id) + ",\"number\":" + std::to_string(j.number) + ",\"user_id\":" + jstr(j.user) + ",\"client_id\":" + jstr(j.client) + ",\"state\":\"" + st_name(j.st) + "\",\"stage\":" + jstr(j.stage) +
-    ",\"step\":" + std::to_string(j.step.load()) + ",\"steps\":" + std::to_string(j.steps) + ",\"position\":" + (position < 0 ? std::string("null") : std::to_string(position)) +
+    ",\"step\":" + std::to_string(j.step.load()) + ",\"steps\":" + std::to_string(j.total_steps()) + ",\"position\":" + (position < 0 ? std::string("null") : std::to_string(position)) +
     ",\"submitted_at\":" + num(j.t_submit) + ",\"started_at\":" + (j.t_start ? num(j.t_start) : "null") + ",\"finished_at\":" + (j.t_end ? num(j.t_end) : "null") +
     ",\"params\":{\"prompt\":" + jstr(j.prompt) + ",\"negative_prompt\":" + (j.has_negative ? jstr(j.negative) : "null") + ",\"images\":" + jarr(j.images) + ",\"reference_hint\":" + jstr(j.hint) + ",\"seed\":" + std::to_string(j.seed) +
-    ",\"steps\":" + std::to_string(j.steps) + ",\"width\":" + std::to_string(j.W) + ",\"height\":" + std::to_string(j.H) + ",\"seconds\":" + num(j.seconds, 2) + ",\"filename_prefix\":" + jstr(j.prefix) + "}" +
+    ",\"steps\":" + std::to_string(j.steps) + ",\"width\":" + std::to_string(j.W) + ",\"height\":" + std::to_string(j.H) + ",\"seconds\":" + num(j.seconds, 2) + ",\"filename_prefix\":" + jstr(j.prefix) +
+    ",\"refine\":" + (j.refine ? "true" : "false") + ",\"refine_width\":" + std::to_string(j.RW) + ",\"refine_height\":" + std::to_string(j.RH) + ",\"refine_steps\":" + std::to_string(j.rsteps) + ",\"refine_cfg\":" + num(j.rcfg, 2) + ",\"source_job\":" + (j.source.empty() ? "null" : jstr(j.source)) + "}" +
     ",\"meta\":" + j.meta + ",\"output\":" + (j.st == Job::Done ? output_json(j) : "null") + ",\"error\":" + (j.error.empty() ? "null" : jstr(j.error)) + ",\"warnings\":" + jarr(j.warn) +
-    ",\"timings\":{\"text_s\":" + num(j.s_text, 1) + ",\"reference_s\":" + num(j.s_ref, 1) + ",\"sample_s\":" + num(j.s_sample, 1) + ",\"decode_s\":" + num(j.s_decode, 1) + "}" +
+    ",\"timings\":{\"text_s\":" + num(j.s_text, 1) + ",\"reference_s\":" + num(j.s_ref, 1) + ",\"sample_s\":" + num(j.s_sample, 1) + ",\"refine_s\":" + num(j.s_refine, 1) + ",\"decode_s\":" + num(j.s_decode, 1) + "}" +
     ",\"graph\":" + (j.graph.empty() ? "null" : j.graph) + ",\"save_node\":" + jstr(j.save_node) + "}"; return o; }
 static std::string history_entry(const Job& j) {
   std::string msgs = "[]", outs = "{}"; const bool ok = j.st == Job::Done;
@@ -150,10 +157,11 @@ static void load_history() { const std::string s = slurp(cfg.root + "/state/hist
       b.id = g("id"); b.user = g("user_id"); b.client = g("client_id"); b.stage = g("stage"); b.error = g("error"); b.save_node = g("save_node"); const std::string st = g("state"); b.st = st == "done" ? Job::Done : st == "cancelled" ? Job::Cancelled : Job::Failed;
       b.number = (long)e.find("number")->num; b.t_submit = e.find("submitted_at")->num; if (const Js* v = e.find("started_at")) b.t_start = v->num; if (const Js* v = e.find("finished_at")) b.t_end = v->num; b.step = (int)e.find("step")->num;
       b.prompt = ps("prompt"); if (const Js* v = p->find("negative_prompt"); v && v->t == Js::Str) { b.negative = v->s; b.has_negative = true; } b.hint = ps("reference_hint"); b.prefix = ps("filename_prefix"); if (const Js* v = p->find("seed")) b.seed = strtoull(v->s.c_str(), nullptr, 10);
-      b.steps = (int)pn("steps"); b.W = (long)pn("width"); b.H = (long)pn("height"); b.seconds = pn("seconds"); if (const Js* v = p->find("images")) for (auto& i : v->a) b.images.push_back(i.s);
+      b.steps = (int)pn("steps"); b.W = (long)pn("width"); b.H = (long)pn("height"); b.seconds = pn("seconds");
+      if (const Js* v = p->find("refine"); v && v->t == Js::Bool) b.refine = v->b; if (p->find("refine_width")) { b.RW = (long)pn("refine_width"); b.RH = (long)pn("refine_height"); b.rsteps = (int)pn("refine_steps"); b.rcfg = pn("refine_cfg"); } b.source = ps("source_job"); if (const Js* v = p->find("images")) for (auto& i : v->a) b.images.push_back(i.s);
       if (const Js* v = e.find("meta")) b.meta = mref::to_json(*v); if (const Js* v = e.find("graph"); v && v->t == Js::Obj) b.graph = mref::to_json(*v); if (const Js* v = e.find("warnings")) for (auto& w : v->a) b.warn.push_back(w.s);
       if (const Js* v = e.find("output"); v && v->t == Js::Obj) { b.out_file = v->find("filename")->s; b.out_sub = v->find("subfolder")->s; }
-      if (const Js* v = e.find("timings")) { b.s_text = v->find("text_s")->num; b.s_ref = v->find("reference_s")->num; b.s_sample = v->find("sample_s")->num; b.s_decode = v->find("decode_s")->num; }
+      if (const Js* v = e.find("timings")) { b.s_text = v->find("text_s")->num; b.s_ref = v->find("reference_s")->num; b.s_sample = v->find("sample_s")->num; b.s_decode = v->find("decode_s")->num; if (const Js* r = v->find("refine_s")) b.s_refine = r->num; }
       if (b.id.empty()) continue; S.hist[b.id] = jp; S.order.push_back(b.id); }
     logf("history: %zu finished jobs restored", S.order.size()); } catch (const std::exception& ex) { logf("WARNING: history file unreadable (%s); starting empty", ex.what()); } }
 
@@ -168,6 +176,20 @@ static Hub hub;
 struct Bad : std::runtime_error { using std::runtime_error::runtime_error; };
 static const Js* need(const Js& o, const char* k, Js::T t, const char* what) { const Js* v = o.find(k); if (!v || v->t != t) throw Bad(std::string("\"") + k + "\" is required and must be " + what); return v; }
 static long as_long(const Js& v, const char* k) { if (v.t != Js::Num || v.num != std::floor(v.num) || std::fabs(v.num) > 1e9) throw Bad(std::string("\"") + k + "\" must be a whole number"); return (long)v.num; }
+// Refiner options (job submission, or the body of a "refine this finished job" call, where refine is implied). The default size is
+// the model's 1080p tier scaled from the preview size: long side x 15/7, short side x 17/8 (896x512 -> 1920x1088).
+static void fill_refine(Job& j, const Js& in, bool implied) {
+  j.refine = implied; if (const Js* v = in.find("refine"); v && v->t != Js::Null) { if (v->t != Js::Bool) throw Bad("\"refine\" must be true or false"); j.refine = v->b || implied; }
+  auto r16 = [](double v) { return (long)std::lround(v / 16.0) * 16; }; const bool land = j.W >= j.H; j.RW = r16(j.W * (land ? 15.0 / 7 : 17.0 / 8)); j.RH = r16(j.H * (land ? 17.0 / 8 : 15.0 / 7));
+  if (const Js* v = in.find("refine_width"); v && v->t != Js::Null) j.RW = as_long(*v, "refine_width"); if (const Js* v = in.find("refine_height"); v && v->t != Js::Null) j.RH = as_long(*v, "refine_height");
+  if (const Js* v = in.find("refine_steps"); v && v->t != Js::Null) j.rsteps = (int)as_long(*v, "refine_steps");
+  if (const Js* v = in.find("refine_cfg"); v && v->t != Js::Null) { if (v->t != Js::Num) throw Bad("\"refine_cfg\" must be a number"); j.rcfg = v->num; }
+  if (!j.refine) return;
+  if (cfg.refiner.empty()) throw Bad("this worker has no refiner model configured");
+  if (j.rsteps < 1 || j.rsteps > 20) throw Bad("\"refine_steps\" must be between 1 and 20"); if (!(j.rcfg >= 1.0 && j.rcfg <= 10.0)) throw Bad("\"refine_cfg\" must be between 1 and 10 (1 = no guidance, half the time)");
+  if (j.RW < j.W || j.RH < j.H || j.RW % 16 || j.RH % 16) throw Bad("\"refine_width\" and \"refine_height\" must be multiples of 16, not smaller than the preview");
+  const long Tl = (std::lround(j.seconds * 25.0) - 1) / 8 + 1, rows = (2 * Tl - 1) * (j.RH / 16) * (j.RW / 16);
+  if (rows > kMaxRefineRows) throw Bad("the refined clip is too large for this worker: " + std::to_string(rows) + " video tokens, the limit is " + std::to_string(kMaxRefineRows) + " (1920x1088 for 10 s)"); }
 // inputs of the sampler node (ComfyUI graph) or the body of a native submission
 static void fill_params(Job& j, const Js& in) {
   j.prompt = need(in, "prompt", Js::Str, "a string")->s;
@@ -178,6 +200,7 @@ static void fill_params(Job& j, const Js& in) {
   if (const Js* v = in.find("reference_hint"); v && v->t != Js::Null) { if (v->t != Js::Str || (v->s != "auto" && v->s != "always" && v->s != "never")) throw Bad("\"reference_hint\" must be auto, always or never"); j.hint = v->s; }
   if (const Js* v = in.find("images"); v && v->t != Js::Null) { if (v->t != Js::Arr) throw Bad("\"images\" must be a list of uploaded file paths"); for (auto& e : v->a) { if (e.t != Js::Str || !safe_rel(e.s)) throw Bad("every entry of \"images\" must be a relative path of an uploaded file");
       if (!is_file(cfg.root + "/input/" + e.s)) throw Bad("image not found on the worker: " + e.s + " (upload it with POST /upload/image first)"); j.images.push_back(e.s); } }
+  fill_refine(j, in, false);
   if (j.steps < 1 || j.steps > 200) throw Bad("\"steps\" must be between 1 and 200");
   if (j.W < 64 || j.H < 64 || j.W % 16 || j.H % 16) throw Bad("\"width\" and \"height\" must be multiples of 16, at least 64");
   if (!(j.seconds >= 0.32 && j.seconds <= 10.0)) throw Bad("\"seconds\" must be between 0.32 and 10 (the model is trained on 10 s clips)");
@@ -189,6 +212,7 @@ static void check_prefix(const std::string& p) { if (!safe_rel(p)) throw Bad("\"
 
 // ---------------------------------------------------------------------------------------------------- the pipeline
 static std::unique_ptr<Engine4> E4; static std::unique_ptr<TextEnc> TE; static VaeWorker VAE; static VF g_neg; static long g_neg_T = 0;
+static std::unique_ptr<mref::Checkpoint> g_rck;   // refiner checkpoint (mapped at start when configured; its weights go to the cards only while a job refines)
 
 template <class F> static void upd(F f) { std::lock_guard<std::mutex> l(S.m); f(); }   // job fields the API reads are written under the scheduler lock
 static void run_job(Job& j) {
@@ -197,6 +221,9 @@ static void run_job(Job& j) {
   double t0 = now_ms(); upd([&] { j.stage = "text"; }); TextOut c = TE->encode(j.prompt, (int)j.images.size(), j.hint); upd([&] { for (auto& w : c.warn) j.warn.push_back(w); });
   VF cond = std::move(c.feats), neg; long Tn; if (j.has_negative) { TextOut n = TE->encode(j.negative, 0, "never"); neg = std::move(n.feats); Tn = n.T; } else { neg = g_neg; Tn = g_neg_T; }
   upd([&] { j.s_text = (now_ms() - t0) / 1000; }); if (j.cancel) return;
+  const bool sample = j.source.empty(); const int base_steps = sample ? j.steps : 0; VF x; const long Tc = c.T;
+  auto progress = [&](int value) { j.step = value; if (!j.client.empty()) hub.send(j.client, "{\"type\":\"progress\",\"data\":{\"value\":" + std::to_string(value) + ",\"max\":" + std::to_string(j.total_steps()) + ",\"prompt_id\":" + jstr(j.id) + ",\"node\":" + jstr(j.sampler_node) + "}}"); };
+  if (sample) {
   // 2. reference images
   Layout lc{Tl, Hh, Ww, La, c.T}, lu{Tl, Hh, Ww, La, Tn}; VF ref_rows;
   if (!j.images.empty()) { t0 = now_ms(); upd([&] { j.stage = "reference"; }); const std::string out = cfg.root + "/work/" + j.id + ".refs.safetensors"; std::vector<std::string> abs; for (auto& i : j.images) abs.push_back(cfg.root + "/input/" + i);
@@ -208,27 +235,40 @@ static void run_job(Job& j) {
     lu.refs = lc.refs; unlink(out.c_str()); upd([&] { j.s_ref = (now_ms() - t0) / 1000; }); if (j.cancel) return;
     if (lc.groups().n[0] > kMaxVideoRows) throw std::runtime_error("the reference images add too many rows for this worker: " + std::to_string(lc.groups().n[0]) + " video rows, the limit is " + std::to_string(kMaxVideoRows)); }
   // 3. sampling on the four GPUs (fresh per-job buffers: prompt length, references and size change the layout)
-  t0 = now_ms(); upd([&] { j.stage = "sample"; }); E4->clear_layouts(); E4->set_layouts({lc, lu}); E4->set_refs(ref_rows); VF x = unipc::noise(NX, j.seed);
+  t0 = now_ms(); upd([&] { j.stage = "sample"; }); E4->clear_layouts(); E4->set_layouts({lc, lu}); E4->set_refs(ref_rows); x = unipc::noise(NX, j.seed);
   auto den = [&](const VF& xs, double sigma) { VF vc, ac, vu, au; E4->forward_pair(xs.data(), xs.data() + nvid, cond.data(), neg.data(), (float)sigma * 1000.0f, vc, ac, vu, au); return unipc::guided_x0(xs, sigma, vc, ac, vu, au, 5.0f, 7.0f); };
-  const bool done = unipc::run(x, j.steps, den, [&](int i, const VF&, const VF&) { j.step = i + 1;
-    if (!j.client.empty()) hub.send(j.client, "{\"type\":\"progress\",\"data\":{\"value\":" + std::to_string(i + 1) + ",\"max\":" + std::to_string(j.steps) + ",\"prompt_id\":" + jstr(j.id) + ",\"node\":" + jstr(j.sampler_node) + "}}"); return !j.cancel.load(); });
+  const bool done = unipc::run(x, j.steps, den, [&](int i, const VF&, const VF&) { progress(i + 1); return !j.cancel.load(); });
   E4->clear_layouts(); upd([&] { j.s_sample = (now_ms() - t0) / 1000; }); if (!done || j.cancel) return;
-  // 4. latents -> MP4 (the latents are kept: the 1080p refiner will start from them)
-  t0 = now_ms(); const size_t sl = j.prefix.rfind('/'); const std::string sub = sl == std::string::npos ? "" : j.prefix.substr(0, sl); upd([&] { j.stage = "decode"; j.out_sub = sub; }); const std::string base = sl == std::string::npos ? j.prefix : j.prefix.substr(sl + 1);
+  } else {   // the saved latents of a finished job
+    mref::SafetensorsFile LF(j.src_latents); auto& v = LF.tensors.at("video"); auto& a = LF.tensors.at("audio");
+    if (v.dtype != "F32" || a.dtype != "F32" || v.numel() != nvid || a.numel() != naud) throw std::runtime_error("the saved latents do not match the job's size"); x.resize(NX); memcpy(x.data(), v.data, nvid * 4); memcpy(x.data() + nvid, a.data, naud * 4); }
+  // 4. the preview latents are kept (a later refine call starts from them)
+  const size_t sl = j.prefix.rfind('/'); const std::string sub = sl == std::string::npos ? "" : j.prefix.substr(0, sl); upd([&] { j.out_sub = sub; }); const std::string base = sl == std::string::npos ? j.prefix : j.prefix.substr(sl + 1);
   const std::string odir = cfg.root + "/output" + (sub.empty() ? "" : "/" + sub), ldir = cfg.root + "/latents" + (sub.empty() ? "" : "/" + sub); mkdirs(odir); mkdirs(ldir);
-  int n = 1; char suffix[32]; do { snprintf(suffix, sizeof suffix, "_%05d_", n++); } while (is_file(odir + "/" + base + suffix + ".mp4")); const std::string file = base + suffix + ".mp4"; upd([&] { j.out_file = file; }); const std::string lat = ldir + "/" + base + suffix + ".safetensors";
-  { mref::StOut o; o.add("video", {1, 48, Tl, Hh, Ww}, VF(x.begin(), x.begin() + nvid)); o.add("audio", {1, 64, La}, VF(x.begin() + nvid, x.end()));
+  int n = 1; char suffix[32]; do { snprintf(suffix, sizeof suffix, "_%05d_", n++); } while (is_file(odir + "/" + base + suffix + ".mp4")); const std::string file = base + suffix + ".mp4"; upd([&] { j.out_file = file; }); std::string lat = sample ? ldir + "/" + base + suffix + ".safetensors" : j.src_latents;
+  if (sample) { mref::StOut o; o.add("video", {1, 48, Tl, Hh, Ww}, VF(x.begin(), x.begin() + nvid)); o.add("audio", {1, 64, La}, VF(x.begin() + nvid, x.end()));
     o.meta = {{"job", j.id}, {"seed", std::to_string(j.seed)}, {"steps", std::to_string(j.steps)}, {"width", std::to_string(j.W)}, {"height", std::to_string(j.H)}, {"seconds", num(j.seconds, 2)}, {"engine", kVersion}}; if (!o.save(lat)) throw std::runtime_error("cannot write the latents file"); }
-  VAE.call("{\"op\":\"decode\",\"latents\":" + jstr(lat) + ",\"mp4\":" + jstr(odir + "/" + file) + "}", 900); upd([&] { j.s_decode = (now_ms() - t0) / 1000; });
+  // 5. refiner: the video latent at the refined size and twice the latent frames; the audio stays the preview's. The refiner's
+  // weights are on the cards only for this stage (6.1 GB each), so the decoder has the memory afterwards.
+  std::string tmp_lat;
+  if (j.refine) { t0 = now_ms(); upd([&] { j.stage = "refine"; }); rf::RefineOut R;
+    { rf::Refiner RFN(*g_rck, std::vector<int>(cfg.devs, cfg.devs + NR)); RFN.build(); if (j.cancel) return;
+      R = rf::refine(RFN, VF(x.begin(), x.begin() + nvid), Tl, Hh, Ww, j.RW, j.RH, cond.data(), Tc, neg.data(), Tn, j.rsteps, (float)j.rcfg, j.seed + 1, [&](int i, int, double) { progress(base_steps + i + 1); return !j.cancel.load(); }); }
+    upd([&] { j.s_refine = (now_ms() - t0) / 1000; }); if (R.latent.empty() || j.cancel) return;
+    tmp_lat = cfg.root + "/work/" + j.id + ".refined.safetensors"; mref::StOut o; o.add("video", {1, 48, R.T, R.H, R.W}, R.latent); o.add("audio", {1, 64, La}, VF(x.begin() + nvid, x.end())); if (!o.save(tmp_lat)) throw std::runtime_error("cannot write the refined latents"); lat = tmp_lat; }
+  // 6. latents -> MP4
+  t0 = now_ms(); upd([&] { j.stage = "decode"; });
+  try { VAE.call("{\"op\":\"decode\",\"latents\":" + jstr(lat) + ",\"mp4\":" + jstr(odir + "/" + file) + (j.refine ? ",\"fps25\":true" : "") + "}", 1800); } catch (...) { if (!tmp_lat.empty()) unlink(tmp_lat.c_str()); throw; }
+  if (!tmp_lat.empty()) unlink(tmp_lat.c_str()); upd([&] { j.s_decode = (now_ms() - t0) / 1000; });
 }
 static void worker_loop() {
   while (true) { JobP jp; { std::unique_lock<std::mutex> l(S.m); S.cv.wait(l, [] { return S.stopping || !S.queued.empty(); }); if (S.stopping) return; jp = Sched::pick(S.queued, S.served, S.serve_seq); if (!jp) continue; if (S.served.size() > 10000) S.served.clear(); S.running = jp; jp->st = Job::Running; jp->t_start = wall(); }
-    Job& j = *jp; logf("job %s (user %s) started: %ldx%ld, %.1f s, %d steps, seed %llu, %zu image(s)", j.id.c_str(), j.user.c_str(), j.W, j.H, j.seconds, j.steps, (unsigned long long)j.seed, j.images.size()); Job::St end = Job::Done;
+    Job& j = *jp; logf("job %s (user %s) started: %ldx%ld, %.1f s, %d steps, seed %llu, %zu image(s)%s%s", j.id.c_str(), j.user.c_str(), j.W, j.H, j.seconds, j.steps, (unsigned long long)j.seed, j.images.size(), j.refine ? (", refine to " + std::to_string(j.RW) + "x" + std::to_string(j.RH)).c_str() : "", j.source.empty() ? "" : (" from the latents of job " + j.source).c_str()); Job::St end = Job::Done;
     std::string err; try { run_job(j); if (j.cancel) end = Job::Cancelled; } catch (const std::exception& e) { end = Job::Failed; err = e.what(); E4->clear_layouts(); }
     { std::lock_guard<std::mutex> l(S.m); j.error = err; j.st = end; j.t_end = wall(); if (end == Job::Done) j.stage = "done"; S.running = nullptr; S.hist[j.id] = jp; S.order.push_back(j.id);
       while ((int)S.order.size() > cfg.keep_history) { S.hist.erase(S.order.front()); S.order.pop_front(); } persist_history(); }
     hub.send(j.client, "{\"type\":\"executing\",\"data\":{\"node\":null,\"prompt_id\":" + jstr(j.id) + "}}");
-    logf("job %s %s%s%s: text %.1f s, reference %.1f s, sampling %.1f s (%.2f s/step), decode %.1f s", j.id.c_str(), st_name(end), j.error.empty() ? "" : ": ", j.error.c_str(), j.s_text, j.s_ref, j.s_sample, j.step ? j.s_sample / j.step : 0.0, j.s_decode); } }
+    logf("job %s %s%s%s: text %.1f s, reference %.1f s, sampling %.1f s, refiner %.1f s, decode %.1f s", j.id.c_str(), st_name(end), j.error.empty() ? "" : ": ", j.error.c_str(), j.s_text, j.s_ref, j.s_sample, j.s_refine, j.s_decode); } }
 
 // ---------------------------------------------------------------------------------------------------- GPU telemetry (same JSON as /root/comfy/custom_nodes/gpu_stats)
 static std::string rd(const std::string& p) { return trim(slurp(p)); }
@@ -318,13 +358,27 @@ static void routes(srv::Server& sv) {
   // ----- native API
   sv.on("GET", "/api/v1/status", [](const srv::Request&, srv::Response& rs) { std::lock_guard<std::mutex> l(S.m);
     rs.json(200, std::string("{\"version\":") + jstr(kVersion) + ",\"model\":\"magi-2\",\"engine\":" + jstr(g_ready == 1 ? "ready" : g_ready == 0 ? "loading" : "failed") + ",\"message\":" + jstr(g_ready == 1 ? "" : g_ready_msg) + ",\"running\":" + (S.running ? job_json(*S.running, 0) : "null") +
-      ",\"queued\":" + std::to_string(S.queued.size()) + ",\"finished\":" + std::to_string(S.order.size()) + ",\"limits\":{\"max_queue\":" + std::to_string(cfg.max_queue) + ",\"max_per_user\":" + std::to_string(cfg.max_per_user) + ",\"max_clip_tokens\":" + std::to_string(kMaxClipRows) + ",\"max_video_rows\":" + std::to_string(kMaxVideoRows) + "},\"gpus\":[" + gpus_json() + "]}"); });
+      ",\"queued\":" + std::to_string(S.queued.size()) + ",\"finished\":" + std::to_string(S.order.size()) + ",\"limits\":{\"max_queue\":" + std::to_string(cfg.max_queue) + ",\"max_per_user\":" + std::to_string(cfg.max_per_user) + ",\"max_clip_tokens\":" + std::to_string(kMaxClipRows) + ",\"max_video_rows\":" + std::to_string(kMaxVideoRows) + ",\"max_refine_tokens\":" + std::to_string(kMaxRefineRows) + "},\"refiner\":" + (cfg.refiner.empty() ? "false" : "true") + ",\"gpus\":[" + gpus_json() + "]}"); });
   sv.on("POST", "/api/v1/jobs", [](const srv::Request& rq, srv::Response& rs) { if (not_ready(rs)) return; auto j = std::make_shared<Job>();
     try { Js b = mref::parse_js(rq.body); if (b.t != Js::Obj) throw Bad("a JSON object is expected"); j->user = need(b, "user_id", Js::Str, "a string")->s; if (j->user.empty() || j->user.size() > 200) throw Bad("\"user_id\" must be 1-200 characters");
       if (const Js* c = b.find("client_id"); c && c->t == Js::Str) j->client = c->s; if (const Js* m = b.find("meta"); m && m->t != Js::Null) j->meta = mref::to_json(*m);
       fill_params(*j, b); j->id = uuid4(); std::string hex; for (char c : j->id) if (c != '-') hex += c; j->prefix = "jobs/" + hex; if (const Js* p = b.find("filename_prefix"); p && p->t == Js::Str) j->prefix = p->s; check_prefix(j->prefix);
     } catch (const Bad& e) { return rs.error(400, e.what()); } catch (const std::exception& e) { return rs.error(400, std::string("invalid JSON: ") + e.what()); }
     std::string why; long pos = 0; if (!submit(j, false, why, pos)) return rs.error(429, why); rs.json(202, "{\"job_id\":" + jstr(j->id) + ",\"number\":" + std::to_string(j->number) + ",\"position\":" + std::to_string(pos) + "}"); });
+  // refine a finished job from its saved latents: a new job (text -> refiner -> decode), queued like any other
+  sv.on("POST", "/api/v1/jobs/", [](const srv::Request& rq, srv::Response& rs) { if (not_ready(rs)) return; std::string id = rq.path.substr(13); if (id.size() < 8 || id.compare(id.size() - 7, 7, "/refine")) return rs.error(404, "unknown call"); id = id.substr(0, id.size() - 7);
+    auto j = std::make_shared<Job>();
+    try { { std::lock_guard<std::mutex> l(S.m); JobP src = S.find(id); if (!src) return rs.error(404, "no such job"); if (src->st != Job::Done) return rs.error(409, "the job has not finished (state: " + std::string(st_name(src->st)) + ")");
+        if (!src->source.empty()) return rs.error(409, "that job is itself a refinement; refine its source job " + src->source);
+        j->user = src->user; j->prompt = src->prompt; j->negative = src->negative; j->has_negative = src->has_negative; j->hint = src->hint; j->images = src->images; j->seed = src->seed; j->steps = src->steps; j->W = src->W; j->H = src->H; j->seconds = src->seconds; j->source = src->id;
+        j->src_latents = cfg.root + "/latents" + (src->out_sub.empty() ? "" : "/" + src->out_sub) + "/" + src->out_file.substr(0, src->out_file.size() - 4) + ".safetensors"; }
+      if (!is_file(j->src_latents)) return rs.error(409, "the latents of that job are no longer on the worker");
+      Js b = mref::parse_js(trim(rq.body).empty() ? "{}" : rq.body); if (b.t != Js::Obj) throw Bad("a JSON object is expected");
+      if (const Js* u = b.find("user_id"); u && u->t == Js::Str && !u->s.empty()) { if (u->s.size() > 200) throw Bad("\"user_id\" must be 1-200 characters"); j->user = u->s; }
+      if (const Js* c = b.find("client_id"); c && c->t == Js::Str) j->client = c->s; if (const Js* m = b.find("meta"); m && m->t != Js::Null) j->meta = mref::to_json(*m);
+      fill_refine(*j, b, true); j->id = uuid4(); std::string hex; for (char c : j->id) if (c != '-') hex += c; j->prefix = "jobs/" + hex; if (const Js* p = b.find("filename_prefix"); p && p->t == Js::Str) j->prefix = p->s; check_prefix(j->prefix);
+    } catch (const Bad& e) { return rs.error(400, e.what()); } catch (const std::exception& e) { return rs.error(400, std::string("invalid JSON: ") + e.what()); }
+    std::string why; long pos = 0; if (!submit(j, false, why, pos)) return rs.error(429, why); rs.json(202, "{\"job_id\":" + jstr(j->id) + ",\"number\":" + std::to_string(j->number) + ",\"position\":" + std::to_string(pos) + ",\"source_job\":" + jstr(j->source) + "}"); }, true);
   sv.on("GET", "/api/v1/jobs", [](const srv::Request& rq, srv::Response& rs) { std::lock_guard<std::mutex> l(S.m);
     if (rq.path.size() > 13) { std::string id = rq.path.substr(13); const bool video = id.size() > 6 && id.substr(id.size() - 6) == "/video"; if (video) id = id.substr(0, id.size() - 6); JobP j = S.find(id); if (!j) return rs.error(404, "no such job");
       if (video) { if (j->st != Job::Done) return rs.error(409, "the job has no video (state: " + std::string(st_name(j->st)) + ")"); rs.file = cfg.root + "/output" + (j->out_sub.empty() ? "" : "/" + j->out_sub) + "/" + j->out_file; return; }
@@ -341,7 +395,7 @@ static void on_signal(int) { static const char m[] = "magi2d: signal received, s
 int main(int argc, char** argv) {
   for (int i = 1; i + 1 < argc; i += 2) { const std::string k = argv[i], v = argv[i + 1];
     if (k == "--port") cfg.port = atoi(v.c_str()); else if (k == "--root") cfg.root = v; else if (k == "--ckpt") cfg.ckpt = v; else if (k == "--te") cfg.te = v; else if (k == "--tok") cfg.tok = v; else if (k == "--neg-file") cfg.neg_file = v; else if (k == "--token-file") cfg.token_file = v;
-    else if (k == "--python") cfg.python = v; else if (k == "--worker") cfg.worker = v; else if (k == "--wan-vae") cfg.wan_vae = v; else if (k == "--turbo-vae") cfg.turbo_vae = v; else if (k == "--audio-vae") cfg.audio_vae = v; else if (k == "--fork") cfg.fork = v; else if (k == "--vae-gpu") cfg.vae_gpu = atoi(v.c_str());
+    else if (k == "--python") cfg.python = v; else if (k == "--worker") cfg.worker = v; else if (k == "--wan-vae") cfg.wan_vae = v; else if (k == "--turbo-vae") cfg.turbo_vae = v; else if (k == "--audio-vae") cfg.audio_vae = v; else if (k == "--fork") cfg.fork = v; else if (k == "--refiner") cfg.refiner = v; else if (k == "--vae-gpu") cfg.vae_gpu = atoi(v.c_str());
     else if (k == "--gpus") { cfg.gpus = v; const char* q = v.c_str(); for (int r = 0; r < NR; ++r) { cfg.devs[r] = atoi(q); q = strchr(q, ',') ? strchr(q, ',') + 1 : q; } } else { fprintf(stderr, "unknown option %s\n", k.c_str()); return 2; } }
   if (cfg.ckpt.empty() || cfg.te.empty() || cfg.wan_vae.empty() || cfg.turbo_vae.empty() || cfg.audio_vae.empty()) { fprintf(stderr, "usage: magi2d --ckpt <dir> --te <file> --wan-vae <file> --turbo-vae <file> --audio-vae <file> [--port 8192] [--root dir] [--gpus 0,1,2,3] [--vae-gpu 3]\n"); return 2; }
   for (const char* d : {"input", "output", "latents", "work", "state"}) mkdirs(cfg.root + "/" + d);
@@ -360,6 +414,7 @@ int main(int argc, char** argv) {
       if (!have) { t0 = now_ms(); TextOut n = TE->encode(neg_text, 0, "never"); g_neg = n.feats; g_neg_T = n.T; mref::StOut o; o.add("cond", {1, n.T, mref::Qwen35::kHidden}, g_neg); o.meta["sha"] = srv::b64(srv::sha1(neg_text)); o.save(cache); logf("default negative prompt encoded: %ld tokens (%.1f s), cached", n.T, (now_ms() - t0) / 1000); }
       else logf("default negative prompt: %ld tokens (from cache)", g_neg_T);
       t0 = now_ms(); mref::Checkpoint* ck = new mref::Checkpoint(cfg.ckpt, "magi2_preview_int8_convrot.safetensors.index.json"); E4.reset(new Engine4(*ck, cfg.devs)); logf("engine ready on 4 GPUs: %.2f GB of weights resident per card (%.1f s)", E4->res[0]->resident_bytes / 1e9, (now_ms() - t0) / 1000);
+      if (!cfg.refiner.empty()) { g_rck.reset(new mref::Checkpoint(cfg.refiner)); logf("refiner checkpoint mapped (its weights are loaded per refining job)"); } else logf("no refiner configured: jobs cannot ask for \"refine\"");
       Js p = VAE.call("{\"op\":\"ping\"}", 600); logf("VAE worker ready on %s", p.find("device") ? p.find("device")->s.c_str() : "?");
       g_ready = 1; worker = std::thread(worker_loop); logf("ready: accepting jobs on port %d", cfg.port);
     } catch (const std::exception& e) { g_ready_msg = std::string("startup failed: ") + e.what(); g_ready = -1; logf("ERROR: %s", g_ready_msg.c_str()); } });

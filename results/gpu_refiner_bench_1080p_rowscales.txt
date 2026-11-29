@@ -1,0 +1,24 @@
+4 card(s), resident 6.13 GB per card, built in 6.5 s
+switches: row scales 'qu', 0 weights
+latent 63x68x120 (514080 video tokens) + 69 text tokens, layout in 0.4 s; rows per card: 132864 128512 128512 132864
+card 0 (device 0): 15.66 GB in use
+card 1 (device 1): 15.44 GB in use
+card 2 (device 2): 15.44 GB in use
+card 3 (device 3): 15.66 GB in use
+forward 0: 15.86 s
+forward 1: 16.16 s
+stage (ms per forward)               card 0   card 1   card 2   card 3
+pre-adapter                              13       13       13       14
+state sweep + quantise                  770      746      747      772
+gates + QKV                            1109      968      985      990
+q/k/v prep                              396      363      362      369
+sync: V maxima                            6     1320     1254     1189
+sync: border keys and values            401      494      491      401
+attention: video queries               5405     5250     5211     4812
+attention: text queries                  98       91       91       93
+sync: text parts                        126      210      264      756
+gate + output projection               1023      914      918      902
+MLP (up/gate + SwiGLU, down)           6944     5871     5906     5946
+post-adapter                             40       37       36       37
+sum                                   16331    16278    16277    16281    wall 16373 ms
+output rms 1.0517

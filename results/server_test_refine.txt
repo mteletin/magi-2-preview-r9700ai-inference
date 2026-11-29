@@ -1,0 +1,21 @@
+PASS refine size over the limit is rejected  {'error': 'the refined clip is too large for this worker: 2322432 video tokens, the limit is 514080 (1920x1088 for 10 s)'}
+PASS refine_steps 0 is rejected  {'error': '"refine_steps" must be between 1 and 20'}
+PASS refine_width not a multiple of 16 is rejected  {'error': '"refine_width" and "refine_height" must be multiples of 16, not smaller than the preview'}
+PASS refining an unknown job answers 404  {'error': 'no such job'}
+PASS combined job accepted  {'job_id': '4bf6dba2-a7f0-46cc-8221-ed0791fb7a99', 'number': 17, 'position': 0}
+PASS combined job done
+PASS stages text, sample, refine, decode  ['text', 'sample', 'refine', 'decode', 'done']
+PASS step counter reached steps + refine_steps  (11, 11)
+PASS refined size defaulted to 544x304  {'prompt': 'A lighthouse on a cliff at dusk, waves below. A gull calls.', 'negative_prompt': None, 'images': [], 'reference_hint': 'auto', 'seed': 3, 'steps': 6, 'width': 256, 'height': 144, 'seconds': 10.0, 'filename_prefix': 'jobs/4bf6dba2a7f046cc8221ed0791fb7a99', 'refine': True, 'refine_width': 544, 'refine_height': 304, 'refine_steps': 5, 'refine_cfg': 2.0, 'source_job': None}
+   timings: {'text_s': 1.1, 'reference_s': 0.0, 'sample_s': 13.5, 'refine_s': 22.5, 'decode_s': 8.3}
+PASS refined video downloads  191379
+PASS refine call accepted  {'job_id': '0c5eb72b-20df-4232-9a10-673078d400ec', 'number': 18, 'position': 0, 'source_job': '4bf6dba2-a7f0-46cc-8221-ed0791fb7a99'}
+PASS refinement done without sampling  ('done', ['text', 'refine', 'decode', 'done'], None)
+PASS it reports its source and 2 steps  ('4bf6dba2-a7f0-46cc-8221-ed0791fb7a99', 2, 2)
+   timings: {'text_s': 1.1, 'reference_s': 0.0, 'sample_s': 0.0, 'refine_s': 9.1, 'decode_s': 8.1}
+PASS a refinement cannot be refined again  {'error': 'that job is itself a refinement; refine its source job 4bf6dba2-a7f0-46cc-8221-ed0791fb7a99'}
+PASS cancel accepted during refine  {'cancelled': '6a53621c-0e3c-4ebb-bbe6-a1d7f9936337'}
+PASS job ends cancelled  cancelled
+PASS a plain job runs afterwards
+ALL PASS
+exit 0

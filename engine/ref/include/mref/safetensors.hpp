@@ -79,6 +79,12 @@ class Checkpoint {
     Json j = parse_json(s.data(), s.size());
     for (auto& kv : j.find("weight_map")->obj) map_[kv.first] = kv.second.str;
   }
+  // one unsharded .safetensors file as a checkpoint
+  explicit Checkpoint(const std::string& file) {
+    const size_t sl = file.rfind('/'); dir_ = sl == std::string::npos ? "." : file.substr(0, sl); const std::string base = sl == std::string::npos ? file : file.substr(sl + 1);
+    auto sf = std::make_unique<SafetensorsFile>(file); for (auto& kv : sf->tensors) map_[kv.first] = base; meta = sf->meta; files_[base] = std::move(sf);
+  }
+  std::map<std::string, std::string> meta;   // header metadata (single-file checkpoints)
   bool has(const std::string& n) const { return map_.count(n) > 0; }
   const Tensor& get(const std::string& n) {
     auto it = map_.find(n); if (it == map_.end()) throw std::runtime_error("no tensor " + n);

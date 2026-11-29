@@ -48,3 +48,9 @@ Open point for the operator: a legacy dispatcher with client id prefix "mobvisio
   SandAI orders several images by the sorted key strings of {"<Figure N>": path}; the box takes them in Figure-number order (identical up to 9 images).
 - Structured prompts (feature request 3): the box flattens enhancer-schema JSON exactly as SandAI's json_to_compact_markdown (417 test cases identical to the fork). SandAI's fuller renderer (prompt_enhancement/pe_markdown.py) is now cached at docs-cache/sandai-src but is not ported; it belongs to their prompt-enhancement step (an LLM rewriting the prompt), which the box does not run.
 - Tokenizer note for anyone comparing token counts: MAGI-2's tokenizer isolates digits and capitals A-U (C064), so counts are higher than stock Qwen tokenisation.
+
+## Status update 2026-11-29 (later): refiner available on the worker
+- `Magi2Sampler` inputs accept `refine` (bool), `refine_width`, `refine_height`, `refine_steps`, `refine_cfg`. With `refine: true` the job returns the 1920x1088, 25 fps clip instead of the 896x512, 12.5 fps one; same audio. Progress frames then count sampler steps + refiner steps (`max` = their sum).
+- Time: about 21.5 min per job with `refine` instead of 16 (refiner 170 s, 1080p decode 175 s, no 540p decode).
+- Refining a clip that was already delivered at 540p is a native call, `POST /api/v1/jobs/<prompt_id>/refine` (new job id in the answer); it needs the job's latents, which `/mobvision/cleanup` removes.
+

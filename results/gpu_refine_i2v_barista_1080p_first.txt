@@ -1,0 +1,8 @@
+refiner: preview latent 32x32x56 -> 1920x1088 px = latent 63x68x120 (514080 video tokens); text cond 61 / neg 429; steps 5 cfg 2.0 seed 42; re-noise signal scale 0.8389104
+refiner ready 7.9 s (6.13 GB resident per card), 4 card(s)
+refiner step 1/5  34.2 s
+refiner step 2/5  35.2 s
+refiner step 3/5  35.5 s
+refiner step 4/5  35.8 s
+refiner step 5/5  36.1 s
+saved /root/magi2/runs/i2v_barista_1080p_refined.safetensors  refiner 178.9 s (35.8 s per step), total 187.0 s

@@ -1,0 +1,12 @@
+device cuda:0 model dtype torch.bfloat16 tokens 128520
+forward 0: 278.01 s, peak 15.6 GB, out (1, 48, 63, 34, 60) torch.float32 rms 0.7278
+forward 1: 275.19 s, peak 15.6 GB, out (1, 48, 63, 34, 60) torch.float32 rms 0.7278
+fork exit 0
+--- ours, one card (device 3), same latent shape
+1 card(s), resident 6.13 GB per card, built in 6.3 s
+latent 63x34x60 (128520 video tokens) + 69 text tokens, layout in 0.1 s; rows per card: 138368
+card 0 (device 3): 15.93 GB in use
+forward 0: 14.05 s
+forward 1: 14.15 s
+stage (ms per forward)               card 0
+sum                                   14161    wall 14181 ms

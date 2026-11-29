@@ -1,6 +1,6 @@
 # Decode our MAGI-2 latents with the fork's own VAE code on CPU: audio (Stable Audio Open VAE, 44.1 kHz) -> WAV,
 # video (MAGI-2 turbo decoder) -> MP4 at 12.5 fps with the audio muxed in.
-# usage: oracle_decode.py <latents.safetensors> <out_prefix> <stable_audio_ckpt> <turbo_vae> [--no-video] [--gpu]
+# usage: oracle_decode.py <latents.safetensors> <out_prefix> <stable_audio_ckpt> <turbo_vae> [--no-video] [--gpu] [--fps25]
 import os, sys, time, wave
 sys.path.insert(0, "/src/fork")
 import numpy as np, torch
@@ -10,6 +10,7 @@ args.cpu = "--gpu" not in sys.argv   # --gpu: decode with torch-ROCm on the firs
 import comfy.sd, comfy.utils
 from safetensors.torch import load_file
 lat_path, prefix, sa_ckpt, turbo = sys.argv[1:5]; do_video = "--no-video" not in sys.argv
+fps2 = 2 if "--fps25" in sys.argv else 1   # --fps25: a refined clip (twice the latent frames) plays at 25 fps instead of 12.5
 lat = load_file(lat_path)
 t0 = time.time(); audio_vae = comfy.sd.load_checkpoint_guess_config(sa_ckpt, output_vae=True, output_clip=False)[2]
 with torch.no_grad(): wav = audio_vae.decode(lat["audio"], latent_format="magi2")  # [B, samples, channels]
@@ -26,7 +27,7 @@ if do_video:
     print(f"video: {frames.shape[0]} frames {frames.shape[2]}x{frames.shape[1]} ({time.time()-t1:.1f}s)", flush=True)
     c = av.open(prefix + ".mp4", "w"); vs = c.add_stream("libx264", rate=25); vs.width, vs.height = frames.shape[2] // 2 * 2, frames.shape[1] // 2 * 2; vs.pix_fmt = "yuv420p"
     from fractions import Fraction
-    vs.time_base = Fraction(2, 25); as_ = c.add_stream("aac", rate=sr); as_.layout = "stereo" if w.shape[1] == 2 else "mono"
+    vs.time_base = Fraction(2, 25 * fps2); as_ = c.add_stream("aac", rate=sr); as_.layout = "stereo" if w.shape[1] == 2 else "mono"
     for i, fr in enumerate(frames):
         img = av.VideoFrame.from_ndarray((fr[: vs.height, : vs.width] * 255).astype(np.uint8), format="rgb24"); img.pts = i
         for p in vs.encode(img): c.mux(p)

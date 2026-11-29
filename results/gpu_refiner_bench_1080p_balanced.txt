@@ -1,0 +1,37 @@
+cards 0: forward 2.2 s
+cards 0,1,2,3: forward 0.9 s
+output: 0 of 74880 values differ
+cards A == cards B, bit for bit (every layer state and the output)
+cards 0: forward 15.5 s
+cards 0,1,2,3: forward 7.8 s
+output: 0 of 722304 values differ
+cards A == cards B, bit for bit (every layer state and the output)
+4 card(s), resident 6.13 GB per card, built in 8.0 s
+latent 19x22x36 + 37 text tokens; columns along axis 2: 9, part sizes in tiles 42|42|36|42, 18 tiles per column
+layer00.out state vs fp32 reference: video rel 0.3922% (cos 0.999992)   text rel 0.4836%
+layer15.out state vs fp32 reference: video rel 2.8719% (cos 0.999590)   text rel 4.1544%
+layer29.out state vs fp32 reference: video rel 1.9460% (cos 0.999811)   text rel 4.4050%
+output (video velocity) vs fp32 reference: rel 0.7980%  cos 0.999968   (15085 tokens, forward with hooks 16.8 s)
+4 card(s), resident 6.13 GB per card, built in 6.7 s
+latent 63x68x120 (514080 video tokens) + 69 text tokens, layout in 0.4 s; rows per card: 132864 128512 128512 132864
+card 0 (device 0): 15.66 GB in use
+card 1 (device 1): 15.44 GB in use
+card 2 (device 2): 15.44 GB in use
+card 3 (device 3): 15.66 GB in use
+forward 0: 16.48 s
+forward 1: 16.60 s
+stage (ms per forward)               card 0   card 1   card 2   card 3
+pre-adapter                              14       13       13       14
+state sweep + quantise                  820      794      793      820
+gates + QKV                            1326     1164     1162     1175
+q/k/v prep                              386      360      359      367
+sync: V maxima                            3      750      767      613
+sync: border keys and values            404      494      491      402
+attention: video queries               5258     5173     5103     4720
+attention: text queries                  96       91       89       85
+sync: text parts                        146      156      232      710
+gate + output projection                999      908      899      897
+MLP (up/gate + SwiGLU, down)           7289     6819     6808     6922
+post-adapter                             39       37       37       37
+sum                                   16780    16758    16754    16763    wall 16825 ms
+output rms 1.0517

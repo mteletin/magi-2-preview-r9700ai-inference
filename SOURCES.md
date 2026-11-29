@@ -7,7 +7,7 @@ Evidence levels: VERIFIED = read/measured by us here; AUTHOR-CLAIM = statement i
 |---|---|
 | Host | 4x Radeon AI PRO R9700 (gfx1201, 31.9 GiB each), 251 GiB RAM, 261 GB free disk at start (before 115.5 GB download) |
 | Weights | appmana/MAGI-2-preview-int8 rev 14bd09837669a3921cb4c7d530ab5c20085d4097 (HF lastModified 2026-11-13), diffusion_models/magi2_preview_int8_convrot-0000{1..3}-of-00003.safetensors + index, in /root/huggingface_cache/hub (sizes match the Hub listing byte for byte; SHA256 not yet checked against SHA256SUMS) |
-| Not downloaded | refiner (6.8 GB), turbo VAE, Wan2.2 VAE fp32, Qwen3.5-27B text encoder (appmana/Qwen3.5-27B-int8), audio VAE (Comfy-Org/stable-audio-open-1.0_repackaged) |
+| Also in the cache (same snapshot; stated as not downloaded on 2026-11-28, fetched since) | diffusion_models/magi2_refiner_int8_convrot.safetensors (6,797,335,679 bytes, 625 tensors; used by the refiner engine, C067), vae/magi2_turbo_vae.safetensors, vae/magi2_wan2.2_vae_fp32.safetensors; appmana/Qwen3.5-27B-int8 (text encoder); Comfy-Org/stable-audio-open-1.0 (audio VAE) |
 | Code (read only, never executed) | /root/magi2/src/fork-master, fork-mps, ck-src, ck-wheel |
 | Strata/DeepSeek | container ds-strata. Engine had died 2026-11-27 18:56 EET (GPU page fault on amdgpu 06:00.0, front-end stayed up and reported unhealthy). Restarted 2026-11-28 via `strata launch --stop/--preset vis1`; healthy, 4 GPUs ~32 GB used each. Cause of the fault unknown. |
 

@@ -1,0 +1,24 @@
+=== RF_ROW=''
+layer00.out state vs fp32 reference: video rel 0.3922% (cos 0.999992)   text rel 0.4836%
+layer10.out state vs fp32 reference: video rel 1.5717% (cos 0.999877)   text rel 1.7530%
+layer19.out state vs fp32 reference: video rel 3.7727% (cos 0.999292)   text rel 7.0577%
+layer29.out state vs fp32 reference: video rel 1.9460% (cos 0.999811)   text rel 4.4050%
+output (video velocity) vs fp32 reference: rel 0.7980%  cos 0.999968   (15085 tokens, forward with hooks 16.3 s)
+=== RF_ROW='q'
+layer00.out state vs fp32 reference: video rel 0.3918% (cos 0.999992)   text rel 0.4867%
+layer10.out state vs fp32 reference: video rel 1.5774% (cos 0.999876)   text rel 1.7580%
+layer19.out state vs fp32 reference: video rel 3.9455% (cos 0.999226)   text rel 7.7580%
+layer29.out state vs fp32 reference: video rel 2.1208% (cos 0.999776)   text rel 4.5395%
+output (video velocity) vs fp32 reference: rel 0.8614%  cos 0.999963   (15085 tokens, forward with hooks 16.2 s)
+=== RF_ROW='u'
+layer00.out state vs fp32 reference: video rel 0.4319% (cos 0.999991)   text rel 0.5017%
+layer10.out state vs fp32 reference: video rel 1.6782% (cos 0.999860)   text rel 1.9339%
+layer19.out state vs fp32 reference: video rel 4.2650% (cos 0.999095)   text rel 7.7063%
+layer29.out state vs fp32 reference: video rel 1.9739% (cos 0.999806)   text rel 4.9502%
+output (video velocity) vs fp32 reference: rel 0.7693%  cos 0.999971   (15085 tokens, forward with hooks 16.4 s)
+=== RF_ROW='qu'
+layer00.out state vs fp32 reference: video rel 0.4314% (cos 0.999991)   text rel 0.5116%
+layer10.out state vs fp32 reference: video rel 1.7002% (cos 0.999856)   text rel 1.9355%
+layer19.out state vs fp32 reference: video rel 4.2101% (cos 0.999118)   text rel 8.2634%
+layer29.out state vs fp32 reference: video rel 2.1410% (cos 0.999771)   text rel 4.4827%
+output (video velocity) vs fp32 reference: rel 0.8469%  cos 0.999964   (15085 tokens, forward with hooks 16.4 s)

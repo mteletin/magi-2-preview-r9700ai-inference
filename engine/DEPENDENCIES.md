@@ -21,3 +21,9 @@ Principle: we prefer native code we write and statically link, but only on evide
 | GPU attention | torch SDPA (aotriton), comfy-kitchen int8_attention | own HIP kernels: bf16 v2, INT8 v4/v5 (engine/hip/attn) | C039/C043/C045: SDPA ~48 TFLOPS; ours bf16 84 TFLOPS (0.23%); ours INT8 ~150 TOPS-eq = ck at 540p (1.58% vs 1.59%) | native (adds sink + LSE that ck lacks); ck kept as oracle |
 | Multi-GPU comms | RCCL | own P2P/host-staged copies via HIP | none yet (topology C010) | to benchmark |
 | Matrix-core intrinsics | rocWMMA | direct __builtin_amdgcn_wmma_* in one header | compile-only C013 | native |
+| Refiner (window attention, linears) | fork refiner.py through PyTorch | own: hip/refiner/refiner_k.hpp + the shared GEMM / rotq8 kernels | C067: fork 275-278 s per forward at 128,520 tokens on one card vs ours 14.1 s (19.6x), same memory; ours 0.8 % from fp32, 15.8-16.4 s per forward at 1080p on four cards | native |
+| Video decoder (turbo VAE) | fork TurboVAEDecoder through PyTorch / MIOpen | not written | C068: 136-176 s and 20 GB at 1080p, tiled | to replace first |
+| Audio decoder, image encoder, image files, MP4 / H.264 / AAC | PyTorch, SciPy, Pillow, PyAV / FFmpeg | not written | docs/dependencies.md | open (order proposed there) |
+
+Full run-time map and the proposed order of replacement: docs/dependencies.md.
+
