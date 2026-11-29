@@ -33,3 +33,4 @@ __pycache__/
 # third-party encoder sources and static libraries (built by scripts/build_codecs.sh; versions in SOURCES.md)
 /third_party/
 /engine/server/mp4_mux
+/engine/server/magi2d_libomp

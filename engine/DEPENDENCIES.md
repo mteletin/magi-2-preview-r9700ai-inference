@@ -28,6 +28,8 @@ Principle: we prefer native code we write and statically link, but only on evide
 | H.264 and AAC encoders | - | none (operator decision 2026-11-29: library code, statically linked) | x264 build 165, FFmpeg 8.1.3 AAC encoder only (scripts/build_codecs.sh) | library, static |
 | Wan 2.2 image encoder (reference images) | fork WanVAE through PyTorch | own: mref/wan_enc.hpp (CPU fp32, block GEMM) | C072: 6e-7 to 2e-6 from the fork's fp32 run, every stage within 1.4e-6; 0.89 s against 1.93 s at 896x512 | own |
 | Image files, Lanczos resize | Pillow (libjpeg-turbo, zlib) | own: mref/png.hpp (with inflate), jpeg.hpp, imgfile.hpp, image.hpp | C072: identical to Pillow on 2,301 JPEG and 414 PNG files and on 199 resize cases; 12-megapixel JPEG 0.11-0.22 s against 0.16-0.29 s; fuzzed under sanitizers | own (PNG and JPEG only) |
+| Thread pool (run-time behind `#pragma omp`) | libomp (LLVM OpenMP runtime, shared library) | own: engine/rt/threads.cpp (the compiler's 15 entry points on our pool; test engine/rt/threads_test.cpp) | C073: same object files linked either way: image encoder 0.68 s vs 0.67 s, audio decoder 1.23 vs 1.23 s, text encoder 2.54-2.58 vs 2.52-2.55 s, a whole job equal, outputs bit-identical; a region after a quiet period costs 0.2-0.8 ms more (workers sleep after 5 ms, libomp's spin for 200 ms) | own |
+| C++ runtime | libstdc++.so, libgcc_s.so | static link | C073 | static |
 
 Full run-time map and the proposed order of replacement: docs/dependencies.md.
 

@@ -60,3 +60,6 @@ PIL=https://raw.githubusercontent.com/python-pillow/Pillow/12.2.0/src
 for f in libImaging/Resample.c libImaging/Convert.c libImaging/Unpack.c libImaging/Paste.c libImaging/JpegDecode.c PIL/Image.py PIL/ImageOps.py PIL/JpegImagePlugin.py PIL/PngImagePlugin.py; do fetch pillow-12.2.0-$(basename $f) $PIL/$f; done
 LJT=https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/3.1.4.1/src
 for f in jidctint.c jdsample.c jdcolor.c jdcolext.c jdhuff.c jdphuff.c jdmarker.c jdcoefct.c jdmaster.c jdapimin.c jdinput.c jutils.c jdmainct.c; do fetch libjpeg-turbo-3.1.4.1-$f $LJT/$f; done
+# thread run-time (C073): the interface the compiler emits for `#pragma omp`, from the LLVM that hipcc is
+OMPSRC=https://raw.githubusercontent.com/ROCm/llvm-project/rocm-7.2.4/openmp/runtime/src
+for f in kmp_csupport.cpp kmp_sched.cpp kmp_dispatch.cpp kmp_runtime.cpp kmp.h; do fetch llvm-openmp-roc724-$f $OMPSRC/$f; done

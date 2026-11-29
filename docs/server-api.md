@@ -120,5 +120,7 @@ A reference image is fitted inside a white canvas whose long edge is the clip's 
 then both sides are floored to multiples of 32 (so an image is never cropped, only scaled; an image more elongated than 28:1 for
 an 896-pixel clip is refused). It is encoded by the Wan 2.2 image encoder in fp32 on the CPU: 0.9 s for a 16:9 image at 896x512.
 Server options: `--ref-encoder native|torch` (default native). With all stage options at their defaults the server starts no
-Python process and can run in the image without the Python stack (`scripts/server/start.sh`, `IMAGE=magi2-dev72`).
+Python process. `scripts/server/start.sh` runs it in the minimal image `magi2-run` when that exists (build it once with
+`scripts/build_runtime_image.sh`), else in the build image; `IMAGE=...` overrides. Environment: `OMP_NUM_THREADS` (CPU threads,
+default all), `MAGI2_SPIN_US` (how long idle CPU threads spin before sleeping, default 5000).
 Test: `scripts/server/test_reference.py`.

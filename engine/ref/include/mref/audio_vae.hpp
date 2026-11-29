@@ -21,15 +21,16 @@
 #include <string>
 #include <vector>
 #include "magi2.hpp"
+#include "bufpool.hpp"
 #include "sgemm_avx2.hpp"
 
 namespace mref::avae {
 constexpr long PADR = 28;   // zero rows on each side (the widest reach is 3 * 9 = 27 rows)
 constexpr int ZC = 64, HOP = 2048;
 struct Seq { long T = 0, C = 0; float* p = nullptr; Seq() {}
-  Seq(long t, long c) : T(t), C(c) { p = (float*)aligned_alloc(64, (((size_t)(t + 2 * PADR) * c * 4) + 63) / 64 * 64); memset(p, 0, (size_t)PADR * c * 4); memset(p + (size_t)(t + PADR) * c, 0, (size_t)PADR * c * 4); }   // only the margins are zeroed
-  ~Seq() { free(p); } Seq(const Seq&) = delete; Seq& operator=(const Seq&) = delete;
-  Seq(Seq&& o) noexcept : T(o.T), C(o.C), p(o.p) { o.p = nullptr; } Seq& operator=(Seq&& o) noexcept { if (this != &o) { free(p); T = o.T; C = o.C; p = o.p; o.p = nullptr; } return *this; }
+  Seq(long t, long c) : T(t), C(c) { p = (float*)bufpool().get((size_t)(t + 2 * PADR) * c * 4); memset(p, 0, (size_t)PADR * c * 4); memset(p + (size_t)(t + PADR) * c, 0, (size_t)PADR * c * 4); }   // only the margins are zeroed; the block may be a reused one (bufpool.hpp)
+  ~Seq() { bufpool().put(p); } Seq(const Seq&) = delete; Seq& operator=(const Seq&) = delete;
+  Seq(Seq&& o) noexcept : T(o.T), C(o.C), p(o.p) { o.p = nullptr; } Seq& operator=(Seq&& o) noexcept { if (this != &o) { bufpool().put(p); T = o.T; C = o.C; p = o.p; o.p = nullptr; } return *this; }
   float* row(long t) { return p + (t + PADR) * C; } const float* row(long t) const { return p + (t + PADR) * C; } };
 
 // sin for 4 floats through double precision (range reduction by pi/2 in two parts, Cephes polynomials): correctly rounded to
@@ -57,6 +58,10 @@ inline void snake(const Seq& x, Seq& y, const std::vector<float>& a, const std::
 // tap: one packed [Cout][K] matrix for a convolution (K = k * Cin, tap-major), or one per output phase for a transposed
 // convolution (K = 2 * Cin: the tap on x[t], then the tap on x[t - 1])
 struct Conv { long Cout = 0, Cin = 0; int k = 1, dil = 1, stride = 1; bool transposed = false; std::vector<PackedB> tap; std::vector<float> b; };
+// per-thread work buffers (im2col block, GEMM output, GEMM packing) that survive between convolutions: a fresh, zero-filled
+// 5.5 MB vector per thread per convolution cost more than a tenth of the decode
+struct Scratch { std::vector<float> A, P, abuf; };
+inline Scratch& scratch() { static thread_local Scratch s; return s; }
 struct Snk { std::vector<float> a, ib; };
 struct Res { Snk s1, s2; Conv c7, c1; };
 struct Blk { Snk s; Conv up; Res r[3]; };
@@ -81,7 +86,7 @@ struct Decoder { Conv first, last; Blk blk[5]; Snk fin; std::function<void(const
   // windows are laid side by side in a cache-sized buffer and go through one GEMM, so x and y are each passed once.
   static Seq conv_fwd(const Conv& c, const Seq& x, const Seq* add = nullptr) { Seq y(x.T, c.Cout); const long K = (long)c.k * c.Cin, MB = 96, nb = (x.T + MB - 1) / MB; const int h = (c.k - 1) / 2;
 #pragma omp parallel
-    { std::vector<float> A(c.k > 1 ? MB * K : 0), abuf;
+    { Scratch& S = scratch(); if (c.k > 1 && (long)S.A.size() < MB * K) S.A.resize(MB * K); std::vector<float> &A = S.A, &abuf = S.abuf;
 #pragma omp for schedule(static)
       for (long b = 0; b < nb; ++b) { const long t0 = b * MB, mb = std::min(MB, x.T - t0); const float* ap = x.row(t0);
         if (c.k > 1) { for (long i = 0; i < mb; ++i) for (int j = 0; j < c.k; ++j) memcpy(A.data() + i * K + (long)j * c.Cin, x.row(t0 + i + (long)(j - h) * c.dil), c.Cin * sizeof(float)); ap = A.data(); }
@@ -91,7 +96,7 @@ struct Decoder { Conv first, last; Blk blk[5]; Snk fin; std::function<void(const
   // transposed convolution, kernel 2s, stride s, padding s / 2: output o = t * s + r - s / 2 gets x[t] . W_r + x[t - 1] . W_{r + s}
   static Seq up_fwd(const Conv& c, const Seq& x) { const long s = c.stride, pad = s / 2, T = x.T, K = 2 * c.Cin, MB = 96, nb = (T + 1 + MB - 1) / MB; Seq y(T * s, c.Cout);
 #pragma omp parallel
-    { std::vector<float> A(MB * K), P(MB * c.Cout), abuf;
+    { Scratch& S = scratch(); if ((long)S.A.size() < MB * K) S.A.resize(MB * K); if ((long)S.P.size() < MB * c.Cout) S.P.resize(MB * c.Cout); std::vector<float> &A = S.A, &P = S.P, &abuf = S.abuf;
 #pragma omp for schedule(static)
       for (long b = 0; b < nb; ++b) { const long t0 = b * MB, mb = std::min(MB, T + 1 - t0);
         for (long i = 0; i < mb; ++i) { memcpy(A.data() + i * K, x.row(t0 + i), c.Cin * sizeof(float)); memcpy(A.data() + i * K + c.Cin, x.row(t0 + i - 1), c.Cin * sizeof(float)); }

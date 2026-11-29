@@ -1,0 +1,19 @@
+upload files/orient_exif_6.jpg              -> 200 {"name": "orient_exif_6.jpg", "subfolder": "reftest/6eadd29c", "type": "input"}
+upload files/p_640x427_k0_s2_q75_prog.jpg   -> 200 {"name": "p_640x427_k0_s2_q75_prog.jpg", "subfolder": "reftest/6eadd29c", "type": "input"}
+upload files/w_big_adam7_16.png             -> 200 {"name": "w_big_adam7_16.png", "subfolder": "reftest/6eadd29c", "type": "input"}
+upload files/p_250x131_k0_cmyk.jpg          -> 200 {"name": "p_250x131_k0_cmyk.jpg", "subfolder": "reftest/6eadd29c", "type": "input"}
+upload bad/other.webp                       -> 400 {"error": "this file cannot be used as a reference image: unsupported image format: webp (PNG and JPEG are supported)"}
+upload bad/other.gif                        -> 400 {"error": "this file cannot be used as a reference image: unsupported image format: gif (PNG and JPEG are supported)"}
+upload bad/truncated_60.jpg                 -> 400 {"error": "this file cannot be used as a reference image: JPEG: data ends inside a scan (truncated file)"}
+upload bad/corrupt_idat.png                 -> 400 {"error": "this file cannot be used as a reference image: PNG: a chunk fails its checksum"}
+upload bad/text.txt                         -> 400 {"error": "this file cannot be used as a reference image: unrecognised image file (PNG and JPEG are supported)"}
+upload bad/arithmetic.jpg                   -> 400 {"error": "this file cannot be used as a reference image: JPEG: arithmetic coding is not supported"}
+upload ref_barista_frame70.png -> 200 {"name": "ref_barista_frame70.png", "subfolder": "reftest/6eadd29c", "type": "input"}
+submit -> 202 {'job_id': 'a5ed9e33-7965-4469-8574-47e3ac26d2e5', 'number': 78, 'position': 0}
+     0.0 s  state running  stage text
+     2.5 s  state running  stage sample
+    37.4 s  state running  stage decode
+    37.9 s  state done  stage done
+{"state": "done", "error": null, "timings": {"text_s": 2.1, "reference_s": 0.1, "sample_s": 35.0, "refine_s": 0.0, "decode_s": 0.6, "video_decode_s": 0.1, "audio_decode_s": 0.5, "encode_s": 0.1}, "output": {"filename": "a5ed9e3379654469857447e3ac26d2e5_00001_.mp4", "subfolder": "jobs", "type": "output"}}
+latents copied to /root/magi2/runs/refenc/job_v08.safetensors
+OK

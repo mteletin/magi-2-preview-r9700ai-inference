@@ -14,6 +14,9 @@
 // (mref/audio_vae.hpp + resample.hpp). The MP4 is written here as well (encode.hpp: our container writer and colour conversion,
 // x264 and FFmpeg's AAC encoder linked statically). Reference images are read here too: our PNG and JPEG decoders, Pillow's
 // Lanczos arithmetic and the Wan 2.2 image encoder in fp32 on the CPU (mref/imgfile.hpp, image.hpp, wan_enc.hpp).
+// Linking (build.sh): the parallel loops are `#pragma omp`, served by our own thread run-time (engine/rt/threads.cpp) instead of
+// the OpenMP library; the C++ runtime is static. The binary needs libc, libm and the ROCm runtime; scripts/build_runtime_image.sh
+// makes the 277 MB image with exactly those libraries.
 // No Python runs in the default configuration. vae_worker.py (the fork's PyTorch / Pillow / PyAV paths in a child process) is
 // started only when an option asks for one of the earlier paths (--ref-encoder torch, --video-decoder torch, --audio-decoder
 // torch, --muxer pyav); that needs the magi2-oracle image.
@@ -71,7 +74,7 @@ struct Cfg { int port = 8192, devs[NR] = {0, 1, 2, 3}, vae_gpu = 3, max_queue = 
               python = "/opt/venv/bin/python3", worker = "/root/magi2/engine/server/vae_worker.py", wan_vae, turbo_vae, audio_vae, fork = "/src/fork", refiner, ref_encoder = "native", video_decoder = "native", audio_decoder = "native", muxer = "native", shm = "/dev/shm"; int aac_kbps = 256, crf = 23;
   bool needs_worker() const { return ref_encoder != "native" || video_decoder != "native" || audio_decoder != "native" || muxer != "native"; } };   // the Python side-process
 static Cfg cfg;
-static const char* kVersion = "magi2d 0.7";
+static const char* kVersion = "magi2d 0.8";
 static const long kMaxClipRows = 57344, kMaxVideoRows = 70000;   // clip alone (896x512, 10 s) and clip + reference rows (a 896x512 reference has 1,792)
 static const long kMaxRefineRows = 514080;   // refined clip: 1920x1088 for 10 s (63 x 68 x 120 latent positions)
 

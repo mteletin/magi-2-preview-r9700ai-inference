@@ -1,0 +1,25 @@
+magi2d 0.8, 2026-11-29: CPU use of the server process per stage of the same job (896x512, 10 s, 10 steps, seed 5, no reference image), by run-time behind the OpenMP pragmas
+=== run-time: libomp (image magi2-dev72)
+  stage text           2.5 s wall,    58.9 CPU-seconds (23.5 cores busy on average)
+  stage sample       103.5 s wall,   793.6 CPU-seconds (7.7 cores busy on average)
+  stage decode         4.0 s wall,    74.6 CPU-seconds (18.6 cores busy on average)
+state done error None total 110.0 s
+timings {"text_s": 2.3, "reference_s": 0.0, "sample_s": 103.7, "refine_s": 0.0, "decode_s": 3.6, "video_decode_s": 2.2, "audio_decode_s": 2.3, "encode_s": 1.2}
+=== run-time: ours (image magi2-dev72)
+  stage text           2.5 s wall,    56.1 CPU-seconds (22.3 cores busy on average)
+  stage sample       101.9 s wall,   798.9 CPU-seconds (7.8 cores busy on average)
+  stage decode         4.0 s wall,    51.9 CPU-seconds (12.9 cores busy on average)
+state done error None total 108.4 s
+timings {"text_s": 2.3, "reference_s": 0.0, "sample_s": 101.8, "refine_s": 0.0, "decode_s": 4.1, "video_decode_s": 2.2, "audio_decode_s": 2.3, "encode_s": 1.8}
+=== run-time: libomp (image magi2-dev72)
+  stage text           2.5 s wall,    59.0 CPU-seconds (23.5 cores busy on average)
+  stage sample       102.4 s wall,   799.2 CPU-seconds (7.8 cores busy on average)
+  stage decode         4.5 s wall,    77.4 CPU-seconds (17.1 cores busy on average)
+state done error None total 109.5 s
+timings {"text_s": 2.3, "reference_s": 0.0, "sample_s": 102.5, "refine_s": 0.0, "decode_s": 4.6, "video_decode_s": 2.2, "audio_decode_s": 2.4, "encode_s": 2.2}
+=== run-time: ours (image magi2-run)
+  stage text           2.5 s wall,    55.9 CPU-seconds (22.2 cores busy on average)
+  stage sample       101.4 s wall,   789.0 CPU-seconds (7.8 cores busy on average)
+  stage decode         4.5 s wall,    57.5 CPU-seconds (12.7 cores busy on average)
+state done error None total 108.5 s
+timings {"text_s": 2.3, "reference_s": 0.0, "sample_s": 101.6, "refine_s": 0.0, "decode_s": 4.1, "video_decode_s": 2.2, "audio_decode_s": 2.3, "encode_s": 1.8}

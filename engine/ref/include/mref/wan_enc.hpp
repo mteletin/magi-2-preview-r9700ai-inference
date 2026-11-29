@@ -25,16 +25,17 @@
 #include <string>
 #include <vector>
 #include "magi2.hpp"
+#include "bufpool.hpp"
 #include "sgemm_avx2.hpp"
 #include "turbo_vae.hpp"   // kMean, kStd: the Wan 2.2 latent statistics
 #include "vexp.hpp"
 #include "image.hpp"
 namespace mref::wenc {
 struct Map { long H = 0, W = 0, C = 0; float* d = nullptr;   // [H + 2][W + 2][C]; the border is zero, the interior is left for the producer
-  Map() {} Map(long h, long w, long c) : H(h), W(w), C(c) { const size_t n = (size_t)(h + 2) * (w + 2) * c * sizeof(float); d = (float*)aligned_alloc(64, (n + 63) / 64 * 64); if (!d) throw std::bad_alloc();
+  Map() {} Map(long h, long w, long c) : H(h), W(w), C(c) { d = (float*)bufpool().get((size_t)(h + 2) * (w + 2) * c * sizeof(float));   // possibly a reused block (bufpool.hpp)
     memset(at(-1, -1), 0, (size_t)(w + 2) * c * sizeof(float)); memset(at(h, -1), 0, (size_t)(w + 2) * c * sizeof(float)); for (long y = 0; y < h; ++y) { memset(at(y, -1), 0, c * sizeof(float)); memset(at(y, w), 0, c * sizeof(float)); } }
-  Map(Map&& o) noexcept : H(o.H), W(o.W), C(o.C), d(o.d) { o.d = nullptr; } Map& operator=(Map&& o) noexcept { if (this != &o) { free(d); H = o.H; W = o.W; C = o.C; d = o.d; o.d = nullptr; } return *this; }
-  Map(const Map&) = delete; Map& operator=(const Map&) = delete; ~Map() { free(d); }
+  Map(Map&& o) noexcept : H(o.H), W(o.W), C(o.C), d(o.d) { o.d = nullptr; } Map& operator=(Map&& o) noexcept { if (this != &o) { bufpool().put(d); H = o.H; W = o.W; C = o.C; d = o.d; o.d = nullptr; } return *this; }
+  Map(const Map&) = delete; Map& operator=(const Map&) = delete; ~Map() { bufpool().put(d); }
   float* at(long y, long x) { return d + ((y + 1) * (W + 2) + (x + 1)) * C; } const float* at(long y, long x) const { return d + ((y + 1) * (W + 2) + (x + 1)) * C; } };
 // weights [Cout][K], K = (dy * k + dx) * Cin + c
 struct Conv { long Cout = 0, Cin = 0; int k = 1, stride = 1; PackedB P; std::vector<float> b; };

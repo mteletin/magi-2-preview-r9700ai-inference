@@ -66,7 +66,8 @@ inline void sgemm_packed(const float* A, long lda, long M, const PackedB& B, flo
   constexpr long MB = 96; const long K = B.K, mt = (M + MB - 1) / MB, np = B.panels();
   const long want = 4L * omp_get_max_threads(); const long cs = std::max(1L, std::min(np, (want + mt - 1) / mt)), pcs = (np + cs - 1) / cs;
 #pragma omp parallel
-  { std::vector<float> abuf(sg::KC * MB + 64); float* ap = (float*)(((uintptr_t)abuf.data() + 31) & ~(uintptr_t)31);
+  { static thread_local std::vector<float> abuf; if (abuf.size() < (size_t)(sg::KC * MB + 64)) abuf.resize(sg::KC * MB + 64);   // kept per thread across calls
+    float* ap = (float*)(((uintptr_t)abuf.data() + 31) & ~(uintptr_t)31);
 #pragma omp for collapse(2) schedule(dynamic, 1)
     for (long ti = 0; ti < mt; ++ti) for (long cj = 0; cj < cs; ++cj) { const long m0b = ti * MB, m1b = std::min(M, m0b + MB), p0 = cj * pcs, p1 = std::min(np, p0 + pcs);
       for (long k0 = 0; k0 < K; k0 += sg::KC) { const long kc = std::min(sg::KC, K - k0); const bool acc = accumulate || k0 > 0;

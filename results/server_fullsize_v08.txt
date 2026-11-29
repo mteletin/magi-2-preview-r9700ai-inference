@@ -1,0 +1,12 @@
+upload -> 200 {'name': 'ref_barista_frame70.png', 'subfolder': 'runjob/400444f5', 'type': 'input'}
+submit -> 202 {'job_id': '504cf023-94af-4f13-8afb-6fa1b1b40152', 'number': 73, 'position': 0}
+  stage text           4.0 s wall,    95.9 CPU-seconds (23.8 cores busy on average)
+  stage reference      0.5 s wall,    11.8 CPU-seconds (23.6 cores busy on average)
+  stage sample       988.6 s wall,  7767.2 CPU-seconds (7.9 cores busy on average)
+  stage refine       173.3 s wall,   685.3 CPU-seconds (4.0 cores busy on average)
+  stage decode        15.5 s wall,   101.7 CPU-seconds (6.5 cores busy on average)
+state done error None total 1182.0 s
+timings {"text_s": 3.8, "reference_s": 0.7, "sample_s": 988.4, "refine_s": 173.3, "decode_s": 15.8, "video_decode_s": 13.7, "audio_decode_s": 2.2, "encode_s": 1.9}
+warnings []
+clip: /root/magi2/runs/i2v_barista_v08_1080p.mp4 2558840 bytes
+latents: /root/magi2/runs/i2v_barista_v08_1080p.safetensors

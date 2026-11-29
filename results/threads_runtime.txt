@@ -1,0 +1,75 @@
+engine/rt/threads.cpp against libomp, 2026-11-29 (Threadripper PRO 3945WX, 12 cores / 24 threads; same object files, linked either way)
+=== threads_test, run-time: ours
+max threads 24
+team size of a plain region: 24
+empty region, back to back: 4.83 us each
+region over 65,536 elements (sqrt + sum), back to back: 12.1 us each (checksum 1.235805e+11)
+empty region after 5 ms of quiet: 773.8 us average, 5032.7 us worst
+OK
+=== threads_test, run-time: libomp
+max threads 24
+team size of a plain region: 24
+empty region, back to back: 4.51 us each
+region over 65,536 elements (sqrt + sum), back to back: 9.9 us each (checksum 1.235805e+11)
+empty region after 5 ms of quiet: 3.5 us average, 33.3 us worst
+OK
+=== tools, run-time: libomp
+reference latent [48][32][56]: rel 2.253e-06 (max abs 9.95e-06) against the fork's fp32 run; rms 0.6251; worst of 0 stag
+encode alone: 0.672 s (attention 0.034 s), best of 7, 24 threads; conv1 0.004 stage 0 0.182 stage 1 0.164 stage 2 0.187 
+decoder alone, best of 3: 1.26 s (convolutions 1.13 s, Snake 0.12 s)
+whole chain vs the production output (44.1 kHz): rel 1.346e-06 (max abs 2.29e-06) = 117.4 dB below the signal; our wave rms 0.0398
+46 tokens -> /tmp/te_libomp.safetensors time 2.55 s: matrix products 2.36, delta rule 0.24, attention 0.06, no
+
+46 tokens -> /tmp/te_libomp.safetensors time 6.48 s: matrix products 6.14, delta rule 0.45, attention 0.18, no
+
+46 tokens -> /tmp/te_libomp.safetensors time 6.42 s: matrix products 6.13, delta rule 0.52, attention 0.22, no
+
+=== tools, run-time: ours
+reference latent [48][32][56]: rel 2.253e-06 (max abs 9.95e-06) against the fork's fp32 run; rms 0.6251; worst of 0 stag
+encode alone: 0.679 s (attention 0.033 s), best of 7, 24 threads; conv1 0.004 stage 0 0.189 stage 1 0.165 stage 2 0.187 
+decoder alone, best of 3: 1.23 s (convolutions 1.10 s, Snake 0.12 s)
+whole chain vs the production output (44.1 kHz): rel 1.346e-06 (max abs 2.29e-06) = 117.4 dB below the signal; our wave rms 0.0398
+46 tokens -> /tmp/te_ours.safetensors time 2.54 s: matrix products 2.35, delta rule 0.24, attention 0.06, norm
+
+46 tokens -> /tmp/te_ours.safetensors time 2.54 s: matrix products 2.35, delta rule 0.24, attention 0.06, norm
+
+46 tokens -> /tmp/te_ours.safetensors time 2.54 s: matrix products 2.34, delta rule 0.25, attention 0.06, norm
+
+=== tools, run-time: libomp
+reference latent [48][32][56]: rel 2.253e-06 (max abs 9.95e-06) against the fork's fp32 run; rms 0.6251; worst of 0 stag
+encode alone: 0.670 s (attention 0.034 s), best of 7, 24 threads; conv1 0.004 stage 0 0.183 stage 1 0.163 stage 2 0.185 
+decoder alone, best of 3: 1.23 s (convolutions 1.10 s, Snake 0.13 s)
+whole chain vs the production output (44.1 kHz): rel 1.346e-06 (max abs 2.29e-06) = 117.4 dB below the signal; our wave rms 0.0398
+46 tokens -> /tmp/te_libomp.safetensors time 2.52 s: matrix products 2.33, delta rule 0.24, attention 0.06, no
+
+46 tokens -> /tmp/te_libomp.safetensors time 2.53 s: matrix products 2.34, delta rule 0.24, attention 0.06, no
+
+46 tokens -> /tmp/te_libomp.safetensors time 2.54 s: matrix products 2.34, delta rule 0.24, attention 0.06, no
+
+=== tools, run-time: ours
+reference latent [48][32][56]: rel 2.253e-06 (max abs 9.95e-06) against the fork's fp32 run; rms 0.6251; worst of 0 stag
+encode alone: 0.682 s (attention 0.033 s), best of 7, 24 threads; conv1 0.004 stage 0 0.189 stage 1 0.166 stage 2 0.187 
+decoder alone, best of 3: 1.24 s (convolutions 1.11 s, Snake 0.13 s)
+whole chain vs the production output (44.1 kHz): rel 1.346e-06 (max abs 2.29e-06) = 117.4 dB below the signal; our wave rms 0.0398
+46 tokens -> /tmp/te_ours.safetensors time 2.56 s: matrix products 2.35, delta rule 0.26, attention 0.06, norm
+
+46 tokens -> /tmp/te_ours.safetensors time 2.58 s: matrix products 2.36, delta rule 0.27, attention 0.06, norm
+
+46 tokens -> /tmp/te_ours.safetensors time 6.42 s: matrix products 6.14, delta rule 0.46, attention 0.20, norm
+
+text features: identical files with both run-times
+=== audio decoder by idle policy
+ours MAGI2_SPIN_US=300: decoder alone, best of 3: 1.28 s (convolutions 1.16 s, Snake 0.12 s)
+ours MAGI2_SPIN_US=5000: decoder alone, best of 3: 1.24 s (convolutions 1.11 s, Snake 0.12 s)
+ours MAGI2_SPIN_US=200000: decoder alone, best of 3: 1.22 s (convolutions 1.09 s, Snake 0.13 s)
+libomp KMP_BLOCKTIME=5: decoder alone, best of 3: 1.23 s (convolutions 1.11 s, Snake 0.12 s)
+libomp KMP_BLOCKTIME=200: decoder alone, best of 3: 1.22 s (convolutions 1.10 s, Snake 0.12 s)
+=== where the audio decoder's time goes (our run-time, statistics on)
+decoder loaded in 0.6 s
+250 latents -> 10.00 s of stereo audio: decoder 1.35 s, resampling 0.14 s -> /tmp/a.f32
+threads.cpp: 169 regions (+0 nested, run on their caller), 24.0 threads on average, 0 with fewer than all; caller's time: starting workers 0.007 s, own share 1.428 s, waiting for the others 0.119 s
+decoder loaded in 0.8 s
+250 latents -> 10.00 s of stereo audio: decoder 1.27 s, resampling 0.16 s -> /tmp/a.f32
+the same measurement before the work buffers were recycled (earlier the same day, one cold decode): decoder 2.09 s; 124 regions, 24.0 threads on average; caller's time: starting workers 0.016 s, own share 0.710 s, waiting for the others 0.083 s  => 0.81 s inside parallel regions, 1.28 s outside (allocator: mapping, first-touch faults, unmapping of 130-260 MB blocks)
+note: te_encode shows occasional runs of 6.4 s instead of 2.5 s with either run-time (2 of 6 with libomp, 1 of 6 with ours, right after a server with 137 GB of mapped weights was stopped): the weights file is mapped anew by every run of the tool; not a property of the run-time
+spin limit study (engine/rt/build/micro.cpp, region over 524,288 floats back to back, our run-time): 300 us -> 93.5 us per region; 600 -> 107.3; 1000 -> 77.3; 2000 -> 67.5; 5000 -> 62.3; 20000 -> 61.1; libomp 62.6; libomp with KMP_BLOCKTIME=0: 111.6

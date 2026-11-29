@@ -1,0 +1,14 @@
+missing user_id -> 400 {'error': '"user_id" is required and must be a string'}
+too large -> 400 {'error': 'too large for this worker: 261120 video tokens, the limit is 57344 (896x512 for 10 s)'}
+submitted A1 position 0
+submitted A2 position 1
+submitted A3 position 2
+submitted B1 position 1
+submitted C1 position 2
+submitted B2 position 4
+scheduled order of the queue: ['B1', 'C1', 'A2', 'B2', 'A3'] (expected B1 C1 A2 B2 A3)
+cancel queued A3 -> 200 {'cancelled': '87313b18-81da-4580-9f63-633dcba31bbf'}
+B1: {'state': 'queued', 'position': 1, 'user_id': 'bob', 'meta': {'tag': 'B1', 'ticket': 123}}
+cancel running C1 -> 200 {'cancelled': '12efa4e1-1cbf-44c6-817b-3015f55ba948'}
+finish order: [('A1', 'done'), ('B1', 'done'), ('C1', 'cancelled'), ('A2', 'done'), ('B2', 'done')] (expected A1, B1, C1 cancelled, A2, B2)
+A1 result: done {'filename': 'ac8de67e7e944d7ab0fd3e62b4deba39_00001_.mp4', 'subfolder': 'jobs', 'type': 'output'} {'text_s': 1.1, 'reference_s': 0.0, 'sample_s': 13.5, 'refine_s': 0.0, 'decode_s': 2.1, 'video_decode_s': 0.4, 'audio_decode_s': 1.6, 'encode_s': 0.5}

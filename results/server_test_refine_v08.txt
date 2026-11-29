@@ -1,0 +1,20 @@
+PASS refine size over the limit is rejected  {'error': 'the refined clip is too large for this worker: 2322432 video tokens, the limit is 514080 (1920x1088 for 10 s)'}
+PASS refine_steps 0 is rejected  {'error': '"refine_steps" must be between 1 and 20'}
+PASS refine_width not a multiple of 16 is rejected  {'error': '"refine_width" and "refine_height" must be multiples of 16, not smaller than the preview'}
+PASS refining an unknown job answers 404  {'error': 'no such job'}
+PASS combined job accepted  {'job_id': '71dabf2b-4baf-438b-aebb-dd279be35251', 'number': 87, 'position': 0}
+PASS combined job done
+PASS stages text, sample, refine, decode  ['text', 'sample', 'refine', 'decode', 'done']
+PASS step counter reached steps + refine_steps  (11, 11)
+PASS refined size defaulted to 544x304  {'prompt': 'A lighthouse on a cliff at dusk, waves below. A gull calls.', 'negative_prompt': None, 'images': [], 'reference_hint': 'auto', 'seed': 3, 'steps': 6, 'width': 256, 'height': 144, 'seconds': 10.0, 'filename_prefix': 'jobs/71dabf2b4baf438baebbdd279be35251', 'refine': True, 'refine_width': 544, 'refine_height': 304, 'refine_steps': 5, 'refine_cfg': 2.0, 'source_job': None}
+   timings: {'text_s': 1.1, 'reference_s': 0.0, 'sample_s': 13.4, 'refine_s': 22.9, 'decode_s': 2.7, 'video_decode_s': 1.8, 'audio_decode_s': 2.2, 'encode_s': 0.5}
+PASS refined video downloads  291897
+PASS refine call accepted  {'job_id': '8e48af29-5176-4a64-8742-af17e96f9e5f', 'number': 88, 'position': 0, 'source_job': '71dabf2b-4baf-438b-aebb-dd279be35251'}
+PASS refinement done without sampling  ('done', ['text', 'refine', 'decode', 'done'], None)
+PASS it reports its source and 2 steps  ('71dabf2b-4baf-438b-aebb-dd279be35251', 2, 2)
+   timings: {'text_s': 1.1, 'reference_s': 0.0, 'sample_s': 0.0, 'refine_s': 9.5, 'decode_s': 2.6, 'video_decode_s': 1.8, 'audio_decode_s': 2.1, 'encode_s': 0.5}
+PASS a refinement cannot be refined again  {'error': 'that job is itself a refinement; refine its source job 71dabf2b-4baf-438b-aebb-dd279be35251'}
+PASS cancel accepted during refine  {'cancelled': '55b2463b-b449-4d78-a8db-f8c1c10d0c7c'}
+PASS job ends cancelled  cancelled
+PASS a plain job runs afterwards
+ALL PASS

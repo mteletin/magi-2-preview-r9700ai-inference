@@ -283,3 +283,8 @@ Notes for when we get there (reasoning, nothing built):
 - A job runs without any Python process; the server runs in the image without the Python stack (start.sh, IMAGE=magi2-dev72).
 - Behaviour changes: EXIF orientation is applied (as the fork's LoadImage does); uploads that are not usable PNG / JPEG files are answered with 400 and the reason.
 - Open: other image formats (asked the ai-tlt side which ones it sends), a minimal run-time image, own thread pool, static libstdc++.
+## Own thread run-time, static C++ runtime, minimal image (2026-11-29; C073; magi2d 0.8)
+- Operator, after the reference-image work: "please continue" (remaining dependency items 6-8).
+- Built: engine/rt/threads.cpp (our run-time behind `#pragma omp`; test engine/rt/threads_test.cpp; scripts/build_threads_test.sh, build_clang_tools.sh), mref/bufpool.hpp (recycled work buffers), engine/server/build.sh (separate compile and link, static libstdc++), engine/server/runtime-image/Dockerfile + scripts/build_runtime_image.sh (image magi2-run, 277 MB), scripts/server/run_job.py.
+- Result: the server binary needs libc, libm and the ROCm runtime; no OpenMP library, no Python, no shell in its image. Audio decode 1.97 -> 1.21 s and image encode 0.80 -> 0.67 s from the buffer reuse.
+- Open: image formats beyond PNG and JPEG; the g++-built validation tools still link libgomp (not part of a job).

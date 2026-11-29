@@ -1,4 +1,4 @@
-# Dependency map (first pass, 2026-11-29; items 1-5 of the proposal done the same day: no Python in a job)
+# Dependency map (first pass, 2026-11-29; all eight items of the proposal done the same day: no Python, no OpenMP library, a 277 MB run-time image)
 
 What the pipeline loads that we did not write, where, and what replacing it would take. Facts were read off the running system
 (`ldd`, package metadata inside the images, the code paths of `engine/server/vae_worker.py`); the "native plan" column is a
@@ -9,12 +9,12 @@ proposal with estimates, not something built. Policy and the head-to-head rule: 
 | stage | whose code | third-party code it executes |
 |---|---|---|
 | HTTP + WebSocket server, scheduler, JSON, SHA-1 / base64, safetensors reader and writer | ours (C++) | C and C++ standard libraries |
-| prompt normalisation, tokenizer, Qwen3.5-27B text encoder (CPU, AVX2) | ours (C++) | OpenMP runtime (`libomp` from ROCm's LLVM in `magi2d`, `libgomp` in the command-line tools) |
+| prompt normalisation, tokenizer, Qwen3.5-27B text encoder (CPU, AVX2) | ours (C++), threads from our own run-time since magi2d 0.8 (engine/rt/threads.cpp, C073) | C library (`libgomp` only in the g++-built command-line tools) |
 | MAGI-2 preview transformer, sampler (4 GPUs) | ours (HIP C++ kernels + host code) | HIP runtime and what it loads (section 3) |
 | refiner (4 GPUs) | ours | the same |
-| reference image -> latent | ours since magi2d 0.7 (C072): PNG and JPEG decoders, Pillow's Lanczos arithmetic, the Wan 2.2 image encoder (CPU, fp32) | OpenMP runtime |
+| reference image -> latent | ours since magi2d 0.7 (C072): PNG and JPEG decoders, Pillow's Lanczos arithmetic, the Wan 2.2 image encoder (CPU, fp32) | - |
 | video latent -> frames | ours since magi2d 0.4 (HIP kernels, C069); the fork's decoder is only a fallback | the HIP stack |
-| audio latent -> waveform | ours since magi2d 0.5 (CPU, fp32, C070): decoder and Fourier resampler; the fork's path is only a fallback | OpenMP runtime |
+| audio latent -> waveform | ours since magi2d 0.5 (CPU, fp32, C070): decoder and Fourier resampler; the fork's path is only a fallback | - |
 | frames + waveform -> MP4 | ours since magi2d 0.6 (C071): colour conversion and MP4 writer | x264 and FFmpeg's AAC encoder, statically linked (operator decision) |
 
 Since magi2d 0.7 no row runs in Python: with the default options the server starts no side-process and runs in the image
@@ -28,8 +28,11 @@ native video decoder the decode stage was 20-24 s at 540p and 136-176 s at 1080p
 
 ## 2. What `magi2d` links (ldd, inside the image)
 
-`libamdhip64.so.7`, `libomp.so`, `libstdc++.so.6`, `libm`, `libgcc_s`, `libc`; through libamdhip64: `libhsa-runtime64.so.1`,
-`librocprofiler-register.so.0`, `libdrm`, `libdrm_amdgpu`, `libelf`, `libnuma`, `libz`, `libzstd`.
+Since magi2d 0.8 the binary itself needs three libraries: `libamdhip64.so.7`, `libm`, `libc` (readelf NEEDED). The C++ runtime is
+linked statically and the OpenMP library is replaced by our own run-time. What the running process maps besides (read from
+/proc/<pid>/maps): through libamdhip64 `libhsa-runtime64.so.1`, `librocprofiler-register.so.0`, `libamd_comgr.so.3` (loaded at
+run time, 160 MB), `libstdc++`, `libgcc_s`, `libdrm`, `libdrm_amdgpu`, `libelf`, `libnuma`, `libz`, `libzstd`.
+Before 0.8: `libamdhip64.so.7`, `libomp.so`, `libstdc++.so.6`, `libm`, `libgcc_s`, `libc` and the same transitive set.
 No BLAS, no MIOpen, no rocWMMA, no HTTP / JSON / tokenizer / safetensors library.
 Command-line CPU tools (`te_encode`, `refiner_validate`, ...): `libstdc++`, `libgomp`, `libm`, `libgcc_s`, `libc`.
 
@@ -59,9 +62,9 @@ Estimates are reasoning from the shapes involved; each item would be validated a
 | 3 | Wan 2.2 image encoder (PyTorch) | DONE (C072): CPU, fp32, our GEMM; for one frame the video encoder is a 2D network | 6e-7 to 2e-6 from the fork's fp32 run (the fork's GPU run is 1e-6 from its CPU run); 0.9 s against 1.9 s | - |
 | 4 | Pillow: image file decoding and Lanczos resize | DONE (C072): own PNG (with inflate) and JPEG decoders, EXIF orientation, Pillow's resampling arithmetic | identical to Pillow on 2,715 test files and 199 resize cases; 1.1 million damaged files under sanitizers | open: other formats (WebP, HEIC, AVIF are refused with a reason) |
 | 5 | PyAV / FFmpeg: H.264, AAC, MP4 | DONE (C071): own MP4 writer and colour conversion; x264 + FFmpeg's AAC encoder as static libraries (scripts/build_codecs.sh) | removes Python from every job; fixed the 540p frame rate and the missing colour tags of the earlier path | - |
-| 6 | OpenMP runtime | own thread pool in the host code | removes `libomp` / `libgomp` | small |
-| 7 | dynamic `libstdc++` / `libgcc` | static link flags | one binary + the ROCm runtime | trivial |
-| 8 | Docker image with Python | the binary on the host (or a minimal image with only the ROCm runtime) | half done: the server runs in the build image, which has no part in a job beyond the ROCm runtime; a minimal image is not built | small |
+| 6 | OpenMP runtime | DONE (C073): engine/rt/threads.cpp implements the 15 entry points the compiler emits for our pragmas, on a pool of our own; the pragmas stay | within 1.5 % of libomp on the text encoder, image encoder and audio decoder, equal on a whole job, bit-identical results; idle cores are released after 5 ms instead of 200 ms | the g++-built validation tools still use libgomp |
+| 7 | dynamic `libstdc++` / `libgcc` | DONE (C073): `-static-libstdc++ -static-libgcc` | the binary needs libc, libm and libamdhip64 only | the ROCm libraries still load the shared libstdc++ for themselves |
+| 8 | Docker image with Python | DONE (C073): image `magi2-run`, built from scratch with exactly the 15 shared libraries the server maps: 277 MB instead of 42 GB, no shell, no Python, no compiler | scripts/build_runtime_image.sh; start.sh uses it when present | - |
 
 Decided by the operator on 2026-11-29: the encoders stay library code, statically linked (option a below).
 
@@ -81,7 +84,8 @@ codec libraries or our own encoders. No Python, no PyTorch, no ComfyUI code, no 
 ## 7. State after items 1-5 (2026-11-29, magi2d 0.7)
 A job executes: our binary; the C / C++ / OpenMP runtime libraries; the ROCm runtime and kernel driver; x264 and FFmpeg's AAC
 encoder inside the binary (by decision). No Python process, no PyTorch, no Pillow, no PyAV, no ComfyUI code.
-Open: items 6, 7 and the minimal image of item 8; image formats beyond PNG and JPEG.
+Open after magi2d 0.8 (C073): image formats beyond PNG and JPEG. Not ours and staying: the C library, the ROCm runtime with its
+metadata library and the kernel driver, x264 and FFmpeg's AAC encoder (static, by decision).
 
 ## 8. Earlier note, after items 1 and 2: what a job still ran that was not ours
 - Every job: the MP4 writer (PyAV -> FFmpeg: libx264, AAC encoder, MP4 muxer) in the Python side-process, 0.7-3.3 s. This is item 5; with the operator's decision it becomes statically linked FFmpeg / x264 code called from the server, plus our own or FFmpeg's muxer. It is also where the audio bitrate gets chosen (now AAC-LC at 128 kb/s, about 24 dB waveform SNR: C070).

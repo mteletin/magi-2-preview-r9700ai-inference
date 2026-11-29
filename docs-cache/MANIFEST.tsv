@@ -78,3 +78,8 @@
 2026-11-29T13:11:44+02:00	libjpeg-turbo-3.1.4.1-jdinput.c	b3c155ed22ce4b49431d4900392f09354275daa59602450fafc6b9cd7adfcc13	15218	https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/3.1.4.1/src/jdinput.c
 2026-11-29T13:11:45+02:00	libjpeg-turbo-3.1.4.1-jutils.c	70c0ba2953ca8f4abd6858d8ed71aa3266f37d529313b8e0cdfa0d1a43e31b2e	4129	https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/3.1.4.1/src/jutils.c
 2026-11-29T13:11:45+02:00	libjpeg-turbo-3.1.4.1-jdmainct.c	995f8132b3a56d251716ef67486d428d7aacf44aac0271d77624de988c55b6b2	20620	https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/3.1.4.1/src/jdmainct.c
+2026-11-29T14:08:11+02:00	llvm-openmp-roc724-kmp_csupport.cpp	e2f74d10c54fc3fc6e218f707ae5b5b1b8de845c19fa68cda18766559f5f5578	155933	https://raw.githubusercontent.com/ROCm/llvm-project/rocm-7.2.4/openmp/runtime/src/kmp_csupport.cpp
+2026-11-29T14:08:11+02:00	llvm-openmp-roc724-kmp_sched.cpp	ac776cad99d32004903a9d5031b43b6b633dcd28d9f93698017a4d35f7d8b038	42277	https://raw.githubusercontent.com/ROCm/llvm-project/rocm-7.2.4/openmp/runtime/src/kmp_sched.cpp
+2026-11-29T14:08:12+02:00	llvm-openmp-roc724-kmp_dispatch.cpp	3d1c825782db7bd2ad6f22aba82d48c66150b448ae30cf45f2f77f5103b542de	113352	https://raw.githubusercontent.com/ROCm/llvm-project/rocm-7.2.4/openmp/runtime/src/kmp_dispatch.cpp
+2026-11-29T14:08:12+02:00	llvm-openmp-roc724-kmp.h	4e609255a20fc4d80b936895df9e73fc96604d265585194cac6b6717809160ef	193584	https://raw.githubusercontent.com/ROCm/llvm-project/rocm-7.2.4/openmp/runtime/src/kmp.h
+2026-11-29T14:08:13+02:00	llvm-openmp-roc724-kmp_runtime.cpp	c797d0392e20d5383d43d1fab0ae318a1b55620cf0098dbcdedb14103c64b010	339496	https://raw.githubusercontent.com/ROCm/llvm-project/rocm-7.2.4/openmp/runtime/src/kmp_runtime.cpp
