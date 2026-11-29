@@ -102,7 +102,8 @@ newcomer does not wait behind another user's backlog. Example: A1 running, then 
   The file is decoded once on arrival (magi2d 0.7): PNG (any colour type, 8 / 16 bit, interlaced or not) and JPEG (baseline or
   progressive, grey / colour / CMYK) are accepted; anything else, and damaged or truncated files, get `400 {"error": "this file
   cannot be used as a reference image: <reason>"}` (for example `unsupported image format: webp (PNG and JPEG are supported)`).
-  Limit: 120 megapixels. The EXIF orientation is applied, alpha is dropped, as ComfyUI's LoadImage does. With
+  Limits: 120 megapixels per image, 256 MB per request (measured: a 25 MB file or a 108-megapixel JPEG answers in 0.5-1.4 s).
+  The EXIF orientation is applied, alpha is dropped, as ComfyUI's LoadImage does. With
   `--ref-encoder torch` (the earlier Pillow path) uploads are stored unchecked.
 - `POST /interrupt` (`{"prompt_id":..}` or empty = the running job), `POST /queue` `{"delete":[ids]}` or `{"clear":true}`,
   `POST /history` `{"delete":[ids]}` or `{"clear":true}` (entries only, files stay).

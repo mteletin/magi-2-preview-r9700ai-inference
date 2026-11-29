@@ -1,0 +1,33 @@
+Large reference images against the running server (magi2d 0.8, image magi2-run), 2026-11-29.
+Reason: the ai-tlt side answered that it sends PNG and JPEG only, byte for byte, up to 25 MB, without downscaling.
+Test files written with Pillow 10.2.0 (smooth colour field + grain); uploaded with curl to POST /upload/image, then removed.
+
+== limits in the code
+HTTP request body: 256 MB (engine/server/http.hpp, max_body; larger -> 413)
+image size: 120 megapixels, 65,535 per side (mref/png.hpp kMaxPixels; larger -> 400 with the reason)
+
+== POST /upload/image (the file is decoded once on arrival)
+file                        pixels        megapixels   file size   answer
+photo_108mp_q88.jpg         12000x9000    108.0        17.79 MB    200 in 1.05 s
+photo_108mp_prog.jpg        12000x9000    108.0        12.44 MB    200 in 1.36 s   (progressive)
+dense_24mp_q97.jpg          6000x4000      24.0        22.48 MB    200 in 0.53 s   (4:4:4, quality 97)
+scan_12mp.png               4200x2800      11.8        15.23 MB    200 in 0.33 s
+scan_19mp.png               5400x3600      19.4        25.13 MB    200 in 0.55 s
+over_limit_123mp.jpg        13000x9500    123.5         7.70 MB    400 in 0.01 s   "this file cannot be used as a reference image: JPEG: image dimensions 13000x9500 are not accepted"
+GET /view of photo_108mp_q88.jpg and scan_19mp.png: identical to the uploaded bytes.
+Server memory (docker stats): 2.16 GiB before, 2.26 GiB after the six uploads.
+
+== reference stage on the CPU for one such image (engine/ref/build/clang/refenc_validate_ours encode, 896x512 clip)
+file                        reference pixels   decode    resize    encode    peak memory of the tool
+photo_108mp_q88.jpg         896x672            0.95 s    0.03 s    0.90 s    1.79 GB
+photo_108mp_prog.jpg        896x672            1.39 s    0.03 s    0.91 s    1.79 GB
+dense_24mp_q97.jpg          896x576            0.50 s    0.01 s    0.78 s    1.46 GB
+scan_19mp.png               896x576            0.49 s    0.01 s    0.79 s    1.44 GB
+896x512 PNG (the usual)     896x512            0.01 s    0.00 s    0.72 s    1.33 GB
+
+== reading
+- Everything the ai-tlt side can send within its 25 MB cap is accepted; an upload costs at most about 1.4 s, the reference
+  stage of the job at most about 2.3 s instead of 0.7 s.
+- A 4:3 image takes 2,352 rows of the job (896x672) against 1,792 for 16:9: the row budget fits five of those.
+- Not done here: a sampled job with such an image, and a pixel comparison with Pillow at these sizes (C072 compared 2,715
+  smaller files and a set of large ones).

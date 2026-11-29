@@ -86,7 +86,7 @@ A job executes: our binary (4.7 MB; it calls 222 C library / maths functions and
 runtime with the libraries it loads, and the kernel driver; x264 and FFmpeg's AAC encoder inside the binary (by decision). No
 Python process, no PyTorch, no Pillow, no PyAV, no ComfyUI code, no OpenMP library, no shell in its image.
 Build from a clean start: `engine/docker/Dockerfile.build` (README, "Build"); verified byte-identical.
-Open after magi2d 0.8 (C073): image formats beyond PNG and JPEG. Not ours and staying: the C library, the ROCm runtime with its
+Image formats beyond PNG and JPEG: closed 2026-11-29, the ai-tlt side sends only those two (it converts WebP and GIF itself). Not ours and staying: the C library, the ROCm runtime with its
 metadata library and the kernel driver, x264 and FFmpeg's AAC encoder (static, by decision).
 
 ## 8. Earlier note, after items 1 and 2: what a job still ran that was not ours
