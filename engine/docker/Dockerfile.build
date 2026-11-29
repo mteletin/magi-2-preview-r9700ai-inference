@@ -1,0 +1,15 @@
+# Build image for the engine that depends on nothing local: Ubuntu 24.04 + the ROCm 7.2.4 HIP toolchain from AMD's apt
+# repository (hipcc = AMD clang 22, HIP headers and runtime, the kernel metadata library) + g++ 13, make, nasm (x264's assembly).
+# About 4 GB. Nothing here needs a GPU: compiling is offline; the kernels are built for gfx1201 by --offload-arch.
+# Build: docker build -t magi2-build -f engine/docker/Dockerfile.build engine/docker
+# (On the box where this was developed the same toolchain came from an existing image: Dockerfile.dev72.)
+FROM ubuntu:24.04
+ARG ROCM=7.2.4
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl gnupg g++ make nasm bzip2 xz-utils binutils file libxml2 && \
+    mkdir -p /etc/apt/keyrings && curl -fsSL https://repo.radeon.com/rocm/rocm.gpg.key | gpg --dearmor -o /etc/apt/keyrings/rocm.gpg && \
+    echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/rocm.gpg] https://repo.radeon.com/rocm/apt/${ROCM} noble main" > /etc/apt/sources.list.d/rocm.list && \
+    printf 'Package: *\nPin: release o=repo.radeon.com\nPin-Priority: 600\n' > /etc/apt/preferences.d/rocm-pin-600 && \
+    apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends hip-dev hip-runtime-amd hipcc rocm-llvm rocm-device-libs rocm-core comgr hsa-rocr && \
+    rm -rf /var/lib/apt/lists/* && /opt/rocm/bin/hipcc --version | head -2
+ENV ROCM_PATH=/opt/rocm PATH=/opt/rocm/bin:/opt/rocm/lib/llvm/bin:$PATH
+WORKDIR /work

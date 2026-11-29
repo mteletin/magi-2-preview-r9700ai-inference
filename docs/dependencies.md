@@ -81,9 +81,11 @@ measurable gain: uploads already run at the bus's speed and kernel launches are 
 
 After items 1-7 a job would execute: our binary, the C library, the ROCm runtime + kernel driver, and (by decision) the two
 codec libraries or our own encoders. No Python, no PyTorch, no ComfyUI code, no BLAS / MIOpen.
-## 7. State after items 1-5 (2026-11-29, magi2d 0.7)
-A job executes: our binary; the C / C++ / OpenMP runtime libraries; the ROCm runtime and kernel driver; x264 and FFmpeg's AAC
-encoder inside the binary (by decision). No Python process, no PyTorch, no Pillow, no PyAV, no ComfyUI code.
+## 7. State after all eight items (2026-11-29, magi2d 0.8)
+A job executes: our binary (4.7 MB; it calls 222 C library / maths functions and 23 HIP functions); the C library; the ROCm
+runtime with the libraries it loads, and the kernel driver; x264 and FFmpeg's AAC encoder inside the binary (by decision). No
+Python process, no PyTorch, no Pillow, no PyAV, no ComfyUI code, no OpenMP library, no shell in its image.
+Build from a clean start: `engine/docker/Dockerfile.build` (README, "Build"); verified byte-identical.
 Open after magi2d 0.8 (C073): image formats beyond PNG and JPEG. Not ours and staying: the C library, the ROCm runtime with its
 metadata library and the kernel driver, x264 and FFmpeg's AAC encoder (static, by decision).
 
