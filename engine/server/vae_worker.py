@@ -50,9 +50,11 @@ def audio(rq, lat):
     return w
 
 def write_mp4(rq, frames, w):
-    # frames: uint8 [F, H, W, 3]. H.264 (libx264) + AAC in MP4; 12.5 fps, or 25 fps for a refined clip (twice the frames)
-    tmp = rq["mp4"] + ".part"; c = av.open(tmp, "w", format="mp4"); vs = c.add_stream("libx264", rate=25); vs.width, vs.height = frames.shape[2] // 2 * 2, frames.shape[1] // 2 * 2; vs.pix_fmt = "yuv420p"
-    vs.time_base = Fraction(1, 25) if rq.get("fps25") else Fraction(2, 25); as_ = c.add_stream("aac", rate=SR); as_.layout = "stereo" if w.shape[1] == 2 else "mono"
+    # frames: uint8 [F, H, W, 3]. H.264 (libx264) + AAC (256 kb/s) in MP4; 12.5 fps, or 25 fps for a refined clip (twice the frames).
+    # Fallback only: the server writes its MP4s itself (engine/server/encode.hpp)
+    tmp = rq["mp4"] + ".part"; c = av.open(tmp, "w", format="mp4"); vs = c.add_stream("libx264", rate=25 if rq.get("fps25") else Fraction(25, 2)); vs.width, vs.height = frames.shape[2] // 2 * 2, frames.shape[1] // 2 * 2; vs.pix_fmt = "yuv420p"
+    # (until 2026-11-29 this set a 2/25 time base on a 25 fps stream, which does NOT slow it down: 540p clips came out as 5 s of video)
+    as_ = c.add_stream("aac", rate=SR); as_.layout = "stereo" if w.shape[1] == 2 else "mono"; as_.bit_rate = int(rq.get("aac_bitrate", 256000))
     for i in range(frames.shape[0]):
         img = av.VideoFrame.from_ndarray(np.ascontiguousarray(frames[i, : vs.height, : vs.width]), format="rgb24"); img.pts = i
         for p in vs.encode(img): c.mux(p)

@@ -147,3 +147,12 @@ Files: ref/include/mref/audio_vae.hpp, mref/resample.hpp, server/magi2d.hip (sta
 - Weight normalisation is computed at load from weight_g / weight_v (per index of dimension 0: the input channel for the transposed convolutions).
 - Time stretch = Fourier resampling with a plain mixed-radix DFT (smallest prime factor first, O(N * sum of factors)) in double; lengths are L * 2048 in and L * 1764 out.
 - In the server the decoder object is resident (0.5 s to load, about 0.6 GB of RAM); a job's audio thread starts with the video decode and its PCM goes to the muxer as raw float32 in /dev/shm.
+## MP4 writer and encoders as built (2026-11-29; C071)
+Files: server/mp4.hpp, server/encode.hpp, server/mux_cli.cpp, scripts/build_codecs.sh.
+- Split of responsibilities: the two encoders are libraries (x264 through its own API, FFmpeg's AAC encoder through libavcodec; both static, built with nothing else); everything around them is ours: colour conversion, sample bookkeeping, the MP4 container.
+- Colour: RGB -> BT.709 limited-range 4:2:0 in 15-bit fixed point; chroma filtered [1 2 1]/4 on even columns and averaged over two rows (H.264's default siting). Tagged twice: in the stream (x264 VUI) and in the container (colr/nclx). Frames are converted in batches of 24 in parallel, then handed to x264 in order.
+- x264: preset medium, CRF, High profile, headers out of band (avcC), 4-byte NAL lengths; its pts / dts (in frames) go straight into the sample table: dts is the decode index, ctts = (pts - dts) * ticks, the edit list starts at the first frame's composition time.
+- Time base: 12800 ticks per second for both rates (512 ticks per frame at 25 fps, 1024 at 12.5 fps). A frame rate is expressed by the sample durations; setting a time base on a stream that was created at another rate does not change it (the earlier 540p bug).
+- AAC: planar float in, 1024-sample frames, the last one short; the encoder's 1024 priming samples are removed by the audio track's edit list and the track's presented duration is the PCM length.
+- File layout: ftyp, moov (built twice: once to learn its size, then with the final chunk offsets), mdat with one-second chunks alternating video and audio. Written to a .part file and renamed.
+- Verification tool: scripts/mp4_check.py re-reads a file with FFmpeg's demuxer and decoders and compares frames (own inverse matrix) and audio with the sources.

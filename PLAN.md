@@ -272,3 +272,9 @@ Notes for when we get there (reasoning, nothing built):
 - Measured: 118 dB below the signal against the production output; 2.2 s alone, 2.4-2.9 s in the server; decode stage 3.5 s at 540p, 18.5 s at 1080p (unchanged in time; PyTorch is out of the decode stage).
 - Noticed: AAC at 128 kb/s leaves the audio about 24 dB (waveform) from the PCM; bitrate / encoder are to be chosen when the encoders are linked in.
 - Next (docs/dependencies.md): MP4 writer with statically linked H.264 and AAC encoders (removes Python from every job), then the image encoder and image files (reference images only).
+## MP4 writer and static encoders (2026-11-29; C071)
+- Operator: "AAC 256kb/s, go with removing python"; encoders stay library code, statically linked.
+- Built: scripts/build_codecs.sh (x264 build 165, FFmpeg 8.1.3 with only the AAC encoder), engine/server/mp4.hpp (own MP4 writer), encode.hpp (BT.709 conversion + encoder wrappers), mp4_mux command line, magi2d 0.6 writes its MP4s in-process; scripts/mp4_check.py reads files back against their sources.
+- Found and fixed: all earlier 540p MP4s had 5 s of video (25 fps) under 10 s of audio; colour was BT.601 without tags. Clips of the record re-created from their latents.
+- Audio in the file: 50 dB from the PCM at 256 kb/s (33 dB at 128).
+- Python is now used only for reference images (Pillow + the Wan 2.2 encoder in PyTorch): next.

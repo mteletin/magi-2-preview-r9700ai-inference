@@ -2,6 +2,7 @@
 # video (MAGI-2 turbo decoder) -> MP4 at 12.5 fps with the audio muxed in.
 # usage: oracle_decode.py <latents.safetensors> <out_prefix> <stable_audio_ckpt> <turbo_vae> [--no-video] [--gpu] [--fps25]
 import os, sys, time, wave
+from fractions import Fraction
 sys.path.insert(0, "/src/fork")
 import numpy as np, torch
 torch.set_num_threads(int(os.environ.get("OMP_NUM_THREADS", "24")))
@@ -25,9 +26,8 @@ if do_video:
     with torch.inference_mode(): frames = vvae.decode(lat["video"], latent_format="magi2")  # inference mode: the tiled fallback (large clips) updates its output in place
     frames = frames.reshape(-1, *frames.shape[-3:]).float().clamp(0, 1).cpu().numpy()  # [F, H, W, 3]
     print(f"video: {frames.shape[0]} frames {frames.shape[2]}x{frames.shape[1]} ({time.time()-t1:.1f}s)", flush=True)
-    c = av.open(prefix + ".mp4", "w"); vs = c.add_stream("libx264", rate=25); vs.width, vs.height = frames.shape[2] // 2 * 2, frames.shape[1] // 2 * 2; vs.pix_fmt = "yuv420p"
-    from fractions import Fraction
-    vs.time_base = Fraction(2, 25 * fps2); as_ = c.add_stream("aac", rate=sr); as_.layout = "stereo" if w.shape[1] == 2 else "mono"
+    c = av.open(prefix + ".mp4", "w"); vs = c.add_stream("libx264", rate=25 if fps2 == 2 else Fraction(25, 2)); vs.width, vs.height = frames.shape[2] // 2 * 2, frames.shape[1] // 2 * 2; vs.pix_fmt = "yuv420p"
+    as_ = c.add_stream("aac", rate=sr); as_.layout = "stereo" if w.shape[1] == 2 else "mono"   # (until 2026-11-29 a 2/25 time base was set on a 25 fps stream here: 540p clips came out as 5 s of video)
     for i, fr in enumerate(frames):
         img = av.VideoFrame.from_ndarray((fr[: vs.height, : vs.width] * 255).astype(np.uint8), format="rgb24"); img.pts = i
         for p in vs.encode(img): c.mux(p)

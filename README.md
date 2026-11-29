@@ -18,7 +18,7 @@ decode 19 s, both on the four cards).
 | `engine/assets/` | tokenizer files (Qwen, Apache-2.0) |
 | `oracle/` | scripts that run the model authors' own PyTorch code as the golden reference |
 | `scripts/` | build/run helpers (`scripts/gpu`, `scripts/server`), analysis, generators |
-| `experiments/` | the research record: `assumptions/`, `suppositions/`, `conclusions/` (C001-C070), each entry marked as established fact, reasoning or experiment |
+| `experiments/` | the research record: `assumptions/`, `suppositions/`, `conclusions/` (C001-C071), each entry marked as established fact, reasoning or experiment |
 | `docs/` | API reference (`server-api.md`), the contract with the Mobvision dispatcher, the dependency map (`dependencies.md`) |
 | `PLAN.md`, `RESEARCH.md`, `SOURCES.md`, `engine/DESIGN-NOTES.md` | plan and status log, research notes, sources, design as built |
 | `results/` | raw outputs of the experiments quoted in the conclusions |
@@ -36,6 +36,7 @@ appmana/Qwen3.5-27B-int8, Comfy-Org/stable-audio-open-1.0; the refiner is `diffu
 of the first), the fork checked out at `src/fork-master`.
 
 ```
+scripts/build_codecs.sh           # once: x264 and the AAC encoder as static libraries (third_party/codecs)
 engine/server/build.sh            # compile magi2d
 scripts/server/start.sh           # start it (container "magi2d", port 8192); all four GPUs must be free
 curl -s localhost:8192/api/v1/status
@@ -53,16 +54,17 @@ Tests: `make -C engine/ref test`, `engine/ref/build/tok_test`, `prompt_test`, `t
 `engine/ref/build/refiner_validate check` (CPU refiner against the fork's dump), `engine/hip/rt/refiner_test validate | same`
 (GPU refiner against the CPU reference; 1, 2 and 4 cards bit-identical); `engine/ref/build/vdec_validate check` and
 `engine/hip/rt/vdec_test validate` (video decoder, CPU and GPU, against the fork's dump); `engine/ref/build/adec_validate check`
-(audio decoder and resampler against the fork's dump);
+(audio decoder and resampler against the fork's dump); `scripts/mp4_check.py` (a written MP4 against its source frames and PCM);
 `scripts/server/test_comfy_flow.py`, `test_native_api.py`, `test_refine.py` (live server).
 
 ## What is native and what is not
 
 Native (our C++/HIP): the transformer forward on 1 or 4 GPUs, the refiner on 1, 2 or 4 GPUs, both samplers, the video decoder on
-1-4 GPUs, the audio decoder and its resampler (CPU, fp32), the text encoder and tokenizer (CPU), prompt normalisation, the
-HTTP/WebSocket server and scheduler.
-Still third-party code, in a Python side-process started by the server: the Wan 2.2 image encoder (PyTorch, only for jobs with
-reference images, about 2 s) and the MP4 writer (PyAV / FFmpeg: H.264 and AAC, 0.7 s at 540p, 3.3 s at 1080p). Everything third-party that a job executes is listed in `docs/dependencies.md`.
+1-4 GPUs, the audio decoder and its resampler (CPU, fp32), the MP4 writer and colour conversion, the text encoder and tokenizer (CPU), prompt
+normalisation, the HTTP/WebSocket server and scheduler.
+Library code linked statically into the server (by decision): x264 and FFmpeg's AAC encoder (`scripts/build_codecs.sh`).
+Still in a Python side-process started by the server: the Wan 2.2 image encoder and the image file handling (PyTorch, Pillow),
+used only by jobs with reference images, about 2 s. Everything third-party that a job executes is listed in `docs/dependencies.md`.
 
 ## Licences of what this builds on
 MAGI-2 weights and SandAI's inference code: Apache-2.0. Qwen3.5-27B: Apache-2.0. The ComfyUI fork and comfy-kitchen: GPL-3.0 /

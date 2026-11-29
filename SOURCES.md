@@ -33,3 +33,9 @@ Evidence levels: VERIFIED = read/measured by us here; AUTHOR-CLAIM = statement i
 - Earlier "GPUs idle" reading was a symptom of the dead DeepSeek engine, not a free machine.
 
 - 2026-11-28: SandAI-org/MAGI-2-preview (GitHub, main) source files read for the text encoder and reference images, cached in docs-cache/sandai-src/ (hashes in docs-cache/MANIFEST.tsv): inference/model/qwen35.py (tokenizer pattern, prompt flattening, hidden_states[-3], <Figure k> pooling), inference/pipeline/inference_engine.py (reference hint, image letterboxing, image map), inference/pipeline/preview_data_proxy.py (token order, positions, per-token time), prompt_enhancement/pe_markdown.py, configs. Licence Apache-2.0 (LICENSE cached).
+## Encoder libraries linked into the server (2026-11-29, scripts/build_codecs.sh; sources in third_party/src, not in the repository)
+| Library | Source | SHA-256 of the tarball | Build | Licence |
+|---|---|---|---|---|
+| x264 | https://code.videolan.org/videolan/x264/-/archive/stable/x264-stable.tar.bz2 (stable branch, X264_BUILD 165) | 740126cb48549ca4e2f09b4ae13beed592d5b54744044e38f28662fd96d0ba56 | static, 8-bit 4:2:0 only, no CLI | GPL-2.0-or-later |
+| FFmpeg 8.1.3 | https://ffmpeg.org/releases/ffmpeg-8.1.3.tar.xz | 7138d28c96d9d3e3af4ee3d8cad72741f8ffb40da90c1112235dea3ecd3178a3 | --disable-everything --enable-encoder=aac, libavcodec + libavutil only, static | LGPL-2.1-or-later |
+Player behaviour on untagged colour (C071): FFmpeg colorspace wiki and ticket 4978 (default RGB -> YUV matrix is BT.601, output untagged); W3C public-web-and-tv 2018-06 (Chrome and Firefox: BT.709 for HD, BT.601 for SD, 1024x576 counted as HD); Mozilla bug 1237562; Mux blog 2020-07-29. Level: REPORTED.

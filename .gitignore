@@ -30,3 +30,6 @@ core
 *.f32
 /docs-cache/*.pdf
 __pycache__/
+# third-party encoder sources and static libraries (built by scripts/build_codecs.sh; versions in SOURCES.md)
+/third_party/
+/engine/server/mp4_mux

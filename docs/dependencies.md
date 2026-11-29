@@ -1,4 +1,4 @@
-# Dependency map (first pass, 2026-11-29; items 1 and 2 of the proposal done the same day)
+# Dependency map (first pass, 2026-11-29; items 1, 2 and 5 of the proposal done the same day)
 
 What the pipeline loads that we did not write, where, and what replacing it would take. Facts were read off the running system
 (`ldd`, package metadata inside the images, the code paths of `engine/server/vae_worker.py`); the "native plan" column is a
@@ -15,9 +15,9 @@ proposal with estimates, not something built. Policy and the head-to-head rule: 
 | reference image -> latent | fork (Python) | Pillow (file decoding, Lanczos resize), PyTorch (Wan 2.2 encoder), NumPy, safetensors |
 | video latent -> frames | ours since magi2d 0.4 (HIP kernels, C069); the fork's decoder is only a fallback | the HIP stack |
 | audio latent -> waveform | ours since magi2d 0.5 (CPU, fp32, C070): decoder and Fourier resampler; the fork's path is only a fallback | OpenMP runtime |
-| frames + waveform -> MP4 | `vae_worker.py` | PyAV 18.1 -> FFmpeg libraries (libavcodec 62 with libx264 and its AAC encoder, libavformat) |
+| frames + waveform -> MP4 | ours since magi2d 0.6 (C071): colour conversion and MP4 writer | x264 and FFmpeg's AAC encoder, statically linked (operator decision) |
 
-The reference-image and MP4 rows run in one Python side-process. Its environment is the `magi2-oracle` image: Python 3.12,
+Only the reference-image row still runs in the Python side-process. Its environment is the `magi2-oracle` image: Python 3.12,
 142 installed distributions, 5.9 GB of site-packages (torch 2.9.1+rocm7.2.4, numpy 2.4.6, scipy 1.17.1, pillow 12.2.0, av 18.1.0,
 safetensors 0.8.0, comfy-kitchen 0.2.42, the ComfyUI fork at b7e50fb mounted read-only).
 
@@ -56,7 +56,7 @@ Estimates are reasoning from the shapes involved; each item would be validated a
 | 2 | audio decoder (PyTorch) + resampler (SciPy) | DONE (C070): CPU, fp32, 118 dB below the signal against the production output; runs while the cards decode the video | audio is the priority of this project: this stage is now ours end to end | open: 2.2-2.9 s could be trimmed (0.67 TFLOPS on the CPU) |
 | 3 | Wan 2.2 image encoder (PyTorch) | the convolution kernel of item 1 (it would need an fp32-accurate variant: the reference encodes in fp32), one frame | removes the last use of PyTorch (then no Python in a job) | medium once item 1 exists |
 | 4 | Pillow: image file decoding and Lanczos resize | own PNG and JPEG decoders + Pillow's resampling arithmetic | small inputs, but exact resize arithmetic matters for matching the reference | medium (two file formats; which others does the dispatcher send?) |
-| 5 | PyAV / FFmpeg: H.264, AAC, MP4 | own MP4 writer (small). For the codecs: see below | - | muxer small; encoders see below |
+| 5 | PyAV / FFmpeg: H.264, AAC, MP4 | DONE (C071): own MP4 writer and colour conversion; x264 + FFmpeg's AAC encoder as static libraries (scripts/build_codecs.sh) | removes Python from every job; fixed the 540p frame rate and the missing colour tags of the earlier path | - |
 | 6 | OpenMP runtime | own thread pool in the host code | removes `libomp` / `libgomp` | small |
 | 7 | dynamic `libstdc++` / `libgcc` | static link flags | one binary + the ROCm runtime | trivial |
 | 8 | Docker image with Python | the binary on the host (or a minimal image with only the ROCm runtime) | possible after items 1-5 | small |

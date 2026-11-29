@@ -1,0 +1,16 @@
+# 2026-11-29. scripts/mp4_check.py (PyAV 18.1 / FFmpeg in the oracle image as reader) on the barista clip; "reference" = the file the earlier PyAV path wrote from the same frames
+ours: barista_540p_native.mp4 | brands isomiso2avc1mp41 | video h264 High 896x512, 125 frames, rate 25/2, time base 1/12800, duration 10.000 s, start 0.000 s, 452 kb/s, colour primaries/trc/space/range 1/1/1/1 | audio aac LC 44100 Hz stereo, duration 10.000 s, start 0.000 s, 220 kb/s
+   decoded 125 frames (source 125), pts step [1024], first pts 0, key frames 1; RGB round trip on 9 frames: 40.05 dB reading as BT.709, 36.99 dB reading as BT.601
+   decoded audio: 441344 samples (source 441000), lag against the source 0 samples, difference 50.2 dB below the signal
+reference (PyAV path): i2v_barista_896x512_100steps.mp4 | video h264 High 896x512, 125 frames, rate 25, time base 1/12800, duration 5.000 s | colour 2/2/2/0 (unspecified) | audio aac LC, duration 10.000 s, 128 kb/s
+   decoded 125 frames (source 125), pts step [512], first pts 0, key frames 1; RGB round trip on 9 frames: 36.54 dB reading as BT.709, 38.83 dB reading as BT.601
+   decoded audio: 441344 samples (source 441000), lag against the source 0 samples, difference 33.1 dB below the signal
+ours: barista_1080p_native.mp4 | video h264 High 1920x1088, 249 frames, rate 25, duration 9.960 s, 1461 kb/s, colour 1/1/1/1 | audio aac LC, duration 10.000 s, 220 kb/s
+   decoded 249 frames (source 249), pts step [512], first pts 0, key frames 1; RGB round trip on 9 frames: 42.43 dB reading as BT.709, 38.06 dB reading as BT.601
+   decoded audio: 441344 samples (source 441000), lag against the source 0 samples, difference 50.2 dB below the signal
+reference (PyAV path), 1080p: RGB round trip on 9 frames: 38.10 dB reading as BT.709, 42.39 dB reading as BT.601; audio 33.1 dB below the signal
+# durations of earlier 540p files (all 125 frames, average rate 25, video duration 5.00 s, audio 10.00 s): runs/news_896x512_100steps_server.mp4, server/output/tests/news_540p_server_00001_.mp4, runs/barista_896x512_100steps_tp4i.mp4, runs/i2v_barista_896x512_100steps.mp4
+# mp4_mux timings: 540p: colour conversion 0.03 s, H.264 0.36 s (452 kb/s), AAC 0.24 s (221 kb/s); 1080p: 0.19 s, 1.28 s (1453 kb/s), 0.27 s
+# magi2d 0.6: refine of the news job: {'text_s': 2.8, 'refine_s': 172.6, 'decode_s': 16.9, 'video_decode_s': 14.1, 'audio_decode_s': 2.8, 'encode_s': 2.6} total 192 s
+#             540p, 2 steps: {'sample_s': 19.6, 'decode_s': 3.7, 'video_decode_s': 2.5, 'audio_decode_s': 2.9, 'encode_s': 0.8}
+#             outputs read back: 1920x1088, 249 frames, rate 25, 9.96 s, audio 10.00 s 235 kb/s; 896x512, 125 frames, rate 25/2, 10.00 s, audio 221 kb/s; colourspace bt709

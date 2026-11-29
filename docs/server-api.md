@@ -29,7 +29,9 @@ Data on disk (`/root/magi2/server/`): `input/` uploads, `output/` videos, `laten
 | `refine_cfg` | 1..10 | 2.0 | 1 = no guidance, half the refiner time |
 
 Guidance of the sampler is fixed (video 5, audio 7). Video is 12.5 fps (125 frames for 10 s), or 25 fps (249 frames) after the
-refiner; H.264 + AAC stereo 44.1 kHz.
+refiner. MP4 with the index first ("fast start"): H.264 High (CRF 23), BT.709 limited range and tagged as such; AAC-LC stereo
+44.1 kHz at 256 kb/s (server options `--crf`, `--aac-kbps`). Files written before magi2d 0.6 had 540p video at 25 fps (5 s of
+video for 10 s of audio) and untagged BT.601 colour.
 
 ### Reference images
 Each image conditions the clip through extra rows plus one text vector pooled over its `<Figure N>` token in the prompt.
@@ -68,7 +70,8 @@ denoises it in 5 guided steps with the same prompt. It changes the picture only:
   run, then finished jobs (newest first).
 - `GET /api/v1/jobs/<id>` - one job: `state`, `stage` (text, reference, sample, refine, decode), `step`/`steps`, `position`, timestamps,
   `params`, `meta`, `output` (`filename`, `subfolder`, `type`), `error`, `warnings`, `timings` (`text_s`, `reference_s`, `sample_s`,
-  `refine_s`, `decode_s`, and inside the decode stage `video_decode_s` (GPUs) and `audio_decode_s` (CPU, at the same time)).
+  `refine_s`, `decode_s`, and inside the decode stage `video_decode_s` (GPUs), `audio_decode_s` (CPU, at the same time) and
+  `encode_s` (H.264 + AAC + MP4)).
 - `GET /api/v1/jobs/<id>/video` - the MP4 (409 until the job is done).
 - `DELETE /api/v1/jobs/<id>` - cancel: a queued job leaves the queue, a running job stops at its next sampler step.
 - `GET /api/v1/status` - version, engine state, running job, queue length, limits, GPU telemetry.
