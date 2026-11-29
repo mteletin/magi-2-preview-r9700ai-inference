@@ -1,0 +1,16 @@
+First job from the ai-tlt side through the whole chain (generation worker -> relay relay-host:8192 -> magi2d on this box).
+2026-11-29, local time. Seen by a watcher on the native API and in the server log (which is in UTC, 2 h behind).
+
+20:24:49  job 94 (id 82fe67be-99b0-42a6-8ada-86a50c622e5c) arrived over the ComfyUI surface: user and client id "aitlt-h3-ai-tlt-workers"
+          896x512, 6.0 s, 100 steps, seed 4248281733778457, one reference image mvh3/3bb9aae85da2435c869077632042dce5/image0.png, no refiner
+          prompt: The figure from the reference picture stands in a softly lit white studio and turns slowly toward the camera, then
+          takes two calm steps forward. The camera pushes in gently. Natural, smooth motion, steady framing.
+20:33:04  done, no error, no warnings: text 3.3 s, reference 0.6 s, sampling 486.0 s (4.86 s per step for a 6 s clip),
+          decode + MP4 1.9 s (video 1.2 s on the cards, audio 1.4 s on the CPU beside it, file 0.5 s)
+          output mvh3/3bb9aae85da2435c869077632042dce5_00001_.mp4
+20:33:06  "cleanup for 3bb9aae85da2435c869077632042dce5 removed 3 item(s)": the worker fetched the clip and removed its files and
+          its history entry here, as the contract says. Nothing of the job is left on the box, so the clip was not looked at here.
+
+GitLab at 20:33: ai-tlt-tools 5b550f5, ai-tlt-mobvision 25df1e1, ai-tlt-studio 9285395, ai-tlt-infra 919eb63 (the commits the ai-tlt
+side had named), ai-tlt-workers d98ee3b (one newer than the 16949c9 it named), ai-tlt 797583e.
+Not known from this side: whether the model row is enabled in the application, and how the clip looks and sounds.
