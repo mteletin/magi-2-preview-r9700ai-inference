@@ -1,0 +1,9 @@
+imgfuzz (ASan + UBSan build), 2026-11-29: mutated valid PNG / JPEG files through mref/imgfile.hpp
+first run found one defect: an over-subscribed JPEG Huffman table wrote past the 512-entry lookup (fixed: checked per code)
+after the fix:
+  campaign a: 2653 seed files, 250000 mutations -> decoded 66451, refused 183549; sanitizer reports: 0
+  campaign b: 2653 seed files, 250000 mutations -> decoded 70024, refused 179976; sanitizer reports: 0
+  campaign c: 408 seed files, 250000 mutations -> decoded 34700, refused 215300; sanitizer reports: 0
+  campaign d: 2686 seed files, 250000 mutations -> decoded 67023, refused 182977; sanitizer reports: 0
+  (b and c: PNG chunk CRC and zlib Adler-32 checks switched off so that damaged data reaches inflate, the filters and the pixel unpacking)
+  plus two runs of 60,000 before these (seed 1 all files, seed 2 PNG without checksums): clean

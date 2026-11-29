@@ -67,3 +67,9 @@ Open point for the operator: a legacy dispatcher with client id prefix "mobvisio
 ## Status update 2026-11-29 (night): MP4 written by the server itself (magi2d 0.6)
 - Output files: 896x512 clips are 125 frames at 12.5 fps = 10.00 s; refined clips 249 frames at 25 fps; AAC-LC 256 kb/s; BT.709, tagged; index before the media data. Before 0.6 the 896x512 files carried their 125 frames at 25 fps (5 s of video under 10 s of audio): any 540p file fetched from the worker before this version should be regenerated (none went through the dispatcher).
 - Decode stage 3.7 s (540p) / 17 s (1080p).
+
+## Status update 2026-11-29 (late night): reference images handled by the server itself (magi2d 0.7)
+- No change to calls, graph, progress or outputs.
+- POST /upload/image now checks the file: PNG and JPEG are accepted; other formats (WebP, GIF, BMP, TIFF, HEIC, AVIF) and damaged files are answered with 400 `{"error": "this file cannot be used as a reference image: <reason>"}`. Earlier any bytes were stored and a bad file failed the job at the reference stage.
+- The EXIF orientation is applied (phone photos arrive upright), as ComfyUI's LoadImage does; the earlier worker path did not.
+- Asked the ai-tlt side (message of 2026-11-29): which formats its uploads can have, whether it converts before uploading, the largest dimensions. No answer yet at the time of writing; until then the 400 is the contract for other formats.

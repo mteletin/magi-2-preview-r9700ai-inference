@@ -17,7 +17,7 @@ args.cpu = os.environ.get("MAGI2_VAE_CPU", "") == "1"
 import av
 import comfy.sd, comfy.utils
 from comfy_extras.nodes.nodes_magi2 import SPATIAL_STRIDE, encode_reference, reference_pixels
-from PIL import Image
+from PIL import Image, ImageOps
 from safetensors.torch import load_file, save_file
 
 PATHS = {k: os.environ[k] for k in ("MAGI2_WAN_VAE", "MAGI2_TURBO_VAE", "MAGI2_AUDIO_VAE")}
@@ -36,7 +36,7 @@ def model(name):
 def encode_refs(rq):
     width, height = rq["width"] - rq["width"] % SPATIAL_STRIDE, rq["height"] - rq["height"] % SPATIAL_STRIDE; out = {}; shapes = []
     for k, path in enumerate(rq["images"]):
-        img = torch.from_numpy(np.asarray(Image.open(path).convert("RGB")).astype(np.float32) / 255.0).unsqueeze(0)
+        img = torch.from_numpy(np.asarray(ImageOps.exif_transpose(Image.open(path)).convert("RGB")).astype(np.float32) / 255.0).unsqueeze(0)   # upright, as the fork's LoadImage and the native path do
         with torch.no_grad(): lat = encode_reference(model("wan"), reference_pixels(img, width, height)).float().cpu().contiguous()
         out["ref_latent_%d" % k] = lat; shapes.append(list(lat.shape[-2:]))
     save_file(out, rq["out"]); return {"latents": shapes}

@@ -55,3 +55,8 @@ fetch arxiv-2604.18117-LoRaQ.pdf         https://arxiv.org/pdf/2604.18117
 fetch arxiv-2210.17323-GPTQ.pdf          https://arxiv.org/pdf/2210.17323
 fetch arxiv-2102.05426-BRECQ.pdf         https://arxiv.org/pdf/2102.05426
 fetch arxiv-2302.04304-Q-Diffusion.pdf   https://arxiv.org/pdf/2302.04304
+# reference-image path (C072): the exact arithmetic of Pillow's resize and of libjpeg-turbo's decoder
+PIL=https://raw.githubusercontent.com/python-pillow/Pillow/12.2.0/src
+for f in libImaging/Resample.c libImaging/Convert.c libImaging/Unpack.c libImaging/Paste.c libImaging/JpegDecode.c PIL/Image.py PIL/ImageOps.py PIL/JpegImagePlugin.py PIL/PngImagePlugin.py; do fetch pillow-12.2.0-$(basename $f) $PIL/$f; done
+LJT=https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/3.1.4.1/src
+for f in jidctint.c jdsample.c jdcolor.c jdcolext.c jdhuff.c jdphuff.c jdmarker.c jdcoefct.c jdmaster.c jdapimin.c jdinput.c jutils.c jdmainct.c; do fetch libjpeg-turbo-3.1.4.1-$f $LJT/$f; done

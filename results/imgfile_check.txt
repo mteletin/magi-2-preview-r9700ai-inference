@@ -1,0 +1,18 @@
+  corrupt_idat.png         refused: PNG: a chunk fails its checksum
+  other.gif                refused: unsupported image format: gif (PNG and JPEG are supported)
+  truncated_header.jpg     refused: JPEG: file ends early
+  other.webp               refused: unsupported image format: webp (PNG and JPEG are supported)
+  other.tif                refused: unsupported image format: tiff (PNG and JPEG are supported)
+  arithmetic.jpg           refused: JPEG: arithmetic coding is not supported
+  other.bmp                refused: unsupported image format: bmp (PNG and JPEG are supported)
+  twelve_bit.jpg           refused: JPEG: 12-bit samples are not supported (8-bit only)
+  garbage.bin              refused: unrecognised image file (PNG and JPEG are supported)
+  empty.png                refused: unrecognised image file (PNG and JPEG are supported)
+  truncated_60.jpg         refused: JPEG: data ends inside a scan (truncated file)
+  text.txt                 refused: unrecognised image file (PNG and JPEG are supported)
+  truncated.png            refused: PNG: file ends early
+JPEG: 2301 of 2301 files identical to Pillow (17.3 megapixels in 1.05 s); PNG: 414 of 414 (3.5 megapixels in 0.09 s); largest difference 0; must-refuse files refused: 13 of 13
+OK
+12-megapixel files (4000x3000; JPEG 4:2:0 with EXIF orientation 6, JPEG 4:4:4 progressive, PNG): JPEG: 2 of 2 files identical to Pillow (24.0 megapixels in 0.34 s); PNG: 1 of 1 (12.0 megapixels in 0.31 s); largest difference 0; must-refuse files refused: 0 of 0
+12-megapixel files (4000x3000; JPEG 4:2:0 with EXIF orientation 6, JPEG 4:4:4 progressive, PNG): OK
+Pillow's decode of the same three files: 0.16 s, 0.29 s, 0.27 s; ours: 0.11 s, 0.22 s, 0.31 s (refenc_validate encode, 'file' time); resize to 896 px 0.007-0.018 s; encode 896x672 1.2 s

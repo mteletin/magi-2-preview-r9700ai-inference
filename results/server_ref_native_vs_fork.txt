@@ -1,0 +1,26 @@
+magi2d 0.7, 2026-11-29: the same job (256x144, 2 s, 10 steps, seed 7, one reference image: runs/ref_barista_frame70.png) on three server configurations
+  native    : default (image magi2-dev72, no Python): own PNG decoder, Lanczos, Wan 2.2 encoder on the CPU
+  torchgpu  : --ref-encoder torch (image magi2-oracle): Pillow + the fork's encoder in the side-process on a GPU (fp32)
+  torchcpu  : the same with MAGI2_VAE_CPU=1: the fork's encoder on the CPU
+reference stage: native 0.1 s, torchgpu 1.8 s, torchcpu 0.6 s
+--- reference rows the engine received (MAGI2D_DUMP_REFS)
+native3 vs torchcpu: ref_rows (128, 48)              rel 6.324e-07  max abs 2.861e-06  cosine 1.000000000  rms 0.7765
+torchgpu vs torchcpu: ref_rows (128, 48)              rel 1.062e-06  max abs 4.992e-06  cosine 1.000000000  rms 0.7765
+native3 vs torchgpu: ref_rows (128, 48)              rel 1.047e-06  max abs 4.292e-06  cosine 1.000000000  rms 0.7765
+--- job latents (the model's trajectory divergence: C032, C063)
+native3 vs native:
+audio    (1, 64, 50)            rel 0.000e+00  max abs 0.000e+00  cosine 1.000000000  rms 1.1366
+video    (1, 48, 7, 9, 16)      rel 0.000e+00  max abs 0.000e+00  cosine 1.000000000  rms 1.3274
+torchgpu vs torch:
+audio    (1, 64, 50)            rel 0.000e+00  max abs 0.000e+00  cosine 1.000000000  rms 1.0642
+video    (1, 48, 7, 9, 16)      rel 0.000e+00  max abs 0.000e+00  cosine 1.000000000  rms 1.3615
+torchgpu vs torchcpu:
+audio    (1, 64, 50)            rel 6.378e-01  max abs 3.596e+00  cosine 0.783808428  rms 1.1455
+video    (1, 48, 7, 9, 16)      rel 7.978e-01  max abs 6.950e+00  cosine 0.681984060  rms 1.3605
+native3 vs torchcpu:
+audio    (1, 64, 50)            rel 3.843e-01  max abs 2.364e+00  cosine 0.925606154  rms 1.1455
+video    (1, 48, 7, 9, 16)      rel 6.338e-01  max abs 5.106e+00  cosine 0.794430832  rms 1.3605
+native3 vs torchgpu:
+audio    (1, 64, 50)            rel 5.500e-01  max abs 2.760e+00  cosine 0.860528675  rms 1.0642
+video    (1, 48, 7, 9, 16)      rel 7.440e-01  max abs 7.164e+00  cosine 0.716418471  rms 1.3615
+(native3 / native and torchgpu / torch: the same configuration after a server restart)

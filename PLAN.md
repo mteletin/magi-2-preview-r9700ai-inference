@@ -278,3 +278,8 @@ Notes for when we get there (reasoning, nothing built):
 - Found and fixed: all earlier 540p MP4s had 5 s of video (25 fps) under 10 s of audio; colour was BT.601 without tags. Clips of the record re-created from their latents.
 - Audio in the file: 50 dB from the PCM at 256 kb/s (33 dB at 128).
 - Python is now used only for reference images (Pillow + the Wan 2.2 encoder in PyTorch): next.
+## Reference images without Python (2026-11-29; C072)
+- Built: mref/image.hpp (Pillow's Lanczos + the fork's letterbox), mref/wan_enc.hpp (Wan 2.2 image encoder, CPU fp32), mref/png.hpp + jpeg.hpp + imgfile.hpp (decoders, EXIF orientation), tools refenc_validate and imgfuzz, three oracle scripts; magi2d 0.7 runs the reference stage in-process and validates uploads.
+- A job runs without any Python process; the server runs in the image without the Python stack (start.sh, IMAGE=magi2-dev72).
+- Behaviour changes: EXIF orientation is applied (as the fork's LoadImage does); uploads that are not usable PNG / JPEG files are answered with 400 and the reason.
+- Open: other image formats (asked the ai-tlt side which ones it sends), a minimal run-time image, own thread pool, static libstdc++.

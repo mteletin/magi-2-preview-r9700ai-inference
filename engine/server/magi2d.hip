@@ -1,9 +1,9 @@
 // magi2d - the MAGI-2 job server for this box (4 GPUs = one worker).
 //
 // One process keeps everything resident and runs one job at a time:
-//   prompt -> text features (our Qwen3.5 encoder, CPU) -> [reference images -> latents (VAE side-process)] ->
+//   prompt -> text features (our Qwen3.5 encoder, CPU) -> [reference images -> latents (our Wan 2.2 image encoder, CPU)] ->
 //   100 sampler steps on the four GPUs (engine4) -> latents -> [refiner: 1080p latents, 5 steps on the four GPUs] ->
-//   MP4 with audio (VAE side-process).
+//   frames (our decoder, four GPUs) + waveform (our decoder, CPU) -> MP4 (written here).
 // Two API surfaces on one port, over the same scheduler:
 //   * native  /api/v1/...   jobs with a user id and free-form metadata, a queue with per-user round robin (users are
 //                           interleaved, one job per user per round), job listing, cancel, status.
@@ -12,12 +12,16 @@
 //                           A prompt posted while another job runs is queued, as in ComfyUI.
 // The decoders are native too: video on the four GPUs (hip/rt/vdec.hpp), audio on the CPU in fp32 while the video decodes
 // (mref/audio_vae.hpp + resample.hpp). The MP4 is written here as well (encode.hpp: our container writer and colour conversion,
-// x264 and FFmpeg's AAC encoder linked statically). The only stage left in vae_worker.py, a Python child process started once
-// and kept alive, is the reference-image encoder (jobs with images); it also holds the earlier decode / mux paths as fallbacks.
+// x264 and FFmpeg's AAC encoder linked statically). Reference images are read here too: our PNG and JPEG decoders, Pillow's
+// Lanczos arithmetic and the Wan 2.2 image encoder in fp32 on the CPU (mref/imgfile.hpp, image.hpp, wan_enc.hpp).
+// No Python runs in the default configuration. vae_worker.py (the fork's PyTorch / Pillow / PyAV paths in a child process) is
+// started only when an option asks for one of the earlier paths (--ref-encoder torch, --video-decoder torch, --audio-decoder
+// torch, --muxer pyav); that needs the magi2-oracle image.
 //
 // usage: magi2d --ckpt <diffusion_models dir> --te <qwen3.5 int8 .safetensors> --wan-vae <f> --turbo-vae <f> --audio-vae <f>
 //               [--refiner <refiner .safetensors>] [--port 8192] [--root /root/magi2/server] [--gpus 0,1,2,3] [--vae-gpu 3] [--tok <dir>] [--neg-file <txt>]
-//               [--token-file <path>] [--python <exe>] [--worker <vae_worker.py>] [--video-decoder native|torch] [--audio-decoder native|torch] [--muxer native|pyav] [--aac-kbps 256] [--crf 23] [--shm /dev/shm]
+//               [--token-file <path>] [--python <exe>] [--worker <vae_worker.py>] [--ref-encoder native|torch] [--video-decoder native|torch] [--audio-decoder native|torch] [--muxer native|pyav] [--aac-kbps 256] [--crf 23] [--shm /dev/shm]
+// test switches (environment): MAGI2D_DUMP_REFS=<dir> writes the reference rows the engine receives for each job; MAGI2_VAE_CPU=1 makes the side-process compute on the CPU.
 #include "../hip/rt/engine4.hpp"
 #include "../hip/rt/sampler.hpp"
 #include "../hip/rt/refine.hpp"
@@ -25,6 +29,8 @@
 #include "encode.hpp"
 #include "http.hpp"
 #include "mref/audio_vae.hpp"
+#include "mref/imgfile.hpp"
+#include "mref/wan_enc.hpp"
 #include "mref/json.hpp"
 #include "mref/magi2_prompt.hpp"
 #include "mref/qwen35.hpp"
@@ -62,9 +68,10 @@ static std::string num(double v, int dec = 3) { char b[64]; snprintf(b, sizeof b
 // ---------------------------------------------------------------------------------------------------- configuration
 struct Cfg { int port = 8192, devs[NR] = {0, 1, 2, 3}, vae_gpu = 3, max_queue = 64, max_per_user = 16, keep_history = 500; std::string gpus = "0,1,2,3";
   std::string root = "/root/magi2/server", ckpt, te, tok = "/root/magi2/engine/assets/qwen35_tokenizer", neg_file = "/root/magi2/oracle/negative_prompt.txt", token_file = "/root/comfy/custom_nodes/.mobvision_token",
-              python = "/opt/venv/bin/python3", worker = "/root/magi2/engine/server/vae_worker.py", wan_vae, turbo_vae, audio_vae, fork = "/src/fork", refiner, video_decoder = "native", audio_decoder = "native", muxer = "native", shm = "/dev/shm"; int aac_kbps = 256, crf = 23; };
+              python = "/opt/venv/bin/python3", worker = "/root/magi2/engine/server/vae_worker.py", wan_vae, turbo_vae, audio_vae, fork = "/src/fork", refiner, ref_encoder = "native", video_decoder = "native", audio_decoder = "native", muxer = "native", shm = "/dev/shm"; int aac_kbps = 256, crf = 23;
+  bool needs_worker() const { return ref_encoder != "native" || video_decoder != "native" || audio_decoder != "native" || muxer != "native"; } };   // the Python side-process
 static Cfg cfg;
-static const char* kVersion = "magi2d 0.6";
+static const char* kVersion = "magi2d 0.7";
 static const long kMaxClipRows = 57344, kMaxVideoRows = 70000;   // clip alone (896x512, 10 s) and clip + reference rows (a 896x512 reference has 1,792)
 static const long kMaxRefineRows = 514080;   // refined clip: 1920x1088 for 10 s (63 x 68 x 120 latent positions)
 
@@ -89,7 +96,7 @@ struct TextEnc { mref::Qwen35 M; mref::QwenTok tok; std::mutex m;
 struct VaeWorker { pid_t pid = -1; int to = -1, from = -1; std::mutex m; std::string rbuf;
   // fork + exec with everything prepared beforehand (the parent is multi-threaded once the engine runs)
   void start() { std::vector<std::string> env; for (char** e = environ; *e; ++e) if (strncmp(*e, "HIP_VISIBLE_DEVICES=", 20) && strncmp(*e, "MAGI2_", 6)) env.push_back(*e);
-    env.push_back("HIP_VISIBLE_DEVICES=" + std::to_string(cfg.vae_gpu)); env.push_back("MAGI2_WAN_VAE=" + cfg.wan_vae); env.push_back("MAGI2_TURBO_VAE=" + cfg.turbo_vae); env.push_back("MAGI2_AUDIO_VAE=" + cfg.audio_vae); env.push_back("MAGI2_FORK=" + cfg.fork);
+    env.push_back("HIP_VISIBLE_DEVICES=" + std::to_string(cfg.vae_gpu)); env.push_back("MAGI2_WAN_VAE=" + cfg.wan_vae); env.push_back("MAGI2_TURBO_VAE=" + cfg.turbo_vae); env.push_back("MAGI2_AUDIO_VAE=" + cfg.audio_vae); env.push_back("MAGI2_FORK=" + cfg.fork); if (const char* v = getenv("MAGI2_VAE_CPU")) env.push_back(std::string("MAGI2_VAE_CPU=") + v);   // "1": the side-process computes on the CPU
     std::vector<char*> envp; for (auto& s : env) envp.push_back((char*)s.c_str()); envp.push_back(nullptr); char* argv[] = {(char*)cfg.python.c_str(), (char*)cfg.worker.c_str(), nullptr};
     int in[2], out[2]; if (pipe(in) || pipe(out)) throw std::runtime_error("pipe failed");
     pid = fork(); if (pid < 0) throw std::runtime_error("fork failed");
@@ -221,7 +228,7 @@ static void fill_params(Job& j, const Js& in) {
 static void check_prefix(const std::string& p) { if (!safe_rel(p)) throw Bad("\"filename_prefix\" must be a plain relative path"); for (unsigned char c : p) if (!(isalnum(c) || c == '_' || c == '-' || c == '/' || c == '.')) throw Bad("\"filename_prefix\" may only contain letters, digits, _ - . and /"); }
 
 // ---------------------------------------------------------------------------------------------------- the pipeline
-static std::unique_ptr<Engine4> E4; static std::unique_ptr<TextEnc> TE; static VaeWorker VAE; static VF g_neg; static long g_neg_T = 0;
+static std::unique_ptr<Engine4> E4; static std::unique_ptr<TextEnc> TE; static VaeWorker VAE; static std::unique_ptr<mref::wenc::Encoder> RE; static VF g_neg; static long g_neg_T = 0;
 static std::unique_ptr<mref::avae::Decoder> AD;   // native audio decoder (CPU, fp32); null = the fork's decoder in the side-process
 static std::unique_ptr<vdec::Decoder> VD;   // native video decoder (resident, 0.2 GB per card); null = the fork's decoder in the side-process
 static std::unique_ptr<mref::Checkpoint> g_rck;   // refiner checkpoint (mapped at start when configured; its weights go to the cards only while a job refines)
@@ -239,11 +246,15 @@ static void run_job(Job& j) {
   // 2. reference images
   Layout lc{Tl, Hh, Ww, La, c.T}, lu{Tl, Hh, Ww, La, Tn}; VF ref_rows;
   if (!j.images.empty()) { t0 = now_ms(); upd([&] { j.stage = "reference"; }); const std::string out = cfg.root + "/work/" + j.id + ".refs.safetensors"; std::vector<std::string> abs; for (auto& i : j.images) abs.push_back(cfg.root + "/input/" + i);
-    VAE.call("{\"op\":\"encode_refs\",\"images\":" + jarr(abs) + ",\"width\":" + std::to_string(j.W) + ",\"height\":" + std::to_string(j.H) + ",\"out\":" + jstr(out) + "}", 300);
-    { mref::SafetensorsFile RF(out); for (size_t k = 0; k < j.images.size(); ++k) { auto& t = RF.tensors.at("ref_latent_" + std::to_string(k)); const long h = t.shape[t.shape.size() - 2], w = t.shape[t.shape.size() - 1], n = h * w;
-        if (t.numel() != 48 * n || t.dtype != "F32") throw std::runtime_error("unexpected reference latent"); const float* d = (const float*)t.data; const size_t o = ref_rows.size(); ref_rows.resize(o + n * 48);
-        for (long i = 0; i < n; ++i) for (int ch = 0; ch < 48; ++ch) ref_rows[o + i * 48 + ch] = d[ch * n + i]; lc.refs.emplace_back(h, w);
-        cond.insert(cond.end(), c.fig[k].begin(), c.fig[k].end()); neg.insert(neg.end(), c.fig[k].begin(), c.fig[k].end()); } }
+    auto add_ref = [&](size_t k, const float* d, long h, long w) { const long n = h * w; const size_t o = ref_rows.size(); ref_rows.resize(o + n * 48);   // [48][h][w] -> rows of 48
+      for (long i = 0; i < n; ++i) for (int ch = 0; ch < 48; ++ch) ref_rows[o + i * 48 + ch] = d[ch * n + i]; lc.refs.emplace_back(h, w); cond.insert(cond.end(), c.fig[k].begin(), c.fig[k].end()); neg.insert(neg.end(), c.fig[k].begin(), c.fig[k].end()); };
+    if (RE) { for (size_t k = 0; k < j.images.size(); ++k) { mref::img::Image px;   // file -> upright RGB -> letterboxed to the clip's long edge, multiples of 32 -> latent
+        try { px = mref::img::reference_pixels(mref::img::load_file(abs[k]), (int)(j.W - j.W % 16), (int)(j.H - j.H % 16)); } catch (const std::exception& e) { throw std::runtime_error("reference image " + j.images[k] + ": " + e.what()); }
+        long h = 0, w = 0; const std::vector<float> lat = RE->encode(px, h, w); add_ref(k, lat.data(), h, w); if (j.cancel) return; } }
+    else { VAE.call("{\"op\":\"encode_refs\",\"images\":" + jarr(abs) + ",\"width\":" + std::to_string(j.W) + ",\"height\":" + std::to_string(j.H) + ",\"out\":" + jstr(out) + "}", 300);
+      mref::SafetensorsFile RF(out); for (size_t k = 0; k < j.images.size(); ++k) { auto& t = RF.tensors.at("ref_latent_" + std::to_string(k)); const long h = t.shape[t.shape.size() - 2], w = t.shape[t.shape.size() - 1];
+        if (t.numel() != 48 * h * w || t.dtype != "F32") throw std::runtime_error("unexpected reference latent"); add_ref(k, (const float*)t.data, h, w); } }
+    if (const char* dd = getenv("MAGI2D_DUMP_REFS")) { mref::StOut o; o.add("ref_rows", {(long)(ref_rows.size() / 48), 48}, ref_rows); o.save(std::string(dd) + "/" + j.id + ".refs.safetensors"); }   // test hook: what the engine receives
     lu.refs = lc.refs; unlink(out.c_str()); upd([&] { j.s_ref = (now_ms() - t0) / 1000; }); if (j.cancel) return;
     if (lc.groups().n[0] > kMaxVideoRows) throw std::runtime_error("the reference images add too many rows for this worker: " + std::to_string(lc.groups().n[0]) + " video rows, the limit is " + std::to_string(kMaxVideoRows)); }
   // 3. sampling on the four GPUs (fresh per-job buffers: prompt length, references and size change the layout)
@@ -372,6 +383,8 @@ static void routes(srv::Server& sv) {
     for (auto& p : rq.multipart()) { if (p.name == "image") { name = p.filename; data = p.data; have = true; } else if (p.name == "subfolder") sub = trim(p.data); else if (p.name == "overwrite") overwrite = trim(p.data) == "true" || trim(p.data) == "1"; }
     const size_t sl = name.find_last_of("/\\"); if (sl != std::string::npos) name = name.substr(sl + 1);
     if (!have || name.empty() || !safe_rel(name) || (!sub.empty() && !safe_rel(sub))) return rs.error(400, "a multipart field \"image\" with a file name is required (optional: subfolder, overwrite)");
+    // a file this worker cannot use as a reference image is refused here, with the reason, instead of failing a job later
+    if (cfg.ref_encoder == "native") { try { mref::img::decode_image((const uint8_t*)data.data(), data.size()); } catch (const std::exception& e) { return rs.error(400, std::string("this file cannot be used as a reference image: ") + e.what()); } }
     const std::string dir = cfg.root + "/input" + (sub.empty() ? "" : "/" + sub); mkdirs(dir); std::string fn = name;
     if (!overwrite) { int k = 1; const size_t dot = name.rfind('.'); while (is_file(dir + "/" + fn)) fn = (dot == std::string::npos ? name : name.substr(0, dot)) + " (" + std::to_string(k++) + ")" + (dot == std::string::npos ? "" : name.substr(dot)); }
     if (!write_atomic(dir + "/" + fn, data)) return rs.error(500, "could not store the file"); rs.json(200, "{\"name\":" + jstr(fn) + ",\"subfolder\":" + jstr(sub) + ",\"type\":\"input\"}"); });
@@ -427,12 +440,12 @@ static void on_signal(int) { static const char m[] = "magi2d: signal received, s
 int main(int argc, char** argv) {
   for (int i = 1; i + 1 < argc; i += 2) { const std::string k = argv[i], v = argv[i + 1];
     if (k == "--port") cfg.port = atoi(v.c_str()); else if (k == "--root") cfg.root = v; else if (k == "--ckpt") cfg.ckpt = v; else if (k == "--te") cfg.te = v; else if (k == "--tok") cfg.tok = v; else if (k == "--neg-file") cfg.neg_file = v; else if (k == "--token-file") cfg.token_file = v;
-    else if (k == "--python") cfg.python = v; else if (k == "--worker") cfg.worker = v; else if (k == "--wan-vae") cfg.wan_vae = v; else if (k == "--turbo-vae") cfg.turbo_vae = v; else if (k == "--audio-vae") cfg.audio_vae = v; else if (k == "--fork") cfg.fork = v; else if (k == "--refiner") cfg.refiner = v; else if (k == "--video-decoder") cfg.video_decoder = v; else if (k == "--audio-decoder") cfg.audio_decoder = v; else if (k == "--muxer") cfg.muxer = v; else if (k == "--aac-kbps") cfg.aac_kbps = atoi(v.c_str()); else if (k == "--crf") cfg.crf = atoi(v.c_str()); else if (k == "--shm") cfg.shm = v; else if (k == "--vae-gpu") cfg.vae_gpu = atoi(v.c_str());
+    else if (k == "--python") cfg.python = v; else if (k == "--worker") cfg.worker = v; else if (k == "--wan-vae") cfg.wan_vae = v; else if (k == "--turbo-vae") cfg.turbo_vae = v; else if (k == "--audio-vae") cfg.audio_vae = v; else if (k == "--fork") cfg.fork = v; else if (k == "--refiner") cfg.refiner = v; else if (k == "--ref-encoder") cfg.ref_encoder = v; else if (k == "--video-decoder") cfg.video_decoder = v; else if (k == "--audio-decoder") cfg.audio_decoder = v; else if (k == "--muxer") cfg.muxer = v; else if (k == "--aac-kbps") cfg.aac_kbps = atoi(v.c_str()); else if (k == "--crf") cfg.crf = atoi(v.c_str()); else if (k == "--shm") cfg.shm = v; else if (k == "--vae-gpu") cfg.vae_gpu = atoi(v.c_str());
     else if (k == "--gpus") { cfg.gpus = v; const char* q = v.c_str(); for (int r = 0; r < NR; ++r) { cfg.devs[r] = atoi(q); q = strchr(q, ',') ? strchr(q, ',') + 1 : q; } } else { fprintf(stderr, "unknown option %s\n", k.c_str()); return 2; } }
   if (cfg.ckpt.empty() || cfg.te.empty() || cfg.wan_vae.empty() || cfg.turbo_vae.empty() || cfg.audio_vae.empty()) { fprintf(stderr, "usage: magi2d --ckpt <dir> --te <file> --wan-vae <file> --turbo-vae <file> --audio-vae <file> [--port 8192] [--root dir] [--gpus 0,1,2,3] [--vae-gpu 3]\n"); return 2; }
   for (const char* d : {"input", "output", "latents", "work", "state"}) mkdirs(cfg.root + "/" + d);
-  logf("%s starting: port %d, root %s, GPUs %s, VAE stages on GPU %d", kVersion, cfg.port, cfg.root.c_str(), cfg.gpus.c_str(), cfg.vae_gpu);
-  VAE.start();   // before any HIP call and before threads exist
+  if (cfg.needs_worker()) logf("%s starting: port %d, root %s, GPUs %s, Python side-process on GPU %d", kVersion, cfg.port, cfg.root.c_str(), cfg.gpus.c_str(), cfg.vae_gpu); else logf("%s starting: port %d, root %s, GPUs %s", kVersion, cfg.port, cfg.root.c_str(), cfg.gpus.c_str());
+  if (cfg.needs_worker()) VAE.start();   // before any HIP call and before threads exist
   load_history();
   srv::Server sv; g_server = &sv; routes(sv);
   sv.ws_open = [](const srv::Request& rq, std::shared_ptr<srv::WsConn> c) { c->client = rq.param("clientId"); hub.add(c); long n; { std::lock_guard<std::mutex> l(S.m); n = (long)S.queued.size() + (S.running ? 1 : 0); }
@@ -452,7 +465,10 @@ int main(int argc, char** argv) {
       else logf("audio decoder: the fork's PyTorch decoder in the side-process");
       logf("MP4: %s; H.264 CRF %d, AAC %d kb/s", (AD && cfg.muxer == "native") ? "written here (x264 and the AAC encoder linked statically)" : "written by the side-process (PyAV)", cfg.crf, cfg.aac_kbps);
       if (!cfg.refiner.empty()) { g_rck.reset(new mref::Checkpoint(cfg.refiner)); logf("refiner checkpoint mapped (its weights are loaded per refining job)"); } else logf("no refiner configured: jobs cannot ask for \"refine\"");
-      Js p = VAE.call("{\"op\":\"ping\"}", 600); logf("VAE worker ready on %s", p.find("device") ? p.find("device")->s.c_str() : "?");
+      if (cfg.ref_encoder == "native") { t0 = now_ms(); mref::Checkpoint wck{cfg.wan_vae}; RE.reset(new mref::wenc::Encoder(wck)); logf("native reference-image encoder ready on the CPU: PNG / JPEG, Wan 2.2 encoder in fp32 (%.1f s)", (now_ms() - t0) / 1000); }
+      else logf("reference images: Pillow and the fork's PyTorch encoder in the side-process");
+      if (cfg.needs_worker()) { Js p = VAE.call("{\"op\":\"ping\"}", 600); logf("VAE worker (Python side-process) ready on %s", p.find("device") ? p.find("device")->s.c_str() : "?"); }
+      else logf("no Python side-process: every stage runs in this process");
       g_ready = 1; worker = std::thread(worker_loop); logf("ready: accepting jobs on port %d", cfg.port);
     } catch (const std::exception& e) { g_ready_msg = std::string("startup failed: ") + e.what(); g_ready = -1; logf("ERROR: %s", g_ready_msg.c_str()); } });
   const bool ok = sv.serve(cfg.port);

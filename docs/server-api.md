@@ -99,6 +99,11 @@ newcomer does not wait behind another user's backlog. Example: A1 running, then 
   `["execution_error",{"exception_message","node_type",..}]`, a cancelled one `["execution_interrupted",{..}]`. `GET /history` lists all.
 - `GET /view?filename=..&subfolder=..&type=output|input` - the file.
 - `POST /upload/image` (multipart: `image`, optional `subfolder`, `overwrite`) -> `{"name","subfolder","type":"input"}`.
+  The file is decoded once on arrival (magi2d 0.7): PNG (any colour type, 8 / 16 bit, interlaced or not) and JPEG (baseline or
+  progressive, grey / colour / CMYK) are accepted; anything else, and damaged or truncated files, get `400 {"error": "this file
+  cannot be used as a reference image: <reason>"}` (for example `unsupported image format: webp (PNG and JPEG are supported)`).
+  Limit: 120 megapixels. The EXIF orientation is applied, alpha is dropped, as ComfyUI's LoadImage does. With
+  `--ref-encoder torch` (the earlier Pillow path) uploads are stored unchecked.
 - `POST /interrupt` (`{"prompt_id":..}` or empty = the running job), `POST /queue` `{"delete":[ids]}` or `{"clear":true}`,
   `POST /history` `{"delete":[ids]}` or `{"clear":true}` (entries only, files stay).
 - `POST /mobvision/cleanup` `{"job":"<32 hex>"}` with header `X-Mobvision-Token` (same token file as the ComfyUI node; 503 if the
@@ -109,3 +114,11 @@ newcomer does not wait behind another user's backlog. Example: A1 running, then 
 `scripts/server/test_comfy_flow.py` (upload, submit, progress frames, history, download, cleanup) and
 `scripts/server/test_native_api.py` (validation, fairness order, cancel queued / running) and `scripts/server/test_refine.py`
 (refine options, a job that samples and refines, refinement from saved latents, cancel while refining) run against a live server.
+
+## Reference images (magi2d 0.7)
+A reference image is fitted inside a white canvas whose long edge is the clip's longer side and whose aspect is the image's,
+then both sides are floored to multiples of 32 (so an image is never cropped, only scaled; an image more elongated than 28:1 for
+an 896-pixel clip is refused). It is encoded by the Wan 2.2 image encoder in fp32 on the CPU: 0.9 s for a 16:9 image at 896x512.
+Server options: `--ref-encoder native|torch` (default native). With all stage options at their defaults the server starts no
+Python process and can run in the image without the Python stack (`scripts/server/start.sh`, `IMAGE=magi2-dev72`).
+Test: `scripts/server/test_reference.py`.

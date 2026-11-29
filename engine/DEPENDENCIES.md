@@ -26,7 +26,8 @@ Principle: we prefer native code we write and statically link, but only on evide
 | Audio decoder + resampler | fork AudioOobleckVAE through PyTorch, scipy.signal.resample | own: mref/audio_vae.hpp + mref/resample.hpp (CPU fp32, block GEMM, AVX2 sine, mixed-radix DFT) | C070: 1.3e-6 from the production output (118 dB); 2.2 s for 10 s of audio vs the fork's 7.2 s on this CPU and 1.2 s on a GPU; runs beside the video decode | native; the fork's path kept as fallback and oracle |
 | MP4 container, RGB -> YUV | PyAV -> libavformat, libswscale | own: server/mp4.hpp, server/encode.hpp | C071: read back correctly by FFmpeg's demuxer; 0.6 s / 1.7 s per clip against 0.7 s / 3.3 s; fixes the earlier path's 540p frame rate and untagged BT.601 colour | native |
 | H.264 and AAC encoders | - | none (operator decision 2026-11-29: library code, statically linked) | x264 build 165, FFmpeg 8.1.3 AAC encoder only (scripts/build_codecs.sh) | library, static |
-| Image encoder, image files | PyTorch, Pillow | not written | docs/dependencies.md | open |
+| Wan 2.2 image encoder (reference images) | fork WanVAE through PyTorch | own: mref/wan_enc.hpp (CPU fp32, block GEMM) | C072: 6e-7 to 2e-6 from the fork's fp32 run, every stage within 1.4e-6; 0.89 s against 1.93 s at 896x512 | own |
+| Image files, Lanczos resize | Pillow (libjpeg-turbo, zlib) | own: mref/png.hpp (with inflate), jpeg.hpp, imgfile.hpp, image.hpp | C072: identical to Pillow on 2,301 JPEG and 414 PNG files and on 199 resize cases; 12-megapixel JPEG 0.11-0.22 s against 0.16-0.29 s; fuzzed under sanitizers | own (PNG and JPEG only) |
 
 Full run-time map and the proposed order of replacement: docs/dependencies.md.
 

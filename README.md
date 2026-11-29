@@ -63,8 +63,9 @@ Native (our C++/HIP): the transformer forward on 1 or 4 GPUs, the refiner on 1, 
 1-4 GPUs, the audio decoder and its resampler (CPU, fp32), the MP4 writer and colour conversion, the text encoder and tokenizer (CPU), prompt
 normalisation, the HTTP/WebSocket server and scheduler.
 Library code linked statically into the server (by decision): x264 and FFmpeg's AAC encoder (`scripts/build_codecs.sh`).
-Still in a Python side-process started by the server: the Wan 2.2 image encoder and the image file handling (PyTorch, Pillow),
-used only by jobs with reference images, about 2 s. Everything third-party that a job executes is listed in `docs/dependencies.md`.
+Reference images are handled natively as well (C072): own PNG and JPEG decoders, Pillow's Lanczos arithmetic and the Wan 2.2
+image encoder in fp32 on the CPU. A job runs without any Python process; the PyTorch / Pillow / PyAV paths remain as options and
+as the oracle for validation. Everything third-party that a job executes is listed in `docs/dependencies.md`.
 
 ## Licences of what this builds on
 MAGI-2 weights and SandAI's inference code: Apache-2.0. Qwen3.5-27B: Apache-2.0. The ComfyUI fork and comfy-kitchen: GPL-3.0 /

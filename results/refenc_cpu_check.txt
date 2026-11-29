@@ -1,0 +1,36 @@
+Lanczos resize: 117 of 117 cases identical to Pillow; reference_pixels: 82 of 82 identical; too-elongated images rejected: 2 of 2; largest difference 0; 0.89 s for all
+OK
+encoder loaded in 0.25 s
+pixels: 896x512 -> 256x128 for a 256x144 clip in 0.016 s: 0 of 98304 values differ from the fork (max 0)
+  encoder input (signed pixels rounded to bf16, patchified): 0 of 98304 values differ
+  conv1  [ 160][ 64 x 128] rel 2.617e-07  max abs 1.07e-06
+  d0.0   [ 160][ 64 x 128] rel 4.146e-07  max abs 3.58e-06
+  d0.1   [ 160][ 64 x 128] rel 5.165e-07  max abs 3.81e-06
+  d0.2   [ 160][ 32 x  64] rel 6.999e-07  max abs 1.57e-05
+  d0     [ 160][ 32 x  64] rel 6.622e-07  max abs 1.57e-05
+  d1.0   [ 320][ 32 x  64] rel 8.729e-07  max abs 3.22e-06
+  d1.1   [ 320][ 32 x  64] rel 1.082e-06  max abs 4.59e-06
+  d1.2   [ 320][ 16 x  32] rel 1.012e-06  max abs 3.34e-05
+  d1     [ 320][ 16 x  32] rel 8.523e-07  max abs 3.34e-05
+  d2.0   [ 640][ 16 x  32] rel 7.891e-07  max abs 7.63e-06
+  d2.1   [ 640][ 16 x  32] rel 1.284e-06  max abs 8.11e-06
+  d2.2   [ 640][  8 x  16] rel 1.375e-06  max abs 4.72e-05
+  d2     [ 640][  8 x  16] rel 1.061e-06  max abs 4.72e-05
+  d3.0   [ 640][  8 x  16] rel 7.234e-07  max abs 4.58e-05
+  d3.1   [ 640][  8 x  16] rel 5.810e-07  max abs 4.39e-05
+  d3     [ 640][  8 x  16] rel 7.676e-07  max abs 9.16e-05
+  mid0   [ 640][  8 x  16] rel 7.116e-07  max abs 9.16e-05
+  mid1   [ 640][  8 x  16] rel 6.823e-07  max abs 9.92e-05
+  mid2   [ 640][  8 x  16] rel 6.542e-07  max abs 9.92e-05
+  head   [  96][  8 x  16] rel 6.846e-07  max abs 1.80e-06
+  mu     [  48][  8 x  16] rel 6.594e-07  max abs 1.37e-06
+reference latent [48][8][16]: rel 6.150e-07 (max abs 2.68e-06) against the fork's fp32 run; rms 0.7765; worst of 20 stages rel 1.375e-06
+encode alone: 0.068 s (attention 0.002 s), best of 7, 24 threads; conv1 0.000 stage 0 0.016 stage 1 0.014 stage 2 0.018 stage 3 0.009 middle 0.011 head 0.000
+OK
+encoder loaded in 0.25 s
+pixels: 896x512 -> 896x512 for a 896x512 clip in 0.001 s: 0 of 1376256 values differ from the fork (max 0)
+  encoder input (signed pixels rounded to bf16, patchified): 0 of 1376256 values differ
+  mu     [  48][ 32 x  56] rel 1.695e-06  max abs 4.82e-06
+reference latent [48][32][56]: rel 2.253e-06 (max abs 9.95e-06) against the fork's fp32 run; rms 0.6251; worst of 0 stages rel 0.000e+00
+encode alone: 0.889 s (attention 0.041 s), best of 7, 24 threads; conv1 0.011 stage 0 0.266 stage 1 0.200 stage 2 0.220 stage 3 0.079 middle 0.110 head 0.002
+OK
