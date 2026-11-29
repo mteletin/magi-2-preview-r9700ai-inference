@@ -266,3 +266,9 @@ Notes for when we get there (reasoning, nothing built):
 - Measured: as accurate as the fork's production path; 1080p 249 frames 12.7 s (fork 136-176 s), 540p 125 frames 1.9 s (fork 14-24 s); refining a finished full-size clip through the server 193 s instead of 351 s.
 - Open on this decoder: kernel tuning (62 TFLOPS per card now), fused norm, two cards sharing a chunk (the card with three chunks sets the 1080p time).
 - Next in the dependency order (docs/dependencies.md): audio decoder + resampler, image encoder, image files, MP4 writer; the H.264 / AAC question is with the operator.
+## Native audio decoder (2026-11-29; C070)
+- Operator: "go ahead with the audio decoder, keep the encoders as static libraries".
+- Built: mref/audio_vae.hpp (Stable Audio Open decoder, CPU fp32) + mref/resample.hpp (Fourier time stretch with our own mixed-radix DFT), tools/adec_validate, server stage (magi2d 0.5: audio on the CPU while the cards decode the video), command line decode without PyTorch (scripts/gpu/decode_native.sh).
+- Measured: 118 dB below the signal against the production output; 2.2 s alone, 2.4-2.9 s in the server; decode stage 3.5 s at 540p, 18.5 s at 1080p (unchanged in time; PyTorch is out of the decode stage).
+- Noticed: AAC at 128 kb/s leaves the audio about 24 dB (waveform) from the PCM; bitrate / encoder are to be chosen when the encoders are linked in.
+- Next (docs/dependencies.md): MP4 writer with statically linked H.264 and AAC encoders (removes Python from every job), then the image encoder and image files (reference images only).

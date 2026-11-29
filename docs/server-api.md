@@ -68,7 +68,7 @@ denoises it in 5 guided steps with the same prompt. It changes the picture only:
   run, then finished jobs (newest first).
 - `GET /api/v1/jobs/<id>` - one job: `state`, `stage` (text, reference, sample, refine, decode), `step`/`steps`, `position`, timestamps,
   `params`, `meta`, `output` (`filename`, `subfolder`, `type`), `error`, `warnings`, `timings` (`text_s`, `reference_s`, `sample_s`,
-  `refine_s`, `decode_s`, and `video_decode_s` = the part of the decode stage spent in the video decoder).
+  `refine_s`, `decode_s`, and inside the decode stage `video_decode_s` (GPUs) and `audio_decode_s` (CPU, at the same time)).
 - `GET /api/v1/jobs/<id>/video` - the MP4 (409 until the job is done).
 - `DELETE /api/v1/jobs/<id>` - cancel: a queued job leaves the queue, a running job stops at its next sampler step.
 - `GET /api/v1/status` - version, engine state, running job, queue length, limits, GPU telemetry.

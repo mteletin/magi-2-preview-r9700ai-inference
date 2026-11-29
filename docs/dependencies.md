@@ -1,4 +1,4 @@
-# Dependency map (first pass, 2026-11-29; item 1 of the proposal done the same day)
+# Dependency map (first pass, 2026-11-29; items 1 and 2 of the proposal done the same day)
 
 What the pipeline loads that we did not write, where, and what replacing it would take. Facts were read off the running system
 (`ldd`, package metadata inside the images, the code paths of `engine/server/vae_worker.py`); the "native plan" column is a
@@ -14,14 +14,14 @@ proposal with estimates, not something built. Policy and the head-to-head rule: 
 | refiner (4 GPUs) | ours | the same |
 | reference image -> latent | fork (Python) | Pillow (file decoding, Lanczos resize), PyTorch (Wan 2.2 encoder), NumPy, safetensors |
 | video latent -> frames | ours since magi2d 0.4 (HIP kernels, C069); the fork's decoder is only a fallback | the HIP stack |
-| audio latent -> waveform | fork (Python): Stable Audio Open decoder | PyTorch, SciPy (`signal.resample`, 51.2 kHz layout -> 44.1 kHz) |
+| audio latent -> waveform | ours since magi2d 0.5 (CPU, fp32, C070): decoder and Fourier resampler; the fork's path is only a fallback | OpenMP runtime |
 | frames + waveform -> MP4 | `vae_worker.py` | PyAV 18.1 -> FFmpeg libraries (libavcodec 62 with libx264 and its AAC encoder, libavformat) |
 
-The reference-image, audio and MP4 rows run in one Python side-process. Its environment is the `magi2-oracle` image: Python 3.12,
+The reference-image and MP4 rows run in one Python side-process. Its environment is the `magi2-oracle` image: Python 3.12,
 142 installed distributions, 5.9 GB of site-packages (torch 2.9.1+rocm7.2.4, numpy 2.4.6, scipy 1.17.1, pillow 12.2.0, av 18.1.0,
 safetensors 0.8.0, comfy-kitchen 0.2.42, the ComfyUI fork at b7e50fb mounted read-only).
 
-Cost of those rows per job, measured: reference image about 2 s; audio decode 2.4 s; H.264 + AAC + MP4 3.3 s at 1080p. Before the
+Cost of those rows per job, measured: reference image about 2 s; H.264 + AAC + MP4 0.7 s at 540p and 3.3 s at 1080p. Before the
 native video decoder the decode stage was 20-24 s at 540p and 136-176 s at 1080p (C068); now 3.3 s and 18.6 s (C069).
 
 ## 2. What `magi2d` links (ldd, inside the image)
@@ -53,13 +53,15 @@ Estimates are reasoning from the shapes involved; each item would be validated a
 | # | replace | with | why this order | size of the work |
 |---|---|---|---|---|
 | 1 | turbo video decoder (PyTorch) | DONE (C069): direct convolution on the bf16 matrix cores, chunks spread over the four cards | 1080p: 12.7 s instead of 136-176 s; 540p: 1.9 s instead of 20-24 s; as accurate as the fork's production path | open: fused norm, register prefetch, two cards sharing a chunk |
-| 2 | audio decoder (PyTorch) + resampler (SciPy) | CPU or HIP: 1-D convolutions with Snake activations in fp32; FFT resampling as `scipy.signal.resample` does it | audio is the priority of this project: owning this stage end to end matters more than its 3 s | medium; needs our own FFT of non-power-of-two length |
+| 2 | audio decoder (PyTorch) + resampler (SciPy) | DONE (C070): CPU, fp32, 118 dB below the signal against the production output; runs while the cards decode the video | audio is the priority of this project: this stage is now ours end to end | open: 2.2-2.9 s could be trimmed (0.67 TFLOPS on the CPU) |
 | 3 | Wan 2.2 image encoder (PyTorch) | the convolution kernel of item 1 (it would need an fp32-accurate variant: the reference encodes in fp32), one frame | removes the last use of PyTorch (then no Python in a job) | medium once item 1 exists |
 | 4 | Pillow: image file decoding and Lanczos resize | own PNG and JPEG decoders + Pillow's resampling arithmetic | small inputs, but exact resize arithmetic matters for matching the reference | medium (two file formats; which others does the dispatcher send?) |
 | 5 | PyAV / FFmpeg: H.264, AAC, MP4 | own MP4 writer (small). For the codecs: see below | - | muxer small; encoders see below |
 | 6 | OpenMP runtime | own thread pool in the host code | removes `libomp` / `libgomp` | small |
 | 7 | dynamic `libstdc++` / `libgcc` | static link flags | one binary + the ROCm runtime | trivial |
 | 8 | Docker image with Python | the binary on the host (or a minimal image with only the ROCm runtime) | possible after items 1-5 | small |
+
+Decided by the operator on 2026-11-29: the encoders stay library code, statically linked (option a below).
 
 The one place where "write it ourselves" is not what I would recommend: the **H.264 and AAC encoders**. x264 is a product of
 many years of tuning, an own encoder would be worse at the same bitrate for a long time, and AAC touches the audio quality this
@@ -74,3 +76,7 @@ measurable gain: uploads already run at the bus's speed and kernel launches are 
 
 After items 1-7 a job would execute: our binary, the C library, the ROCm runtime + kernel driver, and (by decision) the two
 codec libraries or our own encoders. No Python, no PyTorch, no ComfyUI code, no BLAS / MIOpen.
+## 7. After items 1 and 2: what a job still runs that is not ours
+- Every job: the MP4 writer (PyAV -> FFmpeg: libx264, AAC encoder, MP4 muxer) in the Python side-process, 0.7-3.3 s. This is item 5; with the operator's decision it becomes statically linked FFmpeg / x264 code called from the server, plus our own or FFmpeg's muxer. It is also where the audio bitrate gets chosen (now AAC-LC at 128 kb/s, about 24 dB waveform SNR: C070).
+- Jobs with reference images: Pillow (file decoding, Lanczos) and the Wan 2.2 image encoder in PyTorch, about 2 s (items 3 and 4).
+- When both are done the Python side-process, the `magi2-oracle` run-time image and its 5.9 GB of packages are no longer needed to run jobs.

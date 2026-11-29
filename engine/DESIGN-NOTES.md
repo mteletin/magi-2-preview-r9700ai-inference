@@ -138,3 +138,12 @@ Files: ref/include/mref/turbo_vae.hpp (CPU reference, fp32 and bf16 modes), hip/
 - Split: by chunk only (the decoder's own temporal chunks are independent). Cards with fewer chunks idle at the end; the spare chunks go to the last cards.
 - In the server the decoder is resident (0.21 GB per card); frames go to the side-process as a raw RGB file in /dev/shm.
 - Reuse: the convolution kernel is generic for any channel-last bf16 3-D / 2-D convolution with 1 or 3 taps per axis; an fp32-accurate variant (weights as two bf16 parts, as smalln_gemm does) is what the Wan 2.2 image encoder would need.
+## Audio decoder as built (2026-11-29; C070)
+Files: ref/include/mref/audio_vae.hpp, mref/resample.hpp, server/magi2d.hip (stage 6), server/vae_worker.py (op "mux" with "pcm").
+- fp32 on the CPU by decision: the reference decodes in fp32 and audio is the priority; the stage is 6e11 multiply-adds, i.e. about 2 s on this CPU, and it runs while the cards decode the video.
+- Tensors are time-major [T][C] with 28 zero rows before and after (the widest convolution reach is 27), so "same" padding is free and a tap is a row offset. A convolution works in blocks of 96 rows: the k shifted row windows are copied side by side into a cache-sized buffer and go through one GEMM against the packed [Cout][k * Cin] weights; bias and the residual are added in the same pass. One GEMM per tap over the whole sequence (the first version) was three times slower: it passes the output seven times.
+- Transposed convolution (kernel 2s, stride s, padding s/2): output phase r of input position t is x[t] . W_r + x[t-1] . W_{r+s}; one [x[t] | x[t-1]] buffer per block serves all s phases.
+- Snake needs 9.4e8 sines per clip: AVX2, four at a time through double precision (two-part pi/2 reduction, Cephes polynomials), 0.43 s on 24 threads.
+- Weight normalisation is computed at load from weight_g / weight_v (per index of dimension 0: the input channel for the transposed convolutions).
+- Time stretch = Fourier resampling with a plain mixed-radix DFT (smallest prime factor first, O(N * sum of factors)) in double; lengths are L * 2048 in and L * 1764 out.
+- In the server the decoder object is resident (0.5 s to load, about 0.6 GB of RAM); a job's audio thread starts with the video decode and its PCM goes to the muxer as raw float32 in /dev/shm.

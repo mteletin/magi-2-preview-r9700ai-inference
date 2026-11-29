@@ -1,0 +1,23 @@
+decoder loaded in 0.7 s
+sine: max error against the library's double sine over 8,000,000 arguments in +-3000: 2.980e-08
+weight normalisation layers.0                     rel 5.659e-08
+weight normalisation layers.1.layers.1            rel 1.354e-07
+weight normalisation layers.1.layers.2.layers.1   rel 1.003e-07
+weight normalisation layers.7                     rel 0.000e+00
+  layer0     [250 x 2048] rel 3.706e-07
+  b1.snake   [250 x 2048] rel 4.768e-07
+  b1.up      [2000 x 1024] rel 8.310e-07
+  b1.res0    [2000 x 1024] rel 1.368e-06
+  b1.res1    [2000 x 1024] rel 1.403e-06
+  layer1     [2000 x 1024] rel 1.001e-06
+  layer2     [16000 x 512] rel 1.877e-06
+  layer3     [64000 x 256] rel 9.679e-07
+  layer4     [256000 x 128] rel 5.938e-07
+  layer5     [512000 x 128] rel 6.581e-07
+  layer6     [512000 x 128] rel 9.210e-07
+  layer7     [512000 x 2] rel 1.140e-06
+decoder: 250 latents -> 512000 samples x 2 in 4.63 s (with the layer checks; convolutions 2.69 s, Snake 1.94 s); worst layer rel 1.877e-06; wave vs the fork's CPU fp32 run: rel 1.140e-06 (max abs 1.49e-06); vs the production GPU run: rel 1.315e-06
+decoder alone, best of 3: 2.22 s (convolutions 1.80 s, Snake 0.43 s)
+resampler alone (the fork's wave in, scipy's result as reference): 512000 -> 441000 samples, rel 2.350e-07 (max abs 1.19e-07), 0.12 s
+whole chain vs the production output (44.1 kHz): rel 1.319e-06 (max abs 1.99e-06) = 117.6 dB below the signal; our wave rms 0.0398 peak 0.617
+OK

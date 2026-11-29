@@ -14,11 +14,11 @@ decode 19 s, both on the four cards).
 |---|---|
 | `engine/hip/` | GPU kernels (HIP C++, compiled offline for gfx1201): INT8 GEMM with online Hadamard rotation, fused MoE expert kernel, INT8 attention, layer glue; `rt/engine1.hpp` (single GPU), `rt/engine4.hpp` (four GPUs), `rt/sampler.hpp` (flow-UniPC), `refiner/` + `rt/refiner.hpp` + `rt/refine.hpp` (the 1080p refiner on 1, 2 or 4 GPUs), `vdec/` + `rt/vdec.hpp` (the video decoder: direct bf16 convolution, chunks over the cards), tools `sample_gpu`, `refine_gpu`, `forward_test`, `tp4_test`, `refiner_test`, `vdec_test` |
 | `engine/server/` | `magi2d`: the job server (HTTP + WebSocket written in plain C++, scheduler with per-user fairness, the whole pipeline in one process) and `vae_worker.py` (the three VAE stages that still run PyTorch) |
-| `engine/ref/` | header-only C++ reference on the CPU (`mref`): the model itself, its refiner and the video decoder (validated against the authors' code), the Qwen3.5-27B text encoder, the tokenizer, prompt normalisation; tools and tests |
+| `engine/ref/` | header-only C++ reference on the CPU (`mref`): the model itself, its refiner, the video decoder and the audio decoder (validated against the authors' code), the Qwen3.5-27B text encoder, the tokenizer, prompt normalisation; tools and tests |
 | `engine/assets/` | tokenizer files (Qwen, Apache-2.0) |
 | `oracle/` | scripts that run the model authors' own PyTorch code as the golden reference |
 | `scripts/` | build/run helpers (`scripts/gpu`, `scripts/server`), analysis, generators |
-| `experiments/` | the research record: `assumptions/`, `suppositions/`, `conclusions/` (C001-C069), each entry marked as established fact, reasoning or experiment |
+| `experiments/` | the research record: `assumptions/`, `suppositions/`, `conclusions/` (C001-C070), each entry marked as established fact, reasoning or experiment |
 | `docs/` | API reference (`server-api.md`), the contract with the Mobvision dispatcher, the dependency map (`dependencies.md`) |
 | `PLAN.md`, `RESEARCH.md`, `SOURCES.md`, `engine/DESIGN-NOTES.md` | plan and status log, research notes, sources, design as built |
 | `results/` | raw outputs of the experiments quoted in the conclusions |
@@ -52,16 +52,17 @@ Tests: `make -C engine/ref test`, `engine/ref/build/tok_test`, `prompt_test`, `t
 `engine/hip/rt/forward_test` (GPU vs CPU reference per layer), `tp4_test validate` (four GPUs bit-identical to one);
 `engine/ref/build/refiner_validate check` (CPU refiner against the fork's dump), `engine/hip/rt/refiner_test validate | same`
 (GPU refiner against the CPU reference; 1, 2 and 4 cards bit-identical); `engine/ref/build/vdec_validate check` and
-`engine/hip/rt/vdec_test validate` (video decoder, CPU and GPU, against the fork's dump);
+`engine/hip/rt/vdec_test validate` (video decoder, CPU and GPU, against the fork's dump); `engine/ref/build/adec_validate check`
+(audio decoder and resampler against the fork's dump);
 `scripts/server/test_comfy_flow.py`, `test_native_api.py`, `test_refine.py` (live server).
 
 ## What is native and what is not
 
 Native (our C++/HIP): the transformer forward on 1 or 4 GPUs, the refiner on 1, 2 or 4 GPUs, both samplers, the video decoder on
-1-4 GPUs, the text encoder and tokenizer (CPU), prompt normalisation, the HTTP/WebSocket server and scheduler.
-Still the model authors' / fork's PyTorch code, in a side-process started by the server: the Wan 2.2 image encoder (reference
-images), the Stable Audio decoder, and the MP4 writer (PyAV/ffmpeg). About 2 s for a reference image, 2.4 s for the audio, 3.3 s
-to encode 1080p. Everything third-party that a job executes is listed in `docs/dependencies.md`.
+1-4 GPUs, the audio decoder and its resampler (CPU, fp32), the text encoder and tokenizer (CPU), prompt normalisation, the
+HTTP/WebSocket server and scheduler.
+Still third-party code, in a Python side-process started by the server: the Wan 2.2 image encoder (PyTorch, only for jobs with
+reference images, about 2 s) and the MP4 writer (PyAV / FFmpeg: H.264 and AAC, 0.7 s at 540p, 3.3 s at 1080p). Everything third-party that a job executes is listed in `docs/dependencies.md`.
 
 ## Licences of what this builds on
 MAGI-2 weights and SandAI's inference code: Apache-2.0. Qwen3.5-27B: Apache-2.0. The ComfyUI fork and comfy-kitchen: GPL-3.0 /

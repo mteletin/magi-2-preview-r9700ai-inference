@@ -1,0 +1,15 @@
+# 2026-11-29, magi2d 0.5 (native video decoder on the four GPUs, native audio decoder on the CPU in parallel; side-process only writes the MP4)
+# scripts/server/test_refine.py: ALL PASS; 256x144 jobs:
+{'text_s': 1.2, 'sample_s': 28.7, 'refine_s': 22.5, 'decode_s': 3.3, 'video_decode_s': 2.0, 'audio_decode_s': 2.8}
+# dispatcher flow with a reference image (test_comfy_flow.py, 4 steps):
+{'text_s': 2.2, 'reference_s': 1.7, 'sample_s': 9.0, 'refine_s': 0.0, 'decode_s': 2.7, 'video_decode_s': 0.4, 'audio_decode_s': 2.4}
+# refine of the finished 896x512 news job from its latents, 1920x1088:
+done {'text_s': 2.8, 'reference_s': 0.0, 'sample_s': 0.0, 'refine_s': 172.7, 'decode_s': 18.5, 'video_decode_s': 13.9, 'audio_decode_s': 2.8}  total 194 s
+# 896x512 job with 2 sampler steps:
+done {'text_s': 1.2, 'reference_s': 0.0, 'sample_s': 19.5, 'refine_s': 0.0, 'decode_s': 3.5, 'video_decode_s': 2.4, 'audio_decode_s': 2.9}
+# audio tracks of two MP4s of the same latents (PyTorch audio decode vs ours), decoded from AAC:
+decoded AAC tracks: rms A 0.0320, rms B 0.0320, difference rms 0.002233 (23.1 dB below the signal), max abs diff 0.1017, correlation L 0.998144 R 0.996982
+news_1080p_native_00001_.mp4: AAC track vs the PCM it was made from: lag 0 samples, difference 23.5 dB below the signal
+news_1080p_native_av_00001_.mp4: AAC track vs the PCM it was made from: lag 0 samples, difference 25.4 dB below the signal
+# streams: video h264 High 1,395,102 b/s (1080p) / 452,780 b/s (540p); audio aac LC 127,964 b/s
+# command line (scripts/gpu/decode_native.sh i2v_barista_896x512_100steps 0,1,2,3): audio decoder 2.67 s, video 2.04 s, encode 0.7 s, 9.6 s wall with the container starts

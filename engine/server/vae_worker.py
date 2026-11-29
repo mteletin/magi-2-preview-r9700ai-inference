@@ -1,6 +1,7 @@
 # VAE side-process of the MAGI-2 daemon: the stages that still run the fork's PyTorch code (image encoder, audio decoder) and the MP4 writer.
 #   encode_refs: reference images -> normalised Wan 2.2 latents (fork nodes_magi2.reference_pixels + encode_reference)
-#   mux:         raw RGB24 frames decoded by the server's own GPU decoder + the audio latent -> audio (Stable Audio Open VAE) -> MP4
+#   mux:         raw RGB24 frames and raw float32 PCM decoded by the server's own decoders -> MP4 (H.264 + AAC); without "pcm" the
+#                audio latent is decoded here (Stable Audio Open VAE, the fork's code)
 #   decode:      (the earlier path, kept as a fallback) latents -> audio + video (the fork's turbo decoder) -> MP4 (H.264 + AAC),
 #                optional WAV. "fps25": true for a refined clip (25 fps instead of 12.5), in both ops
 # Started once by magi2d with one GPU visible; models load on first use and stay resident; cached VRAM is returned after every call
@@ -69,8 +70,12 @@ def decode(rq):
     res = write_mp4(rq, frames, w); res.update({"audio_decode_s": round(t1 - t0, 2), "video_decode_s": round(t2 - t1, 2), "mux_s": round(time.time() - t2, 2)}); return res
 
 def mux(rq):
-    # frames come decoded from the server's own GPU decoder as a raw RGB24 file; only the audio is decoded here
-    lat = load_file(rq["latents"]); t0 = time.time(); w = audio(rq, lat); t1 = time.time()
+    # frames come decoded from the server's own GPU decoder as a raw RGB24 file, the audio as raw float32 PCM ("pcm"); without
+    # "pcm" the audio latent of "latents" is decoded here with the fork's code
+    t0 = time.time()
+    if rq.get("pcm"): w = np.fromfile(rq["pcm"], dtype=np.float32).reshape(int(rq["samples"]), -1)   # decoded by the server's own audio decoder: [samples][channels], 44.1 kHz, already in [-1, 1]
+    else: w = audio(rq, load_file(rq["latents"]))
+    t1 = time.time()
     frames = np.memmap(rq["rgb"], dtype=np.uint8, mode="r", shape=(int(rq["frames"]), int(rq["height"]), int(rq["width"]), 3))
     res = write_mp4(rq, frames, w); del frames; res.update({"audio_decode_s": round(t1 - t0, 2), "mux_s": round(time.time() - t1, 2)}); return res
 
