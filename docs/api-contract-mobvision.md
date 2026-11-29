@@ -30,6 +30,7 @@ Port 8192*; model id "magi-2", label "MAGI-2 Preview"*; sizes 896x512 (256x144 o
 
 ## Not ready on the box
 1. The server itself (last phase). 2. Text encoding of arbitrary prompts (engine runs from precomputed embeddings today). 3. A MAGI profile in the gpu-profiles switcher and the rule for who switches.
+Status 2026-11-29: all three exist. The profile is `magi2` (docs/gpu-profile.md); who may switch is decided on the ai-tlt side (operator: superadmin only).
 Open point for the operator: a legacy dispatcher with client id prefix "mobvision-h3-" may still share the box.
 
 ## Feature requests from the ai-tlt side (2026-11-28, later message) and what the fork's code says. Not agreed, not built; operator to prioritise.

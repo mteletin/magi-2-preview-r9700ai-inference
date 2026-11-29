@@ -1,6 +1,7 @@
 #!/bin/bash
 # Start the MAGI-2 job server (engine/server/magi2d) as container "magi2d" on port 8192 (override: PORT=...).
-# It needs all four GPUs to itself: stop the other GPU profile first (ComfyUI workers / DeepSeek).
+# It needs all four GPUs to itself and does not ask the GPU profile switcher: run it only while "magi2" or nothing is the recorded
+# profile (scripts/server/profile.sh shows it). Day to day the switcher starts and stops this container (docs/gpu-profile.md).
 # No automatic restart by default (RESTART=on-failure to change): after a reboot the GPU profile switcher decides who gets the cards.
 # Image: magi2-run when it exists (277 MB: only the shared libraries the server maps, no shell, no Python; built by
 # scripts/build_runtime_image.sh), else the build image magi2-dev72. The earlier PyTorch / Pillow / PyAV paths (--ref-encoder torch,

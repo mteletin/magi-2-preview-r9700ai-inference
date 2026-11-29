@@ -97,10 +97,12 @@ curl -s localhost:8192/api/v1/status
 scripts/server/stop.sh            # stops it (a running job is cancelled at its next step); the container is kept
 ```
 - `start.sh` takes `PORT`, `IMAGE` (default `magi2-run`, else the build image) and `RESTART` from the environment and passes
-  extra arguments to `magi2d` (usage in the header of `engine/server/magi2d.hip`). No restart policy by default: after a reboot
-  nothing starts by itself.
-- The cards serve one thing at a time. On this box they are shared with other services through a profile switcher; MAGI-2 as
-  one of its profiles: `docs/gpu-profile.md`.
+  extra arguments to `magi2d` (usage in the header of `engine/server/magi2d.hip`). The container has no restart policy: by
+  itself it does not come back after a reboot.
+- The cards serve one thing at a time. On this box they are shared with other services through a profile switcher, in which
+  MAGI-2 is the profile `magi2` (installed 2026-11-29): `scripts/server/profile.sh` shows which profile has the cards,
+  `profile.sh switch magi2` gives them to this server (ready in about 25 s), and after a reboot the switcher starts the
+  recorded profile again. Details and the API: `docs/gpu-profile.md`. Without such a switcher, set `RESTART=unless-stopped`.
 - The server listens on the LAN without authentication, like the ComfyUI workers it stands in for.
 
 ## Use

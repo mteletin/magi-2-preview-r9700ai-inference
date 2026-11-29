@@ -1,0 +1,65 @@
+Installing "magi2" as a profile of the box's GPU switcher (service gpu-profiles, :5080). 2026-11-29, operator's go: "install the magi2 profile".
+Times are UTC as the switcher logs them (local time is +2 h). The API key is not in this file.
+
+== before
+recorded profile: none; comfyui 0/4 running, deepseek 0/1 running; magi2d up for 3 hours (started by scripts/server/start.sh), queue empty
+
+== change
+/opt/gpu-profiles/api/appsettings.json and /root/gpu-profiles/api/appsettings.json (identical before and after; backups *.before-magi2):
+added Switcher.Profiles.magi2 = { Description "MAGI-2 video+audio engine (magi2d job server), one engine across 4x R9700, :8192",
+  Kind Containers, Containers [magi2d], HealthUrls [http://127.0.0.1:8192/queue], StartTimeoutSeconds 600, StopTimeoutSeconds 90 }
+systemctl restart gpu-profiles
+
+== after the restart (reconcile at start: no profile recorded, nothing touched)
+reconcile Succeeded 17:09:07.72 -> 17:09:07.73
+status: active none; comfyui 0/4; deepseek 0/1; magi2 1/1 running, ready
+magi2d still "Up 3 hours" (same start time 13:59:30)
+
+== POST /api/switch/magi2 with the server already running (records the profile; must not restart it)
+17:09:08 switch magi2 started
+17:09:08 starting magi2
+17:09:08 magi2d
+17:09:08 magi2d=running; urls 1/1
+17:09:08 magi2 is ready
+17:09:08 done
+state.json: {"active":"magi2", ...}; magi2d start time unchanged
+
+== POST /api/stop (what a switch to another profile does to MAGI-2); queue checked empty first
+17:09:30 stop-all  started
+17:09:30 stopping magi2: magi2d
+17:09:31 magi2d
+17:09:31 done
+job 17:09:30.27 -> 17:09:31.21 (0.9 s); container "Exited (0)"; server log: "signal received, stopping" / "stopped"
+state.json: {"active":null, ...}
+VRAM in use per card after the stop (sysfs mem_info_vram_used): 61 61 61 61 MB
+
+== POST /api/switch/magi2 from stopped (what a switch back, or the reconcile after a reboot, does)
+17:09:31 switch magi2 started
+17:09:31 starting magi2
+17:09:31 magi2d
+17:09:31 magi2d=running; urls 0/1
+17:09:55 magi2d=running; urls 1/1
+17:09:55 magi2 is ready
+17:09:55 done
+job 17:09:31.40 -> 17:09:55.75 (24.3 s)
+server log of that start:
+17:09:31 magi2d 0.8 starting: port 8192, root /root/magi2/server, GPUs 0,1,2,3
+17:09:31 history: 83 finished jobs restored
+17:09:52 engine ready on 4 GPUs: 6.92 GB of weights resident per card (20.7 s)
+17:09:53 native video decoder ready on 4 GPUs: 0.21 GB resident per card (1.3 s)
+17:09:54 native audio decoder ready on the CPU (0.7 s)
+17:09:54 ready: accepting jobs on port 8192
+GET /queue -> 200
+
+== scripts/server/profile.sh
+status:              recorded profile: magi2 | operation running: no; comfyui 0 of 4, deepseek 0 of 1, magi2 1 of 1 ready
+switch magi2 again:  Succeeded in under a second; server start time unchanged (17:09:31) = an already active profile is not restarted
+switch nosuch:       refused: {"error":"unknown profile 'nosuch'"}, exit 1
+POST /api/reconcile: Succeeded (same path as the switch above)
+systemctl is-enabled gpu-profiles docker: enabled enabled
+
+== not tested
+- an actual reboot (the reconcile path it takes was run by hand, the reboot itself was not)
+- a switch from magi2 to comfyui or deepseek and back (those would start the production H3 workers / an hour-long model load);
+  the stop of magi2d that such a switch begins with is the "POST /api/stop" case above
+- stopping while a MAGI-2 job is sampling, through the switcher (the same signal through scripts/server/stop.sh was tested earlier)
