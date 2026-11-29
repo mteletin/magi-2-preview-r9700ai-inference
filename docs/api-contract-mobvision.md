@@ -76,3 +76,12 @@ Open point for the operator: a legacy dispatcher with client id prefix "mobvisio
 - Asked the ai-tlt side (message of 2026-11-29): which formats its uploads can have, whether it converts before uploading, the largest dimensions. No answer yet at the time of writing; until then the 400 is the contract for other formats.
 - Answer of the ai-tlt side (2026-11-29, evening): it uploads PNG and JPEG only, byte for byte; WebP and GIF (first frame) are converted to PNG on its side, without downscaling; its gallery caps images at 25 MB. So the 400 for other formats stays as the contract and no further decoder is needed here.
 - Checked against that cap on the running server (results/server_large_uploads.txt): files up to 25.1 MB and 108 megapixels are accepted, an upload answers in 0.3-1.4 s and the reference stage of a job takes up to about 2.3 s instead of 0.7 s. Limits here: 256 MB per request, 120 megapixels per image (above that: 400 with the reason).
+
+## Status update 2026-11-29 (evening): live on the ai-tlt side
+- The ai-tlt side pushed and deployed its MAGI-2 work on the operator's go (relayed from this session) and reports the model live since about 18:55 UTC. First job through the whole chain: results/first_app_side_job.txt.
+- Shape it sends, by the operator's ruling there: always 10 s at 896x512, or that clip refined to 1920x1088; landscape only; steps 20-100, default 100 (clamped by its tools server for studio, mobvision and MCP). No other sizes or lengths. Its release tags: tools `magi2-shape-2026-11-29`, studio `studio-magi2-shape-2026-11-29`, mobvision `mobvision-magi2-shape-2026-11-29`.
+- Path: its generation worker (client id `aitlt-h3-ai-tlt-workers`) -> relay relay-host:8192 -> this box :8192. The worker fetches the clip and calls the cleanup, so nothing of a finished job stays here. A thermal gate on its side holds the next job while any card reports 110 C or more and releases it when all are below 100 C.
+- Reference images arrive as PNG or JPEG only, up to 25 MB (results/server_large_uploads.txt).
+- Steps: 10 is not usable, 20 and up hold together on the one request compared here (results/steps_ladder.txt). Time: about 10 s per step plus about 8 s, plus about 3 min for the refiner.
+- Not built on its side: the superadmin switch between the GPU profiles (not approved there). The profile `magi2` exists on the box (docs/gpu-profile.md).
+
