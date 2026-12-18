@@ -15,7 +15,7 @@ MG=$(ls -d $HF/models--appmana--MAGI-2-preview-int8/snapshots/*)
 TE=$(ls $HF/models--appmana--Qwen3.5-27B-int8/snapshots/*/text_encoders/qwen3.5_27b_int8_convrot.safetensors)
 SA=$(ls $HF/models--Comfy-Org--stable-audio-open-1.0/snapshots/*/stable-audio-open-1.0.safetensors)
 RF=$MG/diffusion_models/magi2_refiner_int8_convrot.safetensors; RFOPT=(); [ -f $RF ] && RFOPT=(--refiner $RF)   # the 1080p refiner (optional)
-TOKEN=/root/comfy/custom_nodes/.mobvision_token; TOKMOUNT=(); [ -f $TOKEN ] && TOKMOUNT=(-v $TOKEN:$TOKEN:ro)
+TOKEN=/root/h3/server/.mobvision_token; TOKMOUNT=(); [ -f $TOKEN ] && TOKMOUNT=(-v $TOKEN:$TOKEN:ro)
 ENVS=(); for v in MAGI2_VAE_CPU MAGI2D_DUMP_REFS; do [ -n "${!v}" ] && ENVS+=(-e "$v=${!v}"); done   # test switches: side-process on the CPU, dump of the reference rows
 docker rm -f magi2d >/dev/null 2>&1 || true
 exec docker run -d --name magi2d --restart ${RESTART:-no} --ulimit core=0 --device=/dev/kfd --device=/dev/dri --group-add video --group-add 992 --security-opt seccomp=unconfined --ipc=host --shm-size 16g "${ENVS[@]}" \

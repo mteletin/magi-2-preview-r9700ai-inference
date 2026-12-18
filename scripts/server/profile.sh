@@ -1,6 +1,6 @@
 #!/bin/bash
 # Talk to the box's GPU profile switcher (service gpu-profiles, :5080): which profile has the four cards, and switching.
-# Profiles: magi2 (this server, container magi2d), comfyui (the four H3 MiniMax workers), deepseek (Strata).
+# Profiles: magi2 (H3 native engine, container h3d), deepseek (Strata).
 # The API key is read from /etc/gpu-profiles/env (root only) and is never printed.
 # usage: profile.sh                  status: recorded profile and what runs
 #        profile.sh switch <name>    stop the other profiles, start this one, wait until it is ready (prints the job log)
